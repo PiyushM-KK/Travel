@@ -33,7 +33,7 @@ jobs:
         with:
           node-version: '20'
       - name: Install deps
-        run: npm install --no-audit --no-fund
+        run: npm install --ignore-scripts --no-audit --no-fund
       - name: Re-encode refused PNG Canva cards to JPEG (approved rows only)
         env:
           SOCIAL_CLIENT: skyline
@@ -69,7 +69,7 @@ jobs:
         with:
           node-version: '20'
       - name: Install deps
-        run: npm install --no-audit --no-fund
+        run: npm install --ignore-scripts --no-audit --no-fund
       - name: Tell the owner on WhatsApp why any post did not go out (counts only here)
         env:
           SOCIAL_CLIENT: skyline

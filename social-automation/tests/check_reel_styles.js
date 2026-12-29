@@ -26,7 +26,7 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
   ok(S.STYLES.length === 5 && new Set(S.STYLES.map((s) => s.layout)).size === 5 && new Set(S.STYLES.map((s) => s.hook)).size === 5
     && new Set(S.STYLES.map((s) => s.light)).size === 5, "five looks, each with its own layout, opening line and light");
   ok(S.STYLES.every((s) => LAYOUTS.includes(s.layout)), "every look names a layout the card engine can draw");
-  ok(SCENES.every((s) => S.VIEWS[s.slug] && S.MUSIC[S.VIEWS[s.slug].region] && ["wide", "ground", "detail"].every((v) => S.VIEWS[s.slug][v])), "every destination has three views and its own region's music brief");
+  ok(SCENES.every((s) => S.VIEWS[s.slug] && S.MUSIC[S.VIEWS[s.slug].region] && ["wide", "ground", "detail", "town", "more"].every((v) => S.VIEWS[s.slug][v])), "every destination has five views and its own region's music brief");
   ok(S.WEEK_ORDER.slice().sort().join() === SCENES.filter((s) => !s.pinOnly).map((s) => s.slug).sort().join(), "the weekly order holds every rotation place once, and no pin-only place");
   ok(!/fort|palace|temple/i.test(JSON.stringify(S.VIEWS)), "no fort, palace or temple the model would have to invent");
   ok(!/₹|rs\.?\s?\d|free|discount|24\/7|guarantee/i.test(S.STYLES.map((s) => s.hook).join(" ")), "no opening line states a price, an offer or a support claim");
@@ -46,13 +46,13 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
 
   // ---------- prompts ----------
   for (const p of plans) {
-    assert.ok(p.prompts.length === 2 && p.prompts[0] !== p.prompts[1], "two different shots");
+    assert.ok(p.prompts.length === 5 && new Set(p.prompts).size === 5 && new Set(p.style.shots.map((x) => x[0])).size === 5, "five different shots, one per view");
     for (const t of p.prompts) assert.ok(/no text, no logos/i.test(t) && /no music, no voices/i.test(t) && t.includes(p.style.light), t);
     // Kling's first Ladakh sample: tiny hills, and an aerial that barely moved
     assert.ok(p.prompts.every((t) => /clearly/.test(t) && !/almost still/.test(t)) && p.prompts.every((t, i) => (p.style.shots[i][0] === "detail") !== /large and close/.test(t)), "movement or scale missing");
     assert.ok(p.prompts.every((t) => /camera does not move/.test(t) === Boolean(p.style.still) && /never a still shot/.test(t) !== Boolean(p.style.still)), "camera orders contradict");
   }
-  ok(true, "each plan films two shots of one place, asks for natural sound only and bans text and logos");
+  ok(true, "each plan films five shots of one place, asks for natural sound only and bans text and logos");
 
   // ---------- music ----------
   const T = [...Object.keys(S.MUSIC).map((k) => ({ id: "t-" + k, regions: [k] })), { id: "bed", regions: ["any"] }];
@@ -74,6 +74,8 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
   ok(files.every((f) => manifest.some((t) => t.file === f)) && manifest.filter((t) => !t.url).every((t) => files.includes(t.file)), "music files and tracks.json match one to one");
   ok(manifest.filter((t) => t.url).every((t) => !t.file && /^https:\/\//.test(t.url) && /^[0-9a-f]{64}$/.test(t.sha256)), "every track kept by address has an https link and the approved file's fingerprint");
   ok(S.pickTrack({ slug: "kumaon" }).id === "kumaon-flute" && S.pickTrack({ slug: "kumaon", recent: ["kumaon-flute"] }).id === "kumaon-jhoda" && S.pickTrack({ slug: "kumaon", recent: ["kumaon-jhoda", "kumaon-flute"] }).id === "kumaon-flute", "Kumaon: the flute song first, then the jhoda, in turns");
+  ok(S.CLIP_SECONDS * 5 === S.REEL_SECONDS && S.REEL_SECONDS === 15, "five 3 s shots make the 15 s the owner asked for");
+  ok(S.VIEWS["ladakh-pangong"].town.includes("Leh"), "Ladakh shows its town, Leh");
   const jan4 = S.weeklyPlan({ now: new Date("2027-01-04T14:03:00Z") });
   ok(jan4.region === "ladakh" && S.pickTrack({ slug: jan4.scene.slug }).id === "ladakh-instrumental", "Monday Jan 4 2027 is Ladakh, with the Ladakhi track the owner chose");
   ok(manifest.every((t) => t.id && t.source && t.licence && t.regions.length && t.regions.every((m) => m === "any" || S.MUSIC[m]) && credits.includes(t.file || `\`${t.id}\``)), "every track has a source, a licence, a known region and a CREDITS.md entry");
@@ -146,10 +148,11 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
   ok(true, "an unknown layout is an error, not a blank overlay");
 
   // ---------- timing ----------
-  for (const d of [4, 5, 8, 10]) {
+  for (const d of [4, 5, 8, 10, 15]) {
     const ph = stylePhases(d);
     assert.ok(ph[0].start === 0 && ph.every((p, i) => i === 0 || (p.start > ph[i - 1].end && p.start - ph[i - 1].end < 0.05)) && ph[ph.length - 1].end == null, `gaps at ${d}s`);
   }
+  ok(stylePhases(15).map((p) => p.start).join() === "0,2,12", "in 15 s: the opening line for 2 s, the place for 10 s, how to book for 3 s");
   ok(stylePhases(8).length === 3 && stylePhases(4).length === 2, "opening line, place, how to book; a very short clip drops the closing card");
 
   // ---------- filters ----------
@@ -162,6 +165,11 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
   ok(!/amix/.test(seen[seen.length - 1].join(" ")), "a silent clip gets music only");
   await concatClips(["a", "b"], "o.mp4", { keepAudio: true, run: run(false) });
   ok(seen.some((a) => a.join(" ").includes("concat=n=2:v=1:a=0")), "two shots join without sound when one is silent");
+  {
+    const long = async (bin, args) => { seen.push(args); return { stdout: /ffprobe/.test(bin) ? (args.join(" ").includes("duration") ? "4.04\n" : "1\n") : "", stderr: "Duration: 00:00:04.04, start" }; };
+    const j = await concatClips(["a", "b", "c", "d", "e"], "o.mp4", { keepAudio: true, maxClip: 3, run: long });
+    ok(j.duration === 15 && j.cuts.join() === "3,6,9,12" && /\[4:v\]trim=duration=3,/.test(seen.map((a) => a.join(" ")).join(" ")) && /\[4:a\]atrim=duration=3,/.test(seen.map((a) => a.join(" ")).join(" ")), "five clips of any length are cut to 3 s each: exactly 15 s, picture and sound");
+  }
 
   // ---------- the pipeline ----------
   const ctx = (over = {}) => ({ client: "skyline", now: weekOf(0), tmpDir: tmp, logoPath: LOGO, duration: 8, phone: "+91 88660 50291",
@@ -189,7 +197,7 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
   {
     const prompts = []; const store = new InMemoryStore();
     await runVideoPost(store, ctx({ shotPair: true, style: "dusk", duration: undefined, generateVideo: async (p, o) => { prompts.push([p, o.duration]); return { url: "https://c/x.mp4" }; } }));
-    ok(prompts.length === 2 && prompts[0][0] !== prompts[1][0] && prompts.every((p) => p[1] === 5 && /blue hour/.test(p[0])), "when the Action films it: two 5 s shots in the chosen look (same seconds as one 10 s shot)");
+    ok(prompts.length === 3 && new Set(prompts.map((p) => p[0])).size === 3 && prompts.every((p) => p[1] === 5 && /blue hour/.test(p[0])), "when the Action films it: three 5 s shots in the chosen look, 15 s");
   }
   {
     let b = null; const store = new InMemoryStore();
@@ -270,5 +278,5 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
     ok(/video,1080,1920/.test(info) && /audio/.test(info) && Math.abs(parseFloat(info.trim().split("\n").pop()) - 8) < 0.25, "1080x1920, with sound, 8 s: " + info.trim().replace(/\n/g, " "));
   } else console.log("  (no ffmpeg here - the real render was skipped)");
 
-  console.log(`\nREEL-STYLES PASS: five looks, place-matched music, safe text areas, two shots per Reel, history-aware rotation. (${pass} checks)`);
+  console.log(`\nREEL-STYLES PASS: five looks, place-matched music, safe text areas, five shots per Reel, history-aware rotation. (${pass} checks)`);
 })().catch((e) => { console.error("FAIL:", e); process.exit(1); });

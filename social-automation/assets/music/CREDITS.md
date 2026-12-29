@@ -31,10 +31,10 @@ its Higgsfield address, run `video-post.yml` with `keep_tracks=true`, and put th
 its music. Ladakh's moved to `tracks.json` on 2026-12-29, when the owner chose it.
 
 ## Adding a track
-1. Instrumental, 15 s or longer, with a licence that covers a client's commercial Instagram and Facebook posts, and the
+1. Instrumental, 20 s or longer, with a licence that covers a client's commercial Instagram and Facebook posts, and the
    owner's choice. Pixabay (not "Content ID Registered") is one source. Not allowed: songs from Instagram's own music
    library, or Canva Pro music (BLOCKED.md, B-MUSIC).
-2. Start it at its strongest point: a Reel is only 8 s long.
+2. Start it at its strongest point: a Reel is only 15 s long.
 3. Master to -14 LUFS / -1 dBTP, MP3 192 kbps.
 4. Add it to `tracks.json` with its `regions`, and add its source and licence here. `tests/check_reel_styles.js` fails if
    a file, its manifest entry or its credit is missing.

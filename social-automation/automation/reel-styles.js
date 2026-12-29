@@ -4,13 +4,14 @@
  * Until 2026-12-29 every Reel used the same shot recipe (a slow golden-hour aerial), the same overlay and
  * the same 30 s music file, so they all looked and sounded alike (owner's feedback). This file holds:
  *   STYLES  - five complete looks: camera + light, opening line, overlay layout, accent colour
- *   VIEWS   - per destination: a wide view, an eye-level view and a close detail, TRUE to that place and with
- *             no light or camera words in them (the style adds those)
+ *   VIEWS   - per destination: a wide view, an eye-level view, a close detail, its town or village (`town`) and a
+ *             second famous spot (`more`), TRUE to that place and with no light or camera words (the style adds those)
  *   MUSIC   - the traditional sound of each region, and what to leave out (tracks: assets/music/tracks.json)
  *   weeklyPlan / pickStyle / pickTrack - the rotation: neighbouring Reels never share a look, and each has its own region's music
  *
- * A Reel is TWO 4 s shots of the SAME place (the same credits as one 8 s shot). One place per Reel stays the
- * rule: the label on screen must be true for every second of the footage.
+ * A Reel is FIVE 3 s shots of the SAME destination, 15 s (owner, 2026-12-29: "increase time of reel to 15 Sec to add
+ * more views of destinations"). One destination per Reel stays the rule: the label on screen must be true for every
+ * second of the footage, so every view lies inside the region the label names.
  *
  * CLI for the Reel Producer routine (prints JSON, generates nothing, spends nothing):
  *   node automation/reel-styles.js [--date 2027-01-04] [--place Goa] [--style postcard]
@@ -58,83 +59,146 @@ const VIEWS = {
   agra: { region: "agra",
     wide: "the Taj Mahal seen across the still Yamuna river, its reflection in the water",
     ground: "the long reflecting pool and cypress-lined path leading to the Taj Mahal, a few distant visitors",
-    detail: "white marble inlaid with small coloured-stone flowers, the kind of pietra dura work found at the Taj Mahal" },
+    detail: "white marble inlaid with small coloured-stone flowers, the kind of pietra dura work found at the Taj Mahal",
+    town: "a busy old Agra bazaar street with cycle rickshaws and small shopfronts, seen from a little distance",
+    more: "the green lawns and paths of the Mehtab Bagh garden, with the Taj Mahal beyond on the far bank of the Yamuna river" },
   kerala: { region: "kerala",
     wide: "Kerala's palm-lined backwaters with one traditional thatched wooden houseboat",
     ground: "the wooden deck of a houseboat gliding along a narrow Kerala canal, coconut palms on both banks",
-    detail: "the bow of a wooden boat parting still green water, palm reflections breaking into ripples" },
+    detail: "the bow of a wooden boat parting still green water, palm reflections breaking into ripples",
+    town: "the Kochi waterfront with a row of large cantilevered Chinese fishing nets on wooden poles over the water",
+    more: "the rolling tea hills of Munnar, clipped green tea bushes in curving rows and mist on the ridges" },
   kashmir: { region: "kashmir",
     wide: "Dal Lake with a lone shikara boat and snow-capped Himalayan peaks behind",
     ground: "the front of a cushioned wooden shikara moving across Dal Lake toward distant mountains",
-    detail: "a wooden heart-shaped paddle dipping into clear lake water beside lotus leaves" },
+    detail: "a wooden heart-shaped paddle dipping into clear lake water beside lotus leaves",
+    town: "a row of long carved wooden houseboats moored along the calm edge of Dal Lake in Srinagar",
+    more: "a wide green Kashmir mountain meadow edged with tall pine forest, snow peaks behind" },
   rajasthan: { region: "rajasthan",
     wide: "rolling Thar desert dunes with a small camel caravan crossing a ridge",
     ground: "a sandy track between Thar desert dunes, one saddled camel with a colourful woven blanket ahead",
-    detail: "fine wind-blown sand moving over the ripples of a dune crest" },
+    detail: "fine wind-blown sand moving over the ripples of a dune crest",
+    town: "a narrow lane between blue-painted houses in the old city of Jodhpur",
+    more: "a street of honey-coloured sandstone houses with finely carved fronts in Jaisalmer" },
   goa: { region: "goa",
     wide: "a palm-fringed Goa beach with gentle waves rolling onto golden sand",
     ground: "a quiet Goa lane of pastel Indo-Portuguese houses with bougainvillea over the walls",
-    detail: "a thin sheet of foamy wave sliding over wet golden sand and small shells" },
+    detail: "a thin sheet of foamy wave sliding over wet golden sand and small shells",
+    town: "a calm crescent bay in south Goa, palm trees along soft pale sand, a few small wooden fishing boats pulled up on the beach",
+    more: "bright green rice fields with coconut palms and one small white village chapel far away in inland Goa" },
   meghalaya: { region: "meghalaya",
     // the 9 Nov 2026 clip came back with karst towers and a ribboned long-tail prow, which is Thailand
     wide: "the crystal-clear emerald Umngot river at Dawki between low forested green hills and rocky banks, one small plain narrow Khasi rowing boat with a single oarsman far away; no limestone karst towers, no long-tail boat, no ribbons",
     ground: "a living root bridge of the Khasi hills in dense wet forest, a clear stream below",
-    detail: "rounded river stones seen through perfectly transparent green water, the shadow of a small boat passing" },
+    detail: "rounded river stones seen through perfectly transparent green water, the shadow of a small boat passing",
+    town: "the hill town of Shillong, houses with steep sloping roofs among rolling pine-covered hills",
+    more: "the Nohkalikai waterfall near Cherrapunji, one tall single plunge down a green misty cliff into a blue-green pool" },
   sikkim: { region: "sikkim",
     wide: "a North Sikkim alpine valley, a braided river between pine ridges and snow peaks",
     ground: "a stone path lined with fluttering colourful prayer flags, snow peaks of Sikkim beyond",
-    detail: "colourful prayer flags rippling in the wind, mountains softly out of focus behind" },
+    detail: "colourful prayer flags rippling in the wind, mountains softly out of focus behind",
+    town: "the town of Gangtok spread along a steep green ridge, tiers of buildings, the snowy Kangchenjunga range far behind",
+    more: "the high-altitude Tsomgo lake in Sikkim, still water reflecting bare slopes and snow-capped peaks" },
   himachal: { region: "himachal",
     wide: "pine and deodar ridgelines above the Kangra valley with the Dhauladhar snow range behind",
     ground: "a footpath through a tall deodar cedar forest in Himachal, snow peaks between the trunks",
-    detail: "dew on deodar cedar needles, a misty Himalayan valley out of focus behind" },
+    detail: "dew on deodar cedar needles, a misty Himalayan valley out of focus behind",
+    town: "the hill town of Shimla spread over a forested ridge, half-timbered buildings and coloured roofs among tall cedars",
+    more: "a Himachal apple orchard on a mountain slope, a clear river in the valley and snow peaks beyond" },
   "ladakh-pangong": { region: "ladakh",
     wide: "the turquoise and cobalt Pangong lake at the foot of huge, stark, barren high-altitude mountains",
     ground: "the pebbled shore of Pangong lake, small clear waves, tall barren brown mountains rising close across the water",
-    detail: "crystal-clear Pangong water lapping over smooth coloured pebbles" },
+    detail: "a string of colourful prayer flags snapping in the wind on a high Ladakh mountain pass, bare brown mountains softly out of focus behind",
+    town: "the old town of Leh in Ladakh, flat-roofed mud-brick houses in white and earth tones packed closely up a bare brown hillside, barren mountains behind",
+    more: "the pale sand dunes of Hundar in Ladakh's Nubra valley, a few two-humped Bactrian camels walking far off, bare rocky mountains rising behind" },
   kumaon: { region: "kumaon",
     wide: "the terraced Kumaon hills with mist in the valleys and distant snow peaks",
     ground: "a stone village path between terraced fields in Kumaon, a slate-roofed house with a carved wooden door",
-    detail: "mist drifting through oak and rhododendron branches with red rhododendron flowers" },
+    detail: "mist drifting through oak and rhododendron branches with red rhododendron flowers",
+    town: "the lake town of Nainital in Kumaon, houses on steep wooded hills around a green lake, a few small rowing boats",
+    more: "a winding road through tall Kumaon pine forest, the snowy Himalayan range on the horizon" },
   assam: { region: "assam",
     wide: "flat emerald Assam tea gardens with tall shade trees and light mist, low land all the way to the horizon",
     ground: "a red-earth path between waist-high tea bushes under shade trees on flat land in Assam",
-    detail: "two fresh tea leaves and a bud with dew drops, green tea rows softly out of focus behind" },
+    detail: "two fresh tea leaves and a bud with dew drops, green tea rows softly out of focus behind",
+    town: "a riverside village on Majuli island in Assam, simple bamboo houses raised on stilts among green fields and palms",
+    more: "the tall grassland and shallow wetland of Kaziranga in Assam, one one-horned rhinoceros grazing far away" },
   kasol: { region: "himachal",
     wide: "the Parvati valley near Kasol, a turquoise river between pine forests and snow-dusted peaks",
     ground: "a riverside footpath under tall pines near Kasol, the Parvati river rushing alongside",
-    detail: "clear turquoise river water rushing over smooth grey boulders" },
+    detail: "clear turquoise river water rushing over smooth grey boulders",
+    town: "a small mountain village above the Parvati river near Kasol, wooden houses with sloping roofs among pines",
+    more: "a narrow footbridge over the rushing Parvati river near Kasol, pine forest on both banks" },
   dharamshala: { region: "himachal",
     wide: "the green Kangra valley slopes around Dharamshala with the snow-capped Dhauladhar range behind",
     ground: "a path through terraced tea gardens near Dharamshala, the Dhauladhar range ahead",
-    detail: "fresh green tea leaves on the bush, snow peaks softly out of focus behind" },
+    detail: "fresh green tea leaves on the bush, snow peaks softly out of focus behind",
+    town: "the hillside town of McLeod Ganj above Dharamshala, colourful buildings among deodar trees, strings of prayer flags",
+    more: "the grassy Triund ridge above Dharamshala, the rocky, snowy Dhauladhar range rising straight ahead" },
 };
 
+// Where the facts of `town` and `more` come from (read 2026-12-29): incredibleindia.gov.in (Hundar dunes, Tsomgo lake,
+// Palolem, Dal Lake), agra.nic.in (Mehtab Bagh), meghalayatourism.in (Nohkalikai), en.wikivoyage.org (Leh, Jodhpur,
+// Jaisalmer, Shimla, Shillong), en.wikipedia.org (Nainital, Kaziranga), majuli.assam.gov.in (stilt-house villages),
+// khaleejtimes.com (Gangtok's ridge). The finer details (roofs, colours) are common knowledge, so LOOK at each clip.
+
+const REEL_SECONDS = 15, CLIP_SECONDS = 3;
+
 /**
- * The five looks. `shots` = [view, camera move] for shot 1 and shot 2; both share `light`, so the cut feels
+ * The five looks. `shots` = [view, camera move] for the five shots, in order; all share `light`, so the cuts feel
  * like one film. `hook` is the opening line (first ~2 s). It never states a price, an offer or a fact about
  * a package. `layout` + `accent` go to engine/card.js makeStyledOverlay.
  */
 const STYLES = [
   { id: "arrive", name: "Step inside", layout: "route", accent: "#2EC4B6",
     light: "bright clear late-morning daylight, crisp natural colours, blue sky",
-    shots: [["ground", "a first-person walking view at eye level, moving forward at a natural walking pace, the near ground passing underfoot"], ["wide", "a smooth aerial glide sideways that clearly crosses the scene, the near ground sliding past faster than the far background"]],
+    shots: [
+      ["ground", "a first-person walking view at eye level, moving forward at a natural walking pace, the near ground passing underfoot"],
+      ["town", "a smooth sideways glide a little above the rooftops that clearly crosses the scene, the near side sliding past faster than the far background"],
+      ["more", "a steady low glide forward that clearly travels into the scene"],
+      ["detail", "a close-up with shallow focus, the camera clearly drifting sideways past the subject"],
+      ["wide", "a smooth aerial glide sideways that clearly crosses the scene, the near ground sliding past faster than the far background"],
+    ],
     hook: "Imagine arriving in {place}" },
   { id: "details", name: "Small details", layout: "headline", accent: "#FFFFFF",
     light: "soft diffused overcast light, rich deep natural colours",
-    shots: [["detail", "an extreme close-up with very shallow focus, the camera drifting past while the subject itself moves"], ["wide", "a steady aerial pull-back that starts close and clearly opens up to the whole landscape"]],
+    shots: [
+      ["detail", "an extreme close-up with very shallow focus, the camera drifting past while the subject itself moves"],
+      ["ground", "an eye-level view that starts close to a foreground object and clearly slides past it to show the place"],
+      ["more", "a slow forward push that clearly moves closer to the main subject"],
+      ["town", "a slow sideways slide that clearly reveals the place from behind a near edge"],
+      ["wide", "a steady aerial pull-back that starts close and clearly opens up to the whole landscape"],
+    ],
     hook: "Can you guess this place?" },
   { id: "postcard", name: "Retro postcard", layout: "postcard", accent: "#E0451F",
     light: "vintage 1980s Kodak travel film look: soft film grain, slightly faded warm colours, a gentle light leak at one edge",
-    shots: [["wide", "a locked-off tripod shot, only the natural elements move"], ["detail", "a locked-off tripod close-up, only the natural elements move"]],
+    shots: [
+      ["wide", "a locked-off tripod shot, only the natural elements move"],
+      ["town", "a locked-off tripod view of the place, only small natural movement"],
+      ["more", "a locked-off tripod shot, only the natural elements move"],
+      ["ground", "a locked-off tripod shot at eye level, only the natural elements move"],
+      ["detail", "a locked-off tripod close-up, only the natural elements move"],
+    ],
     still: true, hook: "A postcard from {place}" },
   { id: "sweep", name: "Golden sweep", layout: "corner", accent: "#F4A21E",
     light: "warm golden-hour light, long soft shadows",
-    shots: [["wide", "a steady low aerial push forward, the near ground passing below and the view growing larger"], ["ground", "a smooth eye-level glide forward that clearly travels into the scene"]],
+    shots: [
+      ["wide", "a steady low aerial push forward, the near ground passing below and the view growing larger"],
+      ["town", "a wide aerial arc that clearly curves around the place"],
+      ["more", "a low aerial glide forward that clearly travels over the scene"],
+      ["detail", "a close-up with shallow focus, the camera clearly gliding past the subject"],
+      ["ground", "a smooth eye-level glide forward that clearly travels into the scene"],
+    ],
     hook: "Save this for your {place} trip" },
   { id: "dusk", name: "Blue hour", layout: "ticket", accent: "#F7C645",
     light: "deep blue hour just after sunset, cool blue tones with small warm glowing lights",
-    shots: [["ground", "a low tracking shot close to the ground, clearly moving forward"], ["wide", "a rising crane shot that clearly lifts from near the ground to a high view"]],
+    shots: [
+      ["ground", "a low tracking shot close to the ground, clearly moving forward"],
+      ["town", "a slow rising shot that clearly lifts above the first roofs"],
+      ["more", "a slow forward glide that clearly moves deeper into the scene"],
+      ["detail", "a close-up with shallow focus, the camera clearly drifting past the subject"],
+      ["wide", "a rising crane shot that clearly lifts from near the ground to a high view"],
+    ],
     hook: "Who would you take to {place}?" },
 ];
 const STYLE_BY_ID = new Map(STYLES.map((s) => [s.id, s]));
@@ -158,7 +222,8 @@ function musicBrief(region) {
 }
 
 // Kling's Ladakh sample (2026-12-29) had tiny hills under a huge sky, and an aerial that barely moved.
-const FRAMING = "Framed for a tall phone screen: the main scenery is large and close and fills most of the frame, with only a narrow band of sky. ";
+// The banner sits at the top, so the top of the picture is kept plain and the place fills the rest.
+const FRAMING = "Framed for a tall phone screen: the top quarter of the frame is only plain sky or soft distant background, and the main scenery is large and close and fills everything below it. ";
 const MOVING = "Smooth camera travel you can clearly see from the first frame to the last, never a still shot.";
 const STILL = "The camera does not move, but the scene itself is clearly alive with natural motion.";
 
@@ -228,7 +293,7 @@ function pickTrack({ slug, recent = [], tracks = loadTracks() } = {}) {
   return pool.length ? leastRecent(pool, recent) : null;
 }
 
-module.exports = { STYLES, STYLE_BY_ID, VIEWS, MUSIC, WEEK_ORDER, WEEK_ZERO, DEFAULT_TRACK, MUSIC_DIR,
+module.exports = { REEL_SECONDS, CLIP_SECONDS, STYLES, STYLE_BY_ID, VIEWS, MUSIC, WEEK_ORDER, WEEK_ZERO, DEFAULT_TRACK, MUSIC_DIR,
   weeklyPlan, pickStyle, pickTrack, loadTracks, buildShotPrompts, hookFor, regionFor, musicBrief };
 
 if (require.main === module) {
@@ -238,6 +303,6 @@ if (require.main === module) {
     const now = date ? new Date(date + "T12:00:00Z") : new Date();
     if (Number.isNaN(now.getTime())) throw new Error(`bad --date "${date}"`);
     const p = weeklyPlan({ now, place: arg("place"), style: arg("style") });
-    console.log(JSON.stringify({ place: p.scene.label, style: p.style.id, look: p.style.name, opening: p.hook, musicRegion: p.region, clipSeconds: 4, prompts: p.prompts }, null, 2));
+    console.log(JSON.stringify({ place: p.scene.label, style: p.style.id, look: p.style.name, opening: p.hook, musicRegion: p.region, clipSeconds: CLIP_SECONDS, prompts: p.prompts }, null, 2));
   } catch (e) { console.error(String(e.message || e)); process.exit(2); }
 }

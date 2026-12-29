@@ -131,13 +131,15 @@ async function concatClips(files, outPath, opts = {}) {
   const fps = opts.fps || 24;
   if (!Array.isArray(files) || files.length === 0) throw new Error("concatClips needs at least one clip");
 
+  // opts.maxClip: no clip runs longer than this many seconds, so five shots make exactly 15 s whatever the model returned.
+  const max = Number(opts.maxClip) || 0;
   const norm = files.map((_, i) =>
-    `[${i}:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,setsar=1,fps=${fps}[c${i}]`);
+    `[${i}:v]${max ? `trim=duration=${max},setpts=PTS-STARTPTS,` : ""}scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,setsar=1,fps=${fps}[c${i}]`);
   // opts.keepAudio: two shots of one place keep their own natural sound, but only if EVERY clip has some
   // (ffmpeg's concat needs the same streams in each part).
   let audio = Boolean(opts.keepAudio);
   if (audio) for (const f of files) if (!(await hasAudio(f, opts))) { audio = false; break; }
-  const anorm = audio ? files.map((_, i) => `[${i}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[s${i}]`) : [];
+  const anorm = audio ? files.map((_, i) => `[${i}:a]${max ? `atrim=duration=${max},asetpts=PTS-STARTPTS,` : ""}aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[s${i}]`) : [];
   const chain = files.map((_, i) => `[c${i}]${audio ? `[s${i}]` : ""}`).join("");
   const graph = `${[...norm, ...anorm].join(";")};${chain}concat=n=${files.length}:v=1:a=${audio ? 1 : 0}[vout]${audio ? "[aout]" : ""}`;
 
@@ -152,7 +154,7 @@ async function concatClips(files, outPath, opts = {}) {
 
   // Interior boundaries = cumulative durations, so they line up with the labels exactly.
   const durs = [];
-  for (const f of files) durs.push(await probeDuration(f, opts));
+  for (const f of files) { const d = await probeDuration(f, opts); durs.push(max && d ? Math.min(d, max) : d); }
   const cuts = [];
   let acc = 0;
   for (let i = 0; i < durs.length - 1; i++) { acc += durs[i]; if (acc > 0) cuts.push(Math.round(acc * 1000) / 1000); }

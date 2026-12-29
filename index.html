@@ -112,7 +112,6 @@
     .sky-exp > a { position: relative; flex: 1 1 0; min-width: 0; border-radius: 18px; overflow: hidden; display: block; color: #fff; text-decoration: none; transition: flex-grow .75s cubic-bezier(.22,.8,.24,1), box-shadow .4s ease }
     .sky-exp > a:hover .sky-cyc-on, .sky-exp > a:focus .sky-cyc-on { animation-play-state: paused }
     .sky-exp-shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(10,14,22,.18), transparent 26%, transparent 38%, rgba(10,14,22,.62) 66%, rgba(10,14,22,.9)) }
-    .sky-exp-ai { position: absolute; top: 12px; right: 12px; z-index: 2; display: none; font-size: 10px; font-weight: 600; line-height: 1; padding: 4px 7px; border-radius: 999px; color: #fff; background: rgba(10,14,22,.66) }
     .sky-exp-text { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 16px 14px }
     .sky-exp-name { display: block; font-weight: 800; font-size: 16px; line-height: 1.25; text-shadow: 0 1px 10px rgba(0,0,0,.45); transition: font-size .5s ease }
     .sky-exp-days { display: block; font-size: 13px; line-height: 1.4; margin-top: 3px; color: rgba(255,255,255,.88) }
@@ -126,8 +125,6 @@
       :is(.sky-exp:not([data-live]) > a:nth-child(5), .sky-exp > a[data-on]) .sky-exp-text { padding: 24px 26px }
       :is(.sky-exp:not([data-live]) > a:nth-child(5), .sky-exp > a[data-on]) .sky-exp-name { font-size: 30px }
       :is(.sky-exp:not([data-live]) > a:nth-child(5), .sky-exp > a[data-on]) .sky-exp-more { grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .55s ease, opacity .45s ease .3s }
-      .sky-exp > a[data-ai] .sky-exp-ai { display: block }
-      .sky-exp:not([data-live]) > a:nth-child(5) .sky-exp-ai, .sky-exp > a[data-on] .sky-exp-ai { display: none }
       .sky-exp[data-live] > a:not([data-on]) .sky-cyc-label, .sky-exp:not([data-live]) > a:not(:nth-child(5)) .sky-cyc-label { visibility: hidden }
     }
     @media (max-width: 1099px) {
@@ -565,7 +562,6 @@
       <a class="tcard sky-glass" href="{{ o.href }}" style="display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--sky-card,#fff); border: 1px solid var(--sky-line,#e5ecf5); color: var(--sky-ink,#1a2332); text-decoration: none">
         <div style="position: relative">
           <img src="{{ o.img }}" alt="{{ o.alt }}" loading="lazy" style="width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block" />
-          <sc-if value="{{ o.ai }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 10px; right: 10px; font-size: 10px; font-weight: 600; line-height: 1; padding: 4px 7px; border-radius: 999px; color: #fff; background: rgba(10,14,22,.66)">{{ o.ai }}</span></sc-if>
         </div>
         <div style="padding: 18px; display: flex; flex-direction: column; gap: 6px; flex: 1">
           <div style="font-size: 12px; font-weight: 700; color: var(--sky-link,#0a5fd7)">{{ o.tag }}</div>
@@ -598,7 +594,6 @@
         </sc-for>
         <span class="sky-exp-shade"></span>
         <span class="sky-cyc-label" aria-hidden="true" style="position: absolute; top: 10px; left: 10px; max-width: calc(100% - 20px); box-sizing: border-box; z-index: 2; background: rgba(12,18,30,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.22); color: #fff; font-weight: 600; font-size: 10.5px; line-height: 1.3; letter-spacing: .01em; padding: 3px 9px; border-radius: 999px; opacity: 0; transition: opacity .9s ease"></span>
-        <span class="sky-exp-ai" aria-hidden="true">AI</span>
         <span class="sky-exp-text">
           <span class="sky-exp-name">{{ i.name }}</span>
           <span class="sky-exp-days">{{ i.meta }}</span>
@@ -643,6 +638,7 @@
   </div>
   <p class="sky-credit" style="font-size: 11px; color: var(--sky-muted,#8aa0b5); margin: 16px 0 0; line-height: 1.7">
     North-East photo credits (via Wikimedia Commons): Nohkalikai Falls © Vikramjit Kakati · Kaziranga © Diganta Talukdar · Nuranang Falls © Sdasamdabad · Dzükou Valley © Dhrubazaanphotography · Loktak Lake © Sudiptorana — all CC&nbsp;BY-SA&nbsp;4.0; Vantawng Falls © Lpachuau — CC&nbsp;BY&nbsp;3.0.
+    {{ t_ai_note }} <a href="photo-credits.html" style="color: inherit">{{ t_credits }}</a>
   </p>
 </section>
 
@@ -937,18 +933,16 @@ class Component extends DCLogic {
     window.__skyHeroTimer = this._heroTimer = setInterval(apply, 600);
 
     // Living destination cards: the real photo(s) first, then the destination's scenes (dest-scenes.js), crossfaded.
-    // A scene is fetched only when its card is on screen and its turn is next. The label names the place and says when
-    // a picture is AI-made. Nothing moves with reduced motion, in a hidden tab, or while a card is pointed at or focused.
+    // A scene is fetched only when its card is on screen and its turn is next. The label names the place; the line
+    // under the cards says that some pictures are AI-made. Nothing moves with reduced motion, in a hidden tab, or while a card is pointed at or focused.
     const bySlug = {}, scenes = window.SkyScenes || {};
     this.state.destinations.concat(this.state.international).forEach((d) => { bySlug[d.slug] = d; });
     const calm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
     const cycText = (slug, idx) => {
       const d = bySlug[slug], lang = this.state.lang, real = d ? (d.imgs || [d.img]).length : 1;
-      const tail = ({ hi: ' · AI चित्र', gu: ' · AI ચિત્ર' })[lang] || ' · AI\u00a0image';
-      if (idx < real) { const spot = (d && (d['spots_' + lang] || d.spots) || [])[idx] || '';   // the card's own picture; some of these are AI-made too
-        return d && d.ai ? (spot ? spot + tail : tail.slice(3)) : spot; }
+      if (idx < real) return (d && (d['spots_' + lang] || d.spots) || [])[idx] || '';
       const s = (scenes[slug] || [])[idx - real];
-      return s ? (s['name_' + lang] || s.name) + tail : '';
+      return s ? s['name_' + lang] || s.name : '';
     };
     const cycApply = () => {
       const now = Date.now(), vh = window.innerHeight;
@@ -961,12 +955,11 @@ class Component extends DCLogic {
           if (!calm.matches) layers[idx].classList.add('sky-cyc-on');
           setTimeout(() => { if (card._cyc) layers.forEach((el, i) => { if (i !== card._cyc.idx) el.classList.remove('sky-cyc-on'); }); }, 3000);
         };
-        const say = (txt) => {   // the AI wording stays until the AI picture has faded out
+        const say = (txt) => {
           if (!label || label._t === txt) return;
-          if (/AI/.test(txt)) card.setAttribute('data-ai', ''); else setTimeout(() => { if (label._t === txt) card.removeAttribute('data-ai'); }, 2900);
-          const was = label.textContent, hold = /AI/.test(was) && !/AI/.test(txt) ? 2200 : 0; label._t = txt;
-          setTimeout(() => { if (label._t === txt) label.style.opacity = '0'; }, hold);
-          setTimeout(() => { if (label._t === txt) { label.textContent = txt; label.style.opacity = txt ? '1' : '0'; } }, hold + (was ? 900 : 0));
+          const was = label.textContent; label._t = txt;
+          label.style.opacity = '0';
+          setTimeout(() => { if (label._t === txt) { label.textContent = txt; label.style.opacity = txt ? '1' : '0'; } }, was ? 900 : 0);
         };
         if (!layers.length) return;
         if (!st) {   // new here, or a filter gave this card another destination: drop the old one's pictures and label at once
@@ -1057,6 +1050,8 @@ class Component extends DCLogic {
         t_cabs_d: 'Airport, city and outstation',
         t_hotels_d: 'Find a stay that suits you',
         t_packages_d: 'A trip planned just for you',
+        t_ai_note: 'Some pictures are illustrative and made with AI.',
+        t_credits: 'Picture credits',
         t_chat: 'Chat',
         t_customize_btn: 'Customize My Trip',
         t_hero_headline: 'Discover India and the World with Skyline Travel Planner',
@@ -1113,6 +1108,8 @@ class Component extends DCLogic {
         t_cabs_d: 'एयरपोर्ट, शहर और आउटस्टेशन',
         t_hotels_d: 'अपनी पसंद का होटल खोजें',
         t_packages_d: 'सिर्फ़ आपके लिए बनी यात्रा',
+        t_ai_note: 'कुछ चित्र सांकेतिक हैं और AI से बनाए गए हैं।',
+        t_credits: 'चित्र क्रेडिट',
         t_chat: 'चैट करें',
         t_customize_btn: 'मेरी यात्रा बनाएं',
         t_hero_headline: 'स्काईलाइन ट्रैवल प्लानर के साथ भारत और दुनिया की खोज करें',
@@ -1169,6 +1166,8 @@ class Component extends DCLogic {
         t_cabs_d: 'એરપોર્ટ, શહેર અને આઉટસ્ટેશન',
         t_hotels_d: 'તમારી પસંદની હોટેલ શોધો',
         t_packages_d: 'ખાસ તમારા માટે બનેલી ટ્રિપ',
+        t_ai_note: 'કેટલાંક ચિત્રો પ્રતીકાત્મક છે અને AI થી બનાવેલાં છે.',
+        t_credits: 'ચિત્ર ક્રેડિટ',
         t_chat: 'ચેટ કરો',
         t_customize_btn: 'મારી ટ્રીપ કસ્ટમાઇઝ કરો',
         t_hero_headline: 'સ્કાયલાઇન ટ્રાવેલ પ્લાનર સાથે ભારત અને વિશ્વની શોધ કરો',
@@ -1229,7 +1228,7 @@ class Component extends DCLogic {
 
     // the offers section: the same list, prices and end dates as /offers
     const homeOffers = (window.SkyOffers && window.SkyOffers.priced ? window.SkyOffers.priced() : []).map((x) => ({
-      id: x.o.id, href: 'offers.html?festival=' + x.f.id + '#' + x.o.id, img: x.o.img, alt: tr(x.o, 'alt'), ai: x.o.illustrative ? (({ hi: 'AI चित्र', gu: 'AI ચિત્ર' })[lang] || 'AI image') : '', tag: tr(x.o, 'tag'), title: tr(x.o, 'title'), meta: tr(x.o, 'meta'),
+      id: x.o.id, href: 'offers.html?festival=' + x.f.id + '#' + x.o.id, img: x.o.img, alt: tr(x.o, 'alt'), tag: tr(x.o, 'tag'), title: tr(x.o, 'title'), meta: tr(x.o, 'meta'),
       from: x.o.from ? ({ en: 'from ', hi: 'शुरुआती कीमत ', gu: 'શરૂઆતની કિંમત ' })[lang] || 'from ' : '', price: x.o.price, priceNote: tr(x.o, 'priceNote') }));
 
     const festHome = this._festHomeOn();

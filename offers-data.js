@@ -8,6 +8,8 @@
    An offer disappears everywhere by itself at `until` (an exact moment in Indian time, +05:30). A festival with no live
    offer gets no tab and no card; with nothing live the card is gone, the menu link reads plain "Offers" and /offers says
    new offers are on the way. The first festival with a live offer is the one the menu link and the card show.
+   `scenes` = the names of the four AI-made pictures under an offer's own picture on /offers, in order: the files are
+   images/offers-2027/<id>-<1 to 4>.webp and the line at the foot of the page says they are AI-made.
    An offer with its own page keeps its price there, with its fine print. One shown in full on /offers carries `price` and
    `priceNote` here, and the two are always shown together. Keep the _hi/_gu fields in step
    with the English (LANG-FIX-SPEC.md); a missing translation falls back to English. Every href is a page on this site ("name.html"); the checks below leave out anything else. */
@@ -27,6 +29,7 @@
           alt: 'A lantern-lit shikara on a lake at dusk, with houseboats and snowy mountains behind (illustrative)', alt_hi: 'शाम को झील में लालटेनों से रोशन शिकारा, पीछे हाउसबोट और बर्फ़ीले पहाड़ (AI से बना चित्र)', alt_gu: 'સાંજે સરોવરમાં ફાનસથી ઝળહળતો શિકારો, પાછળ હાઉસબોટ અને બરફીલા પર્વતો (AI ચિત્ર)',
           tag: '5N/6D', tag_hi: '5 रातें / 6 दिन', tag_gu: '5 રાત / 6 દિવસ',
           meta: 'Travel in January 2027', meta_hi: 'यात्रा जनवरी 2027 में', meta_gu: 'પ્રવાસ જાન્યુઆરી 2027માં',
+          scenes: ['Srinagar', 'Gulmarg', 'Pahalgam', 'Sonamarg'], scenes_hi: ['श्रीनगर', 'गुलमर्ग', 'पहलगाम', 'सोनमर्ग'], scenes_gu: ['શ્રીનગર', 'ગુલમર્ગ', 'પહલગામ', 'સોનમર્ગ'],
           route: 'Srinagar · Sonamarg · Gulmarg · Pahalgam', route_hi: 'श्रीनगर · सोनमर्ग · गुलमर्ग · पहलगाम', route_gu: 'શ્રીનગર · સોનમર્ગ · ગુલમર્ગ · પહલગામ',
           price: '₹11,900', from: false,
           priceNote: 'per adult, for a group of 6 adults in 3 double rooms. 5% GST extra where applicable.', priceNote_hi: 'प्रति वयस्क, 3 डबल रूम में 6 वयस्कों के समूह के लिए। जहाँ लागू हो, 5% GST अलग से।', priceNote_gu: 'પ્રતિ વયસ્ક, 3 ડબલ રૂમમાં 6 વયસ્કોના ગ્રુપ માટે. લાગુ પડે ત્યાં 5% GST અલગથી.',
@@ -42,6 +45,7 @@
           alt: 'A family walking hand in hand through a snowy valley with pine trees and wooden cottages (illustrative)', alt_hi: 'बर्फ़ीली घाटी में हाथ पकड़कर चलता एक परिवार, आसपास चीड़ के पेड़ और लकड़ी के घर (AI से बना चित्र)', alt_gu: 'બરફીલી ખીણમાં હાથ પકડીને ચાલતો પરિવાર, આસપાસ પાઇનનાં વૃક્ષો અને લાકડાનાં ઘર (AI ચિત્ર)',
           tag: '5N/6D', tag_hi: '5 रातें / 6 दिन', tag_gu: '5 રાત / 6 દિવસ',
           meta: 'Off-season price', meta_hi: 'ऑफ़-सीज़न कीमत', meta_gu: 'ઓફ-સીઝન કિંમત',
+          scenes: ['Shimla', 'Kufri', 'Solang Valley', 'Hadimba Temple, Manali'], scenes_hi: ['शिमला', 'कुफरी', 'सोलंग घाटी', 'हडिम्बा मंदिर, मनाली'], scenes_gu: ['શિમલા', 'કુફરી', 'સોલંગ ખીણ', 'હડિંબા મંદિર, મનાલી'],
           route: 'Chandigarh · Shimla · Kufri · Kullu · Manali · Solang', route_hi: 'चंडीगढ़ · शिमला · कुफरी · कुल्लू · मनाली · सोलंग', route_gu: 'ચંદીગઢ · શિમલા · કુફરી · કુલ્લુ · મનાલી · સોલંગ',
           price: '₹9,990', from: true,
           priceNote: 'per person. The exact price depends on your dates, group size and hotel; smaller groups pay more per person. 5% GST extra.', priceNote_hi: 'प्रति व्यक्ति। सही कीमत आपकी तारीख़ों, समूह के आकार और होटल पर निर्भर करती है; छोटे समूह में प्रति व्यक्ति कीमत ज़्यादा होती है। 5% GST अलग से।', priceNote_gu: 'પ્રતિ વ્યક્તિ. ચોક્કસ કિંમત તમારી તારીખો, ગ્રુપના કદ અને હોટેલ પર આધારિત છે; નાના ગ્રુપમાં પ્રતિ વ્યક્તિ કિંમત વધુ હોય છે. 5% GST અલગથી.',
@@ -57,6 +61,7 @@
           alt: 'A river through a green valley in spring, with pink blossom and snowy peaks (illustrative)', alt_hi: 'वसंत में हरी घाटी से बहती नदी, गुलाबी फूल और बर्फ़ीली चोटियाँ (AI से बना चित्र)', alt_gu: 'વસંતમાં લીલી ખીણમાંથી વહેતી નદી, ગુલાબી ફૂલો અને બરફીલાં શિખરો (AI ચિત્ર)',
           tag: '4N/5D', tag_hi: '4 रातें / 5 दिन', tag_gu: '4 રાત / 5 દિવસ',
           meta: 'Travel date 1 April 2027 · after Beas Dera darshan', meta_hi: 'यात्रा की तारीख़ 1 अप्रैल 2027 · ब्यास डेरा दर्शन के बाद', meta_gu: 'પ્રવાસ તારીખ 1 એપ્રિલ 2027 · બિયાસ ડેરા દર્શન પછી',
+          scenes: ['Srinagar in spring', 'Dal Lake', 'Pahalgam', 'Gulmarg'], scenes_hi: ['वसंत में श्रीनगर', 'डल झील', 'पहलगाम', 'गुलमर्ग'], scenes_gu: ['વસંતમાં શ્રીનગર', 'દાલ સરોવર', 'પહલગામ', 'ગુલમર્ગ'],
           route: 'Beas · Jammu · Pahalgam · Srinagar · Gulmarg · Sonamarg', route_hi: 'ब्यास · जम्मू · पहलगाम · श्रीनगर · गुलमर्ग · सोनमर्ग', route_gu: 'બિયાસ · જમ્મુ · પહલગામ · શ્રીનગર · ગુલમર્ગ · સોનમર્ગ',
           price: '₹12,500', from: false,
           priceNote: 'per person, with train tickets, hotels and sightseeing.', priceNote_hi: 'प्रति व्यक्ति, ट्रेन टिकट, होटल और साइटसीइंग सहित।', priceNote_gu: 'પ્રતિ વ્યક્તિ, ટ્રેન ટિકિટ, હોટેલ અને સાઇટસીઇંગ સહિત.',
@@ -70,6 +75,7 @@
           alt: 'A green meadow with a small lake, cedar forest and snowy mountains at sunset (illustrative)', alt_hi: 'सूर्यास्त के समय हरा मैदान, छोटी झील, देवदार का जंगल और बर्फ़ीले पहाड़ (AI से बना चित्र)', alt_gu: 'સૂર્યાસ્ત સમયે લીલું મેદાન, નાનું તળાવ, દેવદારનું જંગલ અને બરફીલા પર્વતો (AI ચિત્ર)',
           tag: '4N/5D', tag_hi: '4 रातें / 5 दिन', tag_gu: '4 રાત / 5 દિવસ',
           meta: 'Travel date 1 April 2027 · after Beas Dera darshan', meta_hi: 'यात्रा की तारीख़ 1 अप्रैल 2027 · ब्यास डेरा दर्शन के बाद', meta_gu: 'પ્રવાસ તારીખ 1 એપ્રિલ 2027 · બિયાસ ડેરા દર્શન પછી',
+          scenes: ['Khajjiar', 'Dalhousie', 'Dharamshala', 'Amritsar'], scenes_hi: ['खज्जियार', 'डलहौज़ी', 'धर्मशाला', 'अमृतसर'], scenes_gu: ['ખજ્જિયાર', 'ડેલહાઉસી', 'ધર્મશાલા', 'અમૃતસર'],
           route: 'Amritsar · Dalhousie · Khajjiar · Dharamshala · Amritsar', route_hi: 'अमृतसर · डलहौज़ी · खज्जियार · धर्मशाला · अमृतसर', route_gu: 'અમૃતસર · ડેલહાઉસી · ખજ્જિયાર · ધર્મશાલા · અમૃતસર',
           price: '₹11,990', from: false,
           priceNote: 'per person, with sleeper train ticket, hotels and sightseeing.', priceNote_hi: 'प्रति व्यक्ति, स्लीपर ट्रेन टिकट, होटल और साइटसीइंग सहित।', priceNote_gu: 'પ્રતિ વ્યક્તિ, સ્લીપર ટ્રેન ટિકિટ, હોટેલ અને સાઇટસીઇંગ સહિત.',
@@ -84,6 +90,7 @@
           alt: 'Hong Kong\'s harbour and skyline at dusk, with people on the promenade (illustrative)', alt_hi: 'शाम को हांगकांग का बंदरगाह और स्काईलाइन, किनारे पर टहलते लोग (AI से बना चित्र)', alt_gu: 'સાંજે હોંગકોંગનું બંદર અને સ્કાયલાઇન, કિનારે ફરતા લોકો (AI ચિત્ર)',
           tag: '5N/6D', tag_hi: '5 रातें / 6 दिन', tag_gu: '5 રાત / 6 દિવસ',
           meta: 'Starts 14, 22 or 30 April 2027 · 141st Canton Fair', meta_hi: 'शुरुआत 14, 22 या 30 अप्रैल 2027 · 141वाँ कैंटन फ़ेयर', meta_gu: 'શરૂઆત 14, 22 કે 30 એપ્રિલ 2027 · 141મો કેન્ટન ફેર',
+          scenes: ['Hong Kong', 'Canton Fair', 'Foshan', 'Shenzhen'], scenes_hi: ['हांगकांग', 'कैंटन फ़ेयर', 'फ़ोशान', 'शेनझेन'], scenes_gu: ['હોંગકોંગ', 'કેન્ટન ફેર', 'ફોશાન', 'શેનઝેન'],
           route: 'Hong Kong · Shenzhen · Foshan · Canton Fair, Guangzhou · Hong Kong', route_hi: 'हांगकांग · शेनझेन · फ़ोशान · कैंटन फ़ेयर, ग्वांगझोउ · हांगकांग', route_gu: 'હોંગકોંગ · શેનઝેન · ફોશાન · કેન્ટન ફેર, ગુઆંગઝોઉ · હોંગકોંગ',
           price: '₹68,999', from: false,
           priceNote: 'per person on twin or double sharing, land package only. 5% GST extra.', priceNote_hi: 'प्रति व्यक्ति, ट्विन या डबल शेयरिंग पर, केवल लैंड पैकेज। 5% GST अलग से।', priceNote_gu: 'પ્રતિ વ્યક્તિ, ટ્વિન અથવા ડબલ શેરિંગ પર, ફક્ત લેન્ડ પેકેજ. 5% GST અલગથી.',

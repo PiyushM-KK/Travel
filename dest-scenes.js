@@ -1,5 +1,5 @@
 /* The scenes on the homepage's destination cards (index.html, "Living destination cards"): after a destination's own
-   photo, its card fades slowly through these four. Every one is AI-made and the card says so beside the place name; they
+   photo, its card fades slowly through these four. Every one is AI-made (the line under the cards says so); they
    are made-up scenes with made-up people, not photos of the places. Credits: photo-credits.html.
    Each entry is [English, Hindi, Gujarati] place name; the pictures are images/scenes/<destination>-<1 to 4>-<width>.webp,
    in two widths so that a card gets one near its own size. */
@@ -115,7 +115,7 @@
       ['Pattaya', 'पटाया', 'પટાયા']
     ],
     bali: [
-      ['Rice terraces, Ubud', 'धान की सीढ़ियाँ, उबुद', 'ચોખાની સીડીઓ, ઉબુદ'],
+      ['Bali sunset', 'बाली का सूर्यास्त', 'બાલીનો સૂર્યાસ્ત'],
       ['Nusa Penida', 'नुसा पेनिडा', 'નુસા પેનિડા'],
       ['Uluwatu', 'उलुवातु', 'ઉલુવાતુ'],
       ['Seminyak', 'सेमिन्याक', 'સેમિન્યાક']

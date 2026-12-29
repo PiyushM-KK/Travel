@@ -14,7 +14,7 @@ const os = require("os");
 const path = require("path");
 const { pickScenes, buildVideoPrompt } = require("./video-scenes");
 const { resolveCuts, hasRealCuts, concatClips, probeDuration } = require("./video-branding");
-const { STYLE_BY_ID, DEFAULT_TRACK, pickStyle, pickTrack, buildShotPrompts, hookFor, regionFor } = require("./reel-styles");
+const { REEL_SECONDS, STYLE_BY_ID, DEFAULT_TRACK, pickStyle, pickTrack, buildShotPrompts, hookFor, regionFor } = require("./reel-styles");
 const { allPackages, priceNum } = require("./packages");
 const { redact } = require("../engine/publish"); // secret-safe error text on the failure paths
 
@@ -45,7 +45,7 @@ async function recentSceneSlugs(store, limit = 6) {
 function stylePhases(duration) {
   const d = Number(duration) || 8, r = (x) => Math.round(x * 1000) / 1000;
   const hookEnd = r(Math.min(2, d * 0.28));
-  const closeAt = d >= 5 ? r(d - (d >= 7 ? 2.3 : 1.7)) : null;
+  const closeAt = d >= 5 ? r(d - (d >= 12 ? 3 : d >= 7 ? 2.3 : 1.7)) : null;
   // 0.02 s short of the next start: ffmpeg's between() includes both ends, which would draw two at once
   return [{ phase: "hook", start: 0, end: r(hookEnd - 0.02) },
     { phase: "main", start: hookEnd, ...(closeAt ? { end: r(closeAt - 0.02) } : {}) },
@@ -177,8 +177,8 @@ async function runVideoPost(store, ctx = {}) {
   // THE MUSIC. One that suits the place and was not on the previous Reel. A Reel from before the track list
   // existed carried the original bed, so an entry with no music id counts as that one.
   const track = ctx.musicPath ? null : pickTrack({ slug: scenes[0].slug, recent: history.map((m) => m.music || DEFAULT_TRACK) });
-  // TWO SHOTS of the same place when we film it ourselves (ctx.shotPair), for the price of one long shot.
-  const shotPrompts = ctx.shotPair && style && scenes.length === 1 ? buildShotPrompts(style, scenes[0]) : [];
+  // THREE 5 s SHOTS of the same place when we film it ourselves (ctx.shotPair): this API makes nothing shorter than 5 s.
+  const shotPrompts = ctx.shotPair && style && scenes.length === 1 ? buildShotPrompts(style, scenes[0]).slice(0, 3) : [];
   // TRUE MONTAGE: one generation PER destination, joined locally. Kling's duration is an enum (5|10), so
   // 3 places x 5s = a 15s Reel. `duration` is the WHOLE montage; perClip is what we ask the model for.
   // A single-destination Reel (the default since 77cdf41) gets Kling's full 10 s clip; only a montage
@@ -235,7 +235,8 @@ async function runVideoPost(store, ctx = {}) {
       // A single clip needs no join - skip the extra re-encode and use it as-is.
       const joined = files.length === 1
         ? { outPath: (rawFile = files[0]), cuts: [], duration: await probeDuration(files[0]) }
-        : await concat(files, rawFile, { cwd: ctx.cwd, keepAudio: scenes.length === 1 });
+        : await concat(files, rawFile, { cwd: ctx.cwd, keepAudio: scenes.length === 1,
+          ...(scenes.length === 1 && files.length > 2 ? { maxClip: REEL_SECONDS / files.length } : {}) });
       cuts = scenes.length === 1 ? [] : joined.cuts; // a cut between two shots of ONE place changes no label
       montageDuration = joined.duration || duration;
       // Safety net: if probing failed and we could not derive real boundaries, do NOT fall back to even

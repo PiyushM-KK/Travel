@@ -171,8 +171,8 @@ of that day (row_31, Rajasthan) has an AAC audio track (1080x1920, 8 s). The his
 
 ### 2026-12-29 - owner: "music is same in all reels ... all reels looks same" - rotation LIVE 2026-12-29 (owner chose Kling 4.5 and the new style)
 Cause: one track (`reel-bed.mp3`) replaced the sound of every clip, one prompt recipe filmed every place as a slow
-golden-hour aerial, and one overlay sat on all of them. Now: `automation/reel-styles.js` (five looks, two shots per
-Reel, weekly plan, track choice) + `makeStyledOverlay` in `engine/card.js` + the `style` input of `video-post.yml`.
+golden-hour aerial, and one overlay sat on all of them. Now: `automation/reel-styles.js` (five looks, five 3 s shots
+per Reel = 15 s since the owner asked on 2026-12-29, 37.5 credits on Kling 4.5, weekly plan, track choice) + `makeStyledOverlay` in `engine/card.js` + the `style` input of `video-post.yml`.
 Off switch: `style=classic`. Kumaon has its two approved songs and Ladakh its instrumental; the other regions still use the old track until the owner
 clears theirs (`assets/music/waiting.json`).
 

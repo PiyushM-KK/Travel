@@ -377,10 +377,10 @@ async function runJob(opts = {}) {
     const sample = !opts.generateVideo && process.env.SOCIAL_VIDEO_SAMPLE === "true";
     const live = !sample && !opts.forceHold && (opts.live === true || process.env.SOCIAL_VIDEO_LIVE === "true");
     const clipUrls = opts.generateVideo ? [] : String(process.env.SOCIAL_VIDEO_CLIP_URL || "").split(/[\s,]+/).filter(Boolean);
-    if (clipUrls.length > 2 || clipUrls.some((u) => !/^https:\/\//.test(u))) throw new Error("clip_url takes one or two https links");
+    if (clipUrls.length > 5 || clipUrls.some((u) => !/^https:\/\//.test(u))) throw new Error("clip_url takes one to five https links");
     const styleId = opts.generateVideo ? "" : String(process.env.SOCIAL_VIDEO_STYLE || "").trim().toLowerCase();
     if (styleId && styleId !== "classic" && !require("./reel-styles").STYLE_BY_ID.has(styleId)) throw new Error(`unknown Reel style "${styleId}" (nothing was generated)`);
-    if (clipUrls.length > 1 && !process.env.SOCIAL_VIDEO_PLACE) throw new Error("two clips need the place they both show");
+    if (clipUrls.length > 1 && !process.env.SOCIAL_VIDEO_PLACE) throw new Error("several clips need the place they all show");
     let musicPath = "";
     const musicUrl = opts.generateVideo ? "" : String(process.env.SOCIAL_VIDEO_MUSIC_URL || "").trim();
     if (musicUrl) {
@@ -420,7 +420,7 @@ async function runJob(opts = {}) {
       generateVideo: opts.generateVideo
         || (clipUrls.length ? async () => ({ url: clipUrls[0] }) : null)
         || resolveHiggsfieldText(),
-      // Two ready-made shots of the SAME place are joined; anything the Action films itself is a styled pair.
+      // Ready-made shots of the SAME place are joined; anything the Action films itself is a styled set.
       ...(clipUrls.length ? { clipUrls } : opts.generateVideo ? {} : { shotPair: true }),
       ...(styleId ? { style: styleId } : {}),
       // The clip's own sound is kept only when it was filmed from a style's prompt, which asks for natural

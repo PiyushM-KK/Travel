@@ -74,9 +74,9 @@ html[data-sky-theme]:not([data-fest]) :is(.sky-sec--cta, .sky-cta) { --sky-card:
 .sky-theme-btn svg { width: 18px; height: 18px }
 html[data-fest] .sky-theme-btn, html[data-fest] .sky-theme-menu { display: none }
 
-/* The logo has no plate of its own any more: it is see-through and sits straight on the header, whatever the theme. Bright gold
-   (skyline-logo-clear.webp) on dark and on the blue headers; the same artwork in a deeper gold (-light) on white headers, where
-   bright gold is hard to read. skyline-logo-gold.webp, with its dark plate, stays for the festival home page.
+/* The logo (Skyline-Landmarks, owner 2026-12-29) is see-through and sits straight on the header, whatever the theme. Cream
+   lettering (skyline-landmarks.webp) on dark and on the blue headers; the same artwork with plum lettering (-light) on white
+   headers, where cream is hard to read. The gold logo's files (skyline-logo-*) stay in images/ in case it is wanted back.
    (The pages hide the dark-header copy themselves, so an older saved copy of this file never shows two logos.) */
 html[data-sky-theme]:not([data-fest]) .sky-logo-day { display: none !important }
 html[data-sky-theme]:not([data-fest]) .sky-logo-night { display: block !important }

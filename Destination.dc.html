@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="dns-prefetch" href="https://unpkg.com">
 <link rel="icon" type="image/png" href="images/favicon.png">
-<link rel="stylesheet" href="theme.css?v=2">
-<script src="theme.js"></script>
+<link rel="stylesheet" href="theme.css?v=3">
+<script src="theme.js?v=2"></script>
 <script src="offers-data.js"></script>
 <script src="fest.js"></script>
 <script src="./support.js"></script>
@@ -68,7 +68,7 @@
 
   <header style="position:sticky;top:0;z-index:1000;background:var(--sky-glass,rgba(255,255,255,.9));backdrop-filter:blur(14px);border-bottom:1px solid var(--sky-line,#E4ECF3)">
     <div class="skh-row skh-wrap" style="max-width:1240px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:28px">
-      <a href="index.html" style="display:flex;align-items:center;flex-shrink:0"><img class="skh-logo sky-logo-day" src="images/skyline-logo-clear-light.webp" alt="Skyline Travel Planner" style="height:48px;width:auto;display:block" /><img class="skh-logo sky-logo-night" src="images/skyline-logo-clear.webp" alt="Skyline Travel Planner" loading="lazy" style="height:48px;width:auto;display:none" /></a>
+      <a href="index.html" style="display:flex;align-items:center;flex-shrink:0"><img class="skh-logo sky-logo-day" src="images/skyline-landmarks-light.webp" alt="Skyline Travel Planner" loading="lazy" style="height:48px;width:auto;display:block" /><img class="skh-logo sky-logo-night" src="images/skyline-landmarks.webp" alt="Skyline Travel Planner" style="height:48px;width:auto;display:none" /></a>
       <nav class="dhead-nav">
         <sc-if value="{{ offersLive }}" hint-placeholder-val="{{ false }}">
           <a class="sky-offer-link" href="{{ offersHref }}">{{ offersLabel }}</a>

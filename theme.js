@@ -1,15 +1,15 @@
 /* Skyline themes: Classic (the site's own colours), Black, Peacock. Colours: theme.css. Load this in <head> before support.js,
    so a dark page never flashes white. The choice is kept in this browser as skyline_theme. ?theme=black (or peacock, classic)
-   in a link picks one too. */
+   in a link picks one too. A visitor who has not picked one sees DEFAULT (Black: owner, 2026-12-29). */
 (function () {
   'use strict';
-  var KEY = 'skyline_theme', root = document.documentElement, menu = null, opener = null;
+  var KEY = 'skyline_theme', DEFAULT = 'black', root = document.documentElement, menu = null, opener = null;
   var THEMES = [
     { id: 'classic', sw: 'linear-gradient(135deg,#fff 50%,#0a5fd7 50%)', en: 'Classic', hi: 'क्लासिक', gu: 'ક્લાસિક' },
     { id: 'black', sw: 'linear-gradient(135deg,#000 50%,#edc77a 50%)', en: 'Black', hi: 'ब्लैक', gu: 'બ્લેક' },
     { id: 'peacock', sw: 'linear-gradient(135deg,#0a4a44 50%,#f0cd82 50%)', en: 'Peacock', hi: 'मोरपंखी', gu: 'મોરપીંછ' }
   ];
-  function known(t) { return THEMES.some(function (x) { return x.id === t; }) ? t : 'classic'; }
+  function known(t) { return THEMES.some(function (x) { return x.id === t; }) ? t : DEFAULT; }
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function save(t) { try { localStorage.setItem(KEY, t); } catch (e) {} }
   function apply(t) { t = known(t); if (t === 'classic') root.removeAttribute('data-sky-theme'); else root.setAttribute('data-sky-theme', t); }
@@ -24,7 +24,7 @@
     opener = null;
   }
   function open(btn) {
-    var lang = get('skyline_lang'), now = known(root.getAttribute('data-sky-theme')), r = btn.getBoundingClientRect();
+    var lang = get('skyline_lang'), now = root.getAttribute('data-sky-theme') || 'classic', r = btn.getBoundingClientRect();
     menu = document.createElement('div'); menu.className = 'sky-theme-menu'; menu.setAttribute('role', 'menu');
     THEMES.forEach(function (t) {
       var b = document.createElement('button'), dot = document.createElement('i');

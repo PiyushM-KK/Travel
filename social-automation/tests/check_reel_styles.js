@@ -68,8 +68,10 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
   const manifest = JSON.parse(fs.readFileSync(path.join(S.MUSIC_DIR, "tracks.json"), "utf8")).tracks;
   const credits = fs.readFileSync(path.join(S.MUSIC_DIR, "CREDITS.md"), "utf8");
   const files = fs.readdirSync(S.MUSIC_DIR).filter((f) => /\.(mp3|m4a|wav)$/i.test(f));
-  ok(files.every((f) => manifest.some((t) => t.file === f)) && manifest.every((t) => files.includes(t.file)), "music files and tracks.json match one to one");
-  ok(manifest.every((t) => t.id && t.source && t.licence && t.regions.length && t.regions.every((m) => m === "any" || S.MUSIC[m]) && credits.includes(t.file)), "every track has a source, a licence, a known region and a CREDITS.md entry");
+  ok(files.every((f) => manifest.some((t) => t.file === f)) && manifest.filter((t) => !t.url).every((t) => files.includes(t.file)), "music files and tracks.json match one to one");
+  ok(manifest.filter((t) => t.url).every((t) => !t.file && /^https:\/\//.test(t.url) && /^[0-9a-f]{64}$/.test(t.sha256)), "every track kept by address has an https link and the approved file's fingerprint");
+  ok(S.pickTrack({ slug: "kumaon" }).id === "kumaon-flute" && S.pickTrack({ slug: "kumaon", recent: ["kumaon-flute"] }).id === "kumaon-jhoda" && S.pickTrack({ slug: "kumaon", recent: ["kumaon-jhoda", "kumaon-flute"] }).id === "kumaon-flute", "Kumaon: the flute song first, then the jhoda, in turns");
+  ok(manifest.every((t) => t.id && t.source && t.licence && t.regions.length && t.regions.every((m) => m === "any" || S.MUSIC[m]) && credits.includes(t.file || `\`${t.id}\``)), "every track has a source, a licence, a known region and a CREDITS.md entry");
 
   // ---------- overlays ----------
   const { Jimp } = require("jimp");
@@ -152,6 +154,27 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
     ok(b.overlays.length === 1 && b.musicFadeIn === undefined, "style \"classic\" is the old overlay, unchanged (off switch)");
     await assert.rejects(runVideoPost(new InMemoryStore(), ctx({ style: "nope" })));
     ok(true, "an unknown look stops the run before anything is made");
+  }
+
+  // ---------- a track kept by address ----------
+  {
+    const { fetchTrack } = require("../automation/video-runner");
+    const body = Buffer.from("the approved song"), sha256 = require("crypto").createHash("sha256").update(body).digest("hex");
+    const t = { id: "k", url: "https://m/k.mp3", sha256 }; const nap = async () => {}; const master = async (i, o) => { fs.copyFileSync(i, o); return o; };
+    const reply = (b, status = 200) => async () => ({ ok: status === 200, status, arrayBuffer: async () => b });
+    const p = await fetchTrack(t, tmp, { fetchImpl: reply(body), master, sleep: nap });
+    ok(fs.readFileSync(p).equals(body), "the approved track is fetched and mastered");
+    let n = 0; await fetchTrack(t, tmp, { fetchImpl: async () => { if (++n < 3) throw new Error("reset"); return reply(body)(); }, master, sleep: nap });
+    ok(n === 3, "a passing network error is tried again");
+    await assert.rejects(fetchTrack(t, tmp, { fetchImpl: reply(body, 404), master, sleep: nap }), /could not be fetched \(HTTP 404\)/);
+    await assert.rejects(fetchTrack(t, tmp, { fetchImpl: reply(Buffer.from("another song")), master, sleep: nap }), /not the approved file/);
+    await assert.rejects(fetchTrack({ ...t, sha256: "" }, tmp, { fetchImpl: reply(body), master, sleep: nap }), /needs an https url/);
+    ok(true, "a dead link, a changed file or a missing fingerprint is an error, not a different song");
+    const kumaon = [SCENES.find((s) => s.slug === "kumaon")]; let made = 0, branded = null; const store = new InMemoryStore();
+    const held = await runVideoPost(store, ctx({ scenes: kumaon, live: true, creds: { pageToken: "x" }, publish: async () => { throw new Error("must not post"); }, fetchTrack: async () => { throw new Error("the music track is gone"); }, generateVideo: async () => { made++; return { url: "https://c/x.mp4" }; }, brand: async (o) => { branded = o; return o.outPath; } }));
+    ok(held.status === "held" && made === 0 && !branded && /music track is gone/.test((await store.get(held.id)).lastError), "no track, no Reel: it is held before a clip is made, and nothing is posted");
+    const good = await runVideoPost(new InMemoryStore(), ctx({ scenes: kumaon, smid: "k2", fetchTrack: async () => "/x/kumaon.mp3", brand: async (o) => { branded = o; fs.writeFileSync(o.outPath, "b"); return o.outPath; } }));
+    ok(good.status === "pending_approval" && branded.musicPath === "/x/kumaon.mp3", "with the track there, a Kumaon Reel carries it");
   }
 
   // ---------- samples: look, never touch ----------

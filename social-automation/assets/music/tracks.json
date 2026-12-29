@@ -1,14 +1,40 @@
 {
-  "note": "Every track a Reel may use. Add a file here only with its source and licence, and the same facts in CREDITS.md. regions: see MUSIC in automation/reel-styles.js; \"any\" is the neutral fallback for a region with no track yet.",
+  "note": "Every track a Reel may use. Add a track here only with its source and licence, and the same facts in CREDITS.md. regions: see MUSIC in automation/reel-styles.js; \"any\" is the neutral fallback for a region with no track yet. A track is either a file in this folder or a url with the sha256 of the approved file; the build stops if the url fails or the bytes differ. For one region the first entry goes first, then they take turns.",
   "tracks": [
     {
       "id": "hindi-travel",
       "file": "reel-bed.mp3",
-      "regions": ["any"],
+      "regions": [
+        "any"
+      ],
       "title": "Hindi Travel",
       "creator": "HappinessInMusic (Pixabay)",
       "source": "https://pixabay.com/music/india-hindi-travel-538258/",
       "licence": "Pixabay Content License"
+    },
+    {
+      "id": "kumaon-flute",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Hx4oN7VdnZSrZH3F61qpY9Thg3/hf_20261229_025649_51524358-a362-414a-b9c6-6debe5c4313c.mp3",
+      "sha256": "5fd28010f999fdd072ddb8f8222d3a20314b34c3ad3e709258cabb3f791a8f28",
+      "regions": [
+        "kumaon"
+      ],
+      "title": "Kumaon, slow flute song",
+      "creator": "Original song, ElevenLabs Music v2.5 via the owner's Higgsfield account, own words",
+      "source": "Higgsfield job 51524358-a362-414a-b9c6-6debe5c4313c",
+      "licence": "Higgsfield: the account owner owns the output, commercial use allowed"
+    },
+    {
+      "id": "kumaon-jhoda",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Hx4oN7VdnZSrZH3F61qpY9Thg3/hf_20261229_024703_c21d17ba-03fc-459d-8f3f-1fd5096d43e8.mp3",
+      "sha256": "85e06ebd6fcbe2ddb1ff4ba60747358c78f1e2ee52a9245ed390c1f5eab30088",
+      "regions": [
+        "kumaon"
+      ],
+      "title": "Kumaon, jhoda",
+      "creator": "Original song, ElevenLabs Music v2.5 via the owner's Higgsfield account, own words",
+      "source": "Higgsfield job c21d17ba-03fc-459d-8f3f-1fd5096d43e8",
+      "licence": "Higgsfield: the account owner owns the output, commercial use allowed"
     }
   ]
 }

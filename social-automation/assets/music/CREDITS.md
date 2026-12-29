@@ -17,6 +17,13 @@ yet. It never uses another region's music.
 | Mastering | two-pass loudnorm to -14 LUFS / -1 dBTP (measured -14.2 LUFS, peak -3.1 dBFS), MP3 192 kbps 48 kHz; sha256 2117e3cdd9e9 |
 | In a Reel | full level + 1 s fade-in + 1.5 s fade-out + limiter 0.89: a 10 s test mix measured -12.8 LUFS, peak -1.9 dBFS |
 
+## Tracks kept by address
+A track in `tracks.json` may have a `url` and a `sha256` instead of a `file`. The build fetches it before anything is
+paid for, checks it is the very file the owner approved, masters it, and HOLDS the Reel if any of that fails. It never
+swaps in other music. Higgsfield's API documentation promises files for only 7 days (docs.higgsfield.ai, read
+2026-12-29), though this account's October files still opened that day. So put the mp3 in this folder when it is at hand
+and replace `url` and `sha256` with `file`.
+
 ## Adding a track
 1. Instrumental, 15 s or longer, with a licence that covers a client's commercial Instagram and Facebook posts, and the
    owner's choice. Pixabay (not "Content ID Registered") is one source. Not allowed: songs from Instagram's own music
@@ -50,13 +57,14 @@ asked that a local person hears each one first. After that yes: download the fil
 | kashmir | c922b753-a0f4-4b6c-9906-f9fcbff38f95 | -16.6 |
 
 ### Folk songs (2026-12-29) - sung, beside the 11 instrumentals above, which the owner keeps
-The owner asked for folk songs per region, Kumaon first as a sample. Made the same way, 4.36 credits, NOT for a public
-Reel until the owner and a Kumaoni speaker clear the words and tune.
+The owner asked for folk songs per region, Kumaon first as a sample. Made the same way, 4.36 credits. Only the two
+the owner approved are in `tracks.json`; no Kumaoni speaker has checked the words yet.
 
 | Region | Form | Higgsfield job | Level as made (LUFS) |
 |---|---|---|---|
-| kumaon | new jhoda (call and answer, hurka drum), our own words. The owner approved it for Kumaon Reels on 2026-12-29; waiting for the mp3 to be added here | c21d17ba-03fc-459d-8f3f-1fd5096d43e8 | -12.9 |
-| kumaon | slow, muruli flute, high (female-sounding) lead, almost no drum; not approved yet | 51524358-a362-414a-b9c6-6debe5c4313c | -17.4 |
+| kumaon | `kumaon-jhoda`: new jhoda (call and answer, hurka drum), our own words. Approved by the owner 2026-12-29, Kumaon's second track | c21d17ba-03fc-459d-8f3f-1fd5096d43e8 | -12.9 |
+| kumaon | `kumaon-flute`: slow, muruli flute, high (female-sounding) lead, almost no drum, same words. Chosen by the owner 2026-12-29 as Kumaon's main track | 51524358-a362-414a-b9c6-6debe5c4313c | -17.4 |
 | kumaon | slow, meant for hudka, but the drum is faint and the lead sounds low; not approved | 9ae30532-6ad6-4882-9387-312f9b34bd2e | -17.0 |
+| kumaon | second hudka try, clearer drum, female lead asked for; turned down by the owner 2026-12-29 | 95acbbcd-dffd-4f7d-b20b-696951addeaa | -14.5 |
 
 Known songs with named composers stay out, e.g. Bedu Pako Baro Masa (Mohan Upreti, B. M. Shah, Brijendra Lal Shah).

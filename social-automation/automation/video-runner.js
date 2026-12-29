@@ -76,6 +76,28 @@ async function defaultDownload(url, dest) {
   fs.writeFileSync(dest, buf);
   return dest;
 }
+/**
+ * A track listed by address: fetched when a Reel needs it, checked byte for byte against the sha256 the owner's
+ * approved file has, then brought to the usual loudness. Any failure throws, so the Reel is held, never given other music.
+ */
+async function fetchTrack(track, dir, opts = {}) {
+  const say = (why) => new Error(`the music track "${track.id}" ${why} - the Reel was stopped, no other music was used`);
+  if (!/^https:\/\//.test(String(track.url || "")) || !/^[0-9a-f]{64}$/.test(String(track.sha256 || ""))) throw say("needs an https url and a sha256 in tracks.json");
+  const get = opts.fetchImpl || fetch;
+  let buf = null, why = "";
+  for (let i = 0; i < 3 && !buf; i++) {
+    if (i) await (opts.sleep || ((ms) => new Promise((r) => setTimeout(r, ms))))(2000 * i);
+    try {
+      const res = await get(track.url, { signal: AbortSignal.timeout(30000) });
+      if (res.ok) buf = Buffer.from(await res.arrayBuffer()); else why = `HTTP ${res.status}`;
+    } catch (e) { why = String((e && e.message) || e); }
+  }
+  if (!buf) throw say(`could not be fetched (${why})`);
+  if (require("crypto").createHash("sha256").update(buf).digest("hex") !== track.sha256) throw say("is not the approved file any more");
+  const raw = path.join(dir, `track-${track.id}.src`);
+  fs.writeFileSync(raw, buf);
+  return (opts.master || require("./video-branding").masterTrack)(raw, path.join(dir, `track-${track.id}.mp3`));
+}
 async function defaultHostVideo(buffer, keyHint, opts = {}) {
   const { put } = require("@vercel/blob");
   const key = `social/${String(keyHint).toLowerCase().replace(/[^a-z0-9._-]+/g, "-").slice(0, 48)}.mp4`;
@@ -181,6 +203,8 @@ async function runVideoPost(store, ctx = {}) {
   let montageDuration = duration; // real joined length, set once the clips are concatenated (loop-scoped `joined` is not visible below)
   const rejected = [];
   try {
+    // a track kept by address is fetched FIRST: if it is gone, the Reel stops before any clip is paid for
+    if (track && track.url) track.path = await (ctx.fetchTrack || fetchTrack)(track, tmp);
     for (let attempt = 1; attempt <= maxTries; attempt++) {
       // ONE clip per destination. A single text-to-video call returns one continuous shot however the
       // prompt is worded, so asking it for a 3-place montage yielded footage of ONE place with three
@@ -329,4 +353,4 @@ Reply "approve ${code}" to post it to Instagram + Facebook, or "reject ${code}" 
   return { status: "pending_approval", id: row.id, videoUrl, scenes: sceneMeta.labels };
 }
 
-module.exports = { runVideoPost, buildCaption, recentSceneSlugs, recentReels, stylePhases, dateKey, hostVideo: defaultHostVideo };
+module.exports = { fetchTrack, runVideoPost, buildCaption, recentSceneSlugs, recentReels, stylePhases, dateKey, hostVideo: defaultHostVideo };

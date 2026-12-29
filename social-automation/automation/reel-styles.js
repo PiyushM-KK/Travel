@@ -198,12 +198,16 @@ function leastRecent(items, recent) {
   return items.reduce((best, x) => (age(x) > age(best) ? x : best), items[0]);
 }
 
-/** Installed tracks only: a manifest entry whose file is missing is never picked. */
+/**
+ * Installed tracks only: a manifest entry whose file is missing is never picked. An entry with a `url` instead of a
+ * file is always kept: the build fetches it (video-runner fetchTrack) and stops if it can't, so a dead link can
+ * never turn into the wrong music.
+ */
 function loadTracks(dir = MUSIC_DIR) {
   let list = [];
   try { list = JSON.parse(fs.readFileSync(path.join(dir, "tracks.json"), "utf8")).tracks || []; } catch { return []; }
-  return list.map((t) => ({ ...t, path: path.join(dir, path.basename(String(t.file || ""))) }))
-    .filter((t) => t.file && fs.existsSync(t.path));
+  return list.map((t) => (t.url ? { ...t } : { ...t, path: path.join(dir, path.basename(String(t.file || ""))) }))
+    .filter((t) => t.url || (t.file && fs.existsSync(t.path)));
 }
 
 /**

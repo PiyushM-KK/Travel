@@ -1,4 +1,5 @@
-/* Skyline's extra themes: Black and Peacock. The pages keep their own colours: each one is written as
+/* (Changed this file? Raise the ?v= number where the pages link it, so visitors get it at once.)
+   Skyline's extra themes: Black and Peacock. The pages keep their own colours: each one is written as
    var(--sky-name, <today's colour>), so with none of these names set the site looks as it always did (Classic). This file only
    gives the names their colours. theme.js puts data-sky-theme on <html> when the visitor picks a theme. (data-theme belongs
    to support.js.) New page colours: write background: var(--sky-card,#fff), not background: #fff, or that part stays white.

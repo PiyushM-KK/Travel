@@ -24,7 +24,7 @@ const { allPackages, repricedLine, photoSlug, categoryForItem } = require("./pac
 
 const ASSETS = path.join(__dirname, "..", "assets");
 const PHOTOS = path.join(ASSETS, "destinations");
-const LOGO = path.join(ASSETS, "Skyline_Logo.jpg");
+const LOGO = path.join(ASSETS, "Skyline_Logo.png");
 
 // The bStyle label for a FRESHLY-GENERATED AI scene (card B). One constant so the assignment here and
 // the "post the fresh scene, not the repeating photo" check in package-posts.js can never drift apart

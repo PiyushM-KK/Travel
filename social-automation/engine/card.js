@@ -38,6 +38,12 @@ function dataUri(file, mime) {
   catch (e) { return ""; }
 }
 
+/** The logo file, labelled by what it really is (a see-through PNG today). */
+function logoUri(file) {
+  try { const b = fs.readFileSync(file); return `data:${bytesMime(b)};base64,${b.toString("base64")}`; }
+  catch (e) { return ""; }
+}
+
 // Sniff an image buffer's MIME from its magic bytes so a data: URI is labelled correctly
 // (satori/resvg won't decode a JPEG mislabelled as PNG → a blank background).
 function bytesMime(buf) {
@@ -125,8 +131,13 @@ const VIDEO_BADGES = DEFAULT_BADGES.map((b) => (b.icon === ICONS.support ? { ico
 function box(style, children) { return { type: "div", props: { style: { display: "flex", ...style }, ...(children != null ? { children } : {}) } }; }
 function txt(style, text) { return { type: "div", props: { style: { display: "flex", ...style }, children: String(text) } }; }
 function img(src, style) { return { type: "img", props: { src, style } }; }
-/** The logo has its own dark emerald ground (1026x280): a rounded plate on the picture, never inside a white box. */
-const logoPlate = (logo, w) => img(logo, { width: `${w}px`, height: `${Math.round((w * 280) / 1026)}px`, borderRadius: `${Math.round(w * 0.045)}px` });
+/**
+ * The Skyline-Landmarks logo (owner, 2026-12-29: "on reel and images use the same transparent logo"): see-through, no box.
+ * The file carries a soft plum shade in the logo's own shape, so the cream name still reads on a bright sky. The shade needs
+ * a margin around the artwork (LOGO_PAD of its width), so `w` is the size of the artwork itself and the margin hangs outside.
+ */
+const LOGO_PAD = 110 / 1122;
+const logoArt = (logo, w) => { const m = Math.round(w * LOGO_PAD), full = `${w + 2 * m}px`; return box({ width: `${w}px`, height: `${w}px` }, [img(logo, { position: "absolute", left: `${-m}px`, top: `${-m}px`, width: full, height: full })]); };
 
 function badge(iconSrc, label) {
   return box({ alignItems: "center", marginRight: "26px" }, [
@@ -142,15 +153,15 @@ async function renderSatori(opts) {
   const photo = opts.decor
     ? decorBackgroundUri()
     : (opts.photoBytes ? `data:${bytesMime(opts.photoBytes)};base64,${Buffer.from(opts.photoBytes).toString("base64")}` : dataUri(opts.photoPath, "image/jpeg"));
-  const logo = dataUri(opts.logoPath, "image/jpeg");
+  const logo = logoUri(opts.logoPath);
 
   const tree = box({ position: "relative", width: `${W}px`, height: `${H}px`, fontFamily: "Poppins" }, [
     // background photo
     photo ? img(photo, { position: "absolute", top: 0, left: 0, width: `${W}px`, height: `${H}px`, objectFit: "cover" }) : box({ position: "absolute", top: 0, left: 0, width: `${W}px`, height: `${H}px`, backgroundColor: "#1b2a4a" }),
     // legibility gradient
     box({ position: "absolute", top: 0, left: 0, width: `${W}px`, height: `${H}px`, background: "linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.05) 26%, rgba(0,0,0,0.15) 52%, rgba(0,0,0,0.86) 100%)" }),
-    // logo chip (top-left)
-    logo ? box({ position: "absolute", top: "44px", left: "48px" }, [logoPlate(logo, 300)]) : box({}),
+    // logo (top-left)
+    logo ? box({ position: "absolute", top: "44px", left: "48px" }, [logoArt(logo, 300)]) : box({}),
     // price badge (top-right)
     opts.priceShort ? box({ position: "absolute", top: "60px", right: "48px", backgroundColor: RED, borderRadius: "44px", padding: "16px 30px", alignItems: "center", boxShadow: "0 6px 18px rgba(0,0,0,0.35)" }, [txt({ fontSize: "34px", fontWeight: 700, color: "white" }, opts.priceShort)]) : box({}),
     // bottom content
@@ -204,15 +215,15 @@ const VW = 1080, VH = 1920;
 async function makeVideoOverlay(opts = {}) {
   const satori = require("satori").default || require("satori");
   const { Resvg } = require("@resvg/resvg-js");
-  const logo = opts.logoPath ? dataUri(opts.logoPath, "image/jpeg") : "";
+  const logo = opts.logoPath ? logoUri(opts.logoPath) : "";
   const badges = opts.badges && opts.badges.length ? opts.badges : VIDEO_BADGES;
 
   const tree = box({ position: "relative", width: `${VW}px`, height: `${VH}px`, fontFamily: "Poppins" }, [
     // Legibility scrims only - the middle stays fully transparent so the footage shows through.
     box({ position: "absolute", top: 0, left: 0, width: `${VW}px`, height: "300px", background: "linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 100%)" }),
     box({ position: "absolute", left: 0, bottom: 0, width: `${VW}px`, height: "820px", background: "linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.55) 42%, rgba(0,0,0,0) 100%)" }),
-    // logo chip (top-left) - same plate as the card
-    logo ? box({ position: "absolute", top: "48px", left: "48px" }, [logoPlate(logo, 300)]) : box({}),
+    // logo (top-left) - same as the card
+    logo ? box({ position: "absolute", top: "48px", left: "48px" }, [logoArt(logo, 300)]) : box({}),
     // bottom content block
     box({ position: "absolute", left: "60px", right: "60px", bottom: "70px", flexDirection: "column" }, [
       txt({ fontSize: "82px", fontWeight: 700, color: "white", lineHeight: 1.05, marginBottom: "8px" }, opts.headline || ""),
@@ -260,7 +271,6 @@ const LAYOUTS = ["corner", "route", "headline", "postcard", "ticket"];
 
 const abs = (style, children) => box({ position: "absolute", ...style }, children);
 const fit = (text, max, perChar, min) => `${Math.max(min, Math.min(max, Math.floor(perChar / Math.max(1, String(text).length))))}px`;
-const logoChip = (logo, style) => (logo ? abs(style, [logoPlate(logo, 222)]) : box({}));
 const badgeRow = (badges, color, justify) => box({ flexWrap: "wrap", justifyContent: justify || "flex-start" }, badges.map((b) => badge(b.icon, b.label)));
 const pill = (text, extra, px = 34) => box({ backgroundColor: "#25D366", borderRadius: "44px", padding: "18px 34px 18px 28px", alignItems: "center", ...extra }, [
   img(whatsappIcon("white"), { width: "40px", height: "40px", marginRight: "14px" }),
@@ -309,8 +319,10 @@ function strip(o, text, max, sub) {
     ]),
   ] };
 }
-const SMALL_LOGO = 213; // px wide, so 58 px high: the height the old white box had
-const smallLogo = (logo, style) => (logo ? abs(style, [logoPlate(logo, SMALL_LOGO)]) : box({}));
+const SMALL_LOGO = 190; // px, wide and high: the logo is square, and its name has to stay readable on a phone
+const smallLogo = (logo, style) => (logo ? abs(style, [logoArt(logo, SMALL_LOGO)]) : box({}));
+/** Beside the strip when there is room (level with its top), else under it on the left. */
+const logoBeside = (o, s) => (SIDE[o.layout] === "right" ? s.x - SAFE.side : VW - SAFE.side - (s.x + s.w)) >= SMALL_LOGO + 20;
 
 /** The opening line. */
 function hookBlock(o) {
@@ -321,9 +333,11 @@ function hookBlock(o) {
   return strip(o, o.hook, 44).nodes;
 }
 
+const routeOf = (o) => String(o.subtitle || "").split("·").map((x) => x.trim()).filter(Boolean).slice(0, 4).join(" · ");
+
 /** The place: name, real route (blank when the catalogue has none), the region's object and the logo. */
 function mainBlock(o) {
-  const stops = String(o.subtitle || "").split("·").map((x) => x.trim()).filter(Boolean).slice(0, 4).join(" · ");
+  const stops = routeOf(o);
   const name = o.headline;
   if (o.layout === "postcard") return [
     words(96, 292, 510, 204, {}, [
@@ -331,12 +345,16 @@ function mainBlock(o) {
       stops ? txt({ fontSize: "26px", fontWeight: 600, color: "#5A3A30", marginTop: "6px", lineHeight: 1.25 }, stops) : box({}),
     ]),
     shape("postmark", 600, 310, 260, 120), shape("stamp", 790, 298, 184, 190, { accent: o.accent }), thing(o, 802, 313, 160),
-    logoChip(o.logo, { left: "114px", top: `${underOf(o)}px` }),
+    smallLogo(o.logo, { left: "114px", top: `${underOf(o)}px` }),
   ];
-  const s = strip(o, name, 58, stops), right = SIDE[o.layout] === "right", chip = SMALL_LOGO, gap = 20;
-  // beside the strip when there is room, else under it on the left (the AI note is on the right)
-  const beside = right ? s.x - SAFE.side >= chip + gap : VW - SAFE.side - (s.x + s.w) >= chip + gap;
-  return [...s.nodes, smallLogo(o.logo, { top: `${beside ? s.y + Math.round((s.h - 58) / 2) : underOf(o)}px`, ...(right || !beside ? { left: `${SAFE.side}px` } : { right: `${SAFE.side}px` }) })];
+  const s = strip(o, name, 58, stops), beside = logoBeside(o, s);
+  return [...s.nodes, smallLogo(o.logo, { top: `${beside ? topOf(o) : underOf(o)}px`, ...(beside && SIDE[o.layout] !== "right" ? { right: `${SAFE.side}px` } : { left: `${SAFE.side}px` }) })];
+}
+
+/** The AI note sits under the glass on the right, or on the left when the logo beside the strip hangs down on the right. */
+function noteOnLeft(o) {
+  if (o.phase !== "main" || o.layout === "postcard" || SIDE[o.layout] === "right" || !o.logo) return false;
+  return logoBeside(o, strip(o, o.headline, 58, routeOf(o)));
 }
 
 /**
@@ -372,7 +390,7 @@ async function makeStyledOverlay(opts = {}) {
   const satori = require("satori").default || require("satori");
   const { Resvg } = require("@resvg/resvg-js");
   const o = { accent: SAFFRON, ...opts, headline: String(opts.headline || ""), hook: String(opts.hook || ""),
-    logo: opts.logoPath ? dataUri(opts.logoPath, "image/jpeg") : "", badges: opts.badges && opts.badges.length ? opts.badges : VIDEO_BADGES,
+    logo: opts.logoPath ? logoUri(opts.logoPath) : "", badges: opts.badges && opts.badges.length ? opts.badges : VIDEO_BADGES,
     object: OBJECTS[opts.region] ? objectUri(opts.region, opts.objectVariant) : "", base: (OBJECTS[opts.region] || {}).base };
   const block = { hook: hookBlock, main: mainBlock, close: closeBlock }[o.phase];
   if (!block) throw new Error(`unknown Reel phase "${o.phase}"`);
@@ -383,7 +401,7 @@ async function makeStyledOverlay(opts = {}) {
     ...(pc ? [shape("stampFrame", SAFE.side, SAFE.top, VW - 2 * SAFE.side, w.y + w.h + 24 - SAFE.top, { win: { x: w.x - SAFE.side, y: w.y - SAFE.top, w: w.w, h: w.h } })] : []),
     ...block(o),
     // AI disclosure on every phase, inside the safe area and at the 24 px STYLE-TRENDS.md asks for.
-    abs({ right: `${SAFE.side}px`, top: `${underOf(o) + 8}px`, ...(pc ? { right: "106px" } : {}) }, [
+    abs({ [noteOnLeft(o) ? "left" : "right"]: `${pc ? 106 : SAFE.side}px`, top: `${underOf(o) + 8}px` }, [
       txt({ fontSize: "24px", fontWeight: 600, color: "white", backgroundColor: "rgba(0,0,0,0.45)", borderRadius: "8px", padding: "2px 12px" }, String(o.credit || "AI-generated · illustrative"))]),
   ]);
   const svg = await satori(tree, { width: VW, height: VH, fonts: loadFonts() });

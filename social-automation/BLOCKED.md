@@ -173,7 +173,7 @@ of that day (row_31, Rajasthan) has an AAC audio track (1080x1920, 8 s). The his
 Cause: one track (`reel-bed.mp3`) replaced the sound of every clip, one prompt recipe filmed every place as a slow
 golden-hour aerial, and one overlay sat on all of them. Now: `automation/reel-styles.js` (five looks, two shots per
 Reel, weekly plan, track choice) + `makeStyledOverlay` in `engine/card.js` + the `style` input of `video-post.yml`.
-Off switch: `style=classic`. Still needed: more tracks (`assets/music/CREDITS.md`, "Wanted").
+Off switch: `style=classic`. Still needed: one track per region (`assets/music/CREDITS.md`, "Wanted").
 
 ### (history) Reels had NO audio; a licensed track was needed
 **Every Reel is silent, and no code change can fix it** - the clips themselves carry no audio. Verified

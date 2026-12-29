@@ -25,7 +25,7 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
   ok(S.STYLES.length === 5 && new Set(S.STYLES.map((s) => s.layout)).size === 5 && new Set(S.STYLES.map((s) => s.hook)).size === 5
     && new Set(S.STYLES.map((s) => s.light)).size === 5, "five looks, each with its own layout, opening line and light");
   ok(S.STYLES.every((s) => LAYOUTS.includes(s.layout)), "every look names a layout the card engine can draw");
-  ok(SCENES.every((s) => S.VIEWS[s.slug] && S.MOODS[S.VIEWS[s.slug].mood] && ["wide", "ground", "detail"].every((v) => S.VIEWS[s.slug][v])), "every destination has three views and a music mood");
+  ok(SCENES.every((s) => S.VIEWS[s.slug] && S.MUSIC[S.VIEWS[s.slug].region] && ["wide", "ground", "detail"].every((v) => S.VIEWS[s.slug][v])), "every destination has three views and its own region's music brief");
   ok(S.WEEK_ORDER.slice().sort().join() === SCENES.filter((s) => !s.pinOnly).map((s) => s.slug).sort().join(), "the weekly order holds every rotation place once, and no pin-only place");
   ok(!/fort|palace|temple/i.test(JSON.stringify(S.VIEWS)), "no fort, palace or temple the model would have to invent");
   ok(!/₹|rs\.?\s?\d|free|discount|24\/7|guarantee/i.test(S.STYLES.map((s) => s.hook).join(" ")), "no opening line states a price, an offer or a support claim");
@@ -34,10 +34,10 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
   const plans = Array.from({ length: 104 }, (_, i) => S.weeklyPlan({ now: weekOf(i) }));
   for (let i = 1; i < plans.length; i++) {
     const a = plans[i - 1], b = plans[i];
-    assert.ok(a.scene.slug !== b.scene.slug && a.style.id !== b.style.id && a.mood !== b.mood && a.style.light !== b.style.light, `weeks ${i - 1}/${i} are too alike`);
+    assert.ok(a.scene.slug !== b.scene.slug && a.style.id !== b.style.id && a.region !== b.region && a.style.light !== b.style.light, `weeks ${i - 1}/${i} are too alike`);
   }
-  ok(true, "104 Mondays: neighbours always differ in place, look, light and music mood");
-  ok(new Set(plans.slice(0, 50).map((p) => p.scene.slug + p.style.id)).size === 50, "50 weeks pass before any place repeats a look");
+  ok(true, "104 Mondays: neighbours always differ in place, look, light and region music");
+  ok(new Set(plans.slice(0, 55).map((p) => p.scene.slug + p.style.id)).size === 55, "55 weeks pass before any place repeats a look");
   ok(S.weeklyPlan({ now: new Date("2027-01-04T14:03:00Z") }).style.id !== "sweep", "the first new Reel is not the old golden aerial look");
   ok(S.weeklyPlan({ now: new Date("2026-12-01T00:00:00Z") }).scene, "a date before the start still gives a plan");
   assert.throws(() => S.weeklyPlan({ place: "Atlantis" })); assert.throws(() => S.weeklyPlan({ style: "nope" }));
@@ -51,22 +51,24 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
   ok(true, "each plan films two shots of one place, asks for natural sound only and bans text and logos");
 
   // ---------- music ----------
-  const T = [{ id: "m1", moods: ["mountain"] }, { id: "m2", moods: ["mountain"] }, { id: "w1", moods: ["water"] }, { id: "b1", moods: ["beach"] }, { id: "d1", moods: ["desert", "heritage"] }];
+  const T = [...Object.keys(S.MUSIC).map((k) => ({ id: "t-" + k, regions: [k] })), { id: "bed", regions: ["any"] }];
   let hist = [];
   for (const p of plans) {
     const t = S.pickTrack({ slug: p.scene.slug, recent: hist, tracks: T });
-    assert.ok(t.id !== hist[0], "the same track twice in a row");
-    assert.ok(t.moods.includes(p.mood), `${p.scene.slug} got ${t.id}`);
+    assert.ok(t.id === "t-" + p.region && t.id !== hist[0], `${p.scene.slug} got ${t.id}`);
     hist = [t.id, ...hist].slice(0, 12);
   }
-  ok(true, "104 Reels: never the same track twice in a row, and always one that suits the place");
-  ok(S.pickTrack({ slug: "goa", recent: ["b1"], tracks: T }).id !== "b1", "the only beach track is not repeated back to back");
-  ok(S.pickTrack({ slug: "goa", recent: ["x"], tracks: [{ id: "x", moods: ["beach"] }] }).id === "x", "with one track installed it is still used (never silent)");
+  ok(true, "104 Reels: each has its own region's music, and never the same track twice in a row");
+  ok(S.pickTrack({ slug: "assam", tracks: T.filter((t) => t.id !== "t-assam") }).id === "bed", "a region without a track gets the neutral bed, never another region's music");
+  ok(S.pickTrack({ slug: "kasol", tracks: T }).id === "t-himachal", "Kasol and Dharamshala use Himachal's music");
+  ok(S.pickTrack({ slug: "goa", recent: ["g1"], tracks: [{ id: "g1", regions: ["goa"] }, { id: "g2", regions: ["goa"] }] }).id === "g2", "two tracks for one region take turns");
+  for (const k of Object.keys(S.MUSIC)) { const m = S.MUSIC[k], b = S.musicBrief(k); assert.ok(m.source && m.avoid && typeof m.check === "boolean" && /original/i.test(b) && /no vocals/i.test(b) && b.includes(m.sound), k); }
+  ok(new Set(Object.values(S.MUSIC).map((m) => m.sound)).size === 11, "11 regions, 11 different briefs, each with sources and what to leave out");
   const manifest = JSON.parse(fs.readFileSync(path.join(S.MUSIC_DIR, "tracks.json"), "utf8")).tracks;
   const credits = fs.readFileSync(path.join(S.MUSIC_DIR, "CREDITS.md"), "utf8");
   const files = fs.readdirSync(S.MUSIC_DIR).filter((f) => /\.(mp3|m4a|wav)$/i.test(f));
   ok(files.every((f) => manifest.some((t) => t.file === f)) && manifest.every((t) => files.includes(t.file)), "music files and tracks.json match one to one");
-  ok(manifest.every((t) => t.id && t.source && t.licence && t.moods.length && t.moods.every((m) => S.MOODS[m]) && credits.includes(t.file)), "every track has a source, a licence, a known mood and a CREDITS.md entry");
+  ok(manifest.every((t) => t.id && t.source && t.licence && t.regions.length && t.regions.every((m) => m === "any" || S.MUSIC[m]) && credits.includes(t.file)), "every track has a source, a licence, a known region and a CREDITS.md entry");
 
   // ---------- overlays ----------
   const { Jimp } = require("jimp");

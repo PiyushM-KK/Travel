@@ -46,7 +46,7 @@ and the failure modes that have already been diagnosed — do not re-derive them
 
 2. **Get this week's plan** from `main` (it generates nothing and spends nothing):
    `cd social-automation && node automation/reel-styles.js --date <today, YYYY-MM-DD>`
-   It prints `place`, `style`, `opening`, `musicMood`, `clipSeconds` and two `prompts`. Use them as printed:
+   It prints `place`, `style`, `opening`, `musicRegion`, `clipSeconds` and two `prompts`. Use them as printed:
    do not hand-write a prompt and do not swap the place or the style. They rotate so that neighbouring Reels
    differ in place, camera work, light, opening line, layout and music.
    **One destination per Reel** — both shots show the same place, and nothing else may be labelled.
@@ -90,8 +90,8 @@ and the failure modes that have already been diagnosed — do not re-derive them
 
 7. **Report** in 3-4 lines: destination, style, music track, credits spent, the Reel URL, and whether WhatsApp delivered.
 
-**Branding is automatic - do not rebuild it.** The Action joins the two shots, picks a music track that suits
-the place and was not on the last Reel, and composites the style's own overlay (`engine/card.js` ->
+**Branding is automatic - do not rebuild it.** The Action joins the two shots, adds the region's own
+music track, and composites the style's own overlay (`engine/card.js` ->
 `makeStyledOverlay`): the opening line, then the place name, route and Skyline logo, then "WhatsApp us to
 plan" with the phone, handle and service badges. The AI-generated disclosure is on screen throughout. **There is deliberately NO PRICE on the video** (owner's
 call). The route line is read from the real catalogue and is left BLANK where a destination has no package

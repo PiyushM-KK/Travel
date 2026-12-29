@@ -21,6 +21,7 @@ const SCENES = [
   { slug: "himachal", label: "Himachal", shot: "a sweeping aerial over pine-and-deodar Himalayan ridgelines above the Kangra valley, morning mist drifting, the Dhauladhar snow range rising behind" },
   { slug: "ladakh-pangong", label: "Ladakh", shot: "a wide cinematic aerial over the turquoise-and-cobalt Pangong lake ringed by stark barren high-altitude mountains under a deep blue sky" },
   { slug: "kumaon", label: "Kumaon", shot: "a serene aerial over the Kumaon hills at first light, terraced slopes and mist-filled valleys with distant snow peaks on the horizon" },
+  { slug: "assam", label: "Assam", shot: "a slow low aerial over flat emerald Assam tea gardens with tall shade trees at misty sunrise, the land level to the horizon" },
   // PIN-ONLY (owner request 2026-10-22, a Kasol + Dharamshala Reel): used only when a run pins them
   // (SOCIAL_VIDEO_PLACE / the workflow's `place` input), never by the automatic rotation below.
   { slug: "kasol", label: "Kasol", pinOnly: true, shot: "a slow cinematic aerial along the Parvati valley near Kasol, a clear turquoise river rushing over smooth boulders between tall pine forests, snow-dusted Himalayan peaks beyond, soft morning light" },

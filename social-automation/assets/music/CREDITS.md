@@ -55,6 +55,8 @@ Reel until the owner and a Kumaoni speaker clear the words and tune.
 
 | Region | Form | Higgsfield job | Level as made (LUFS) |
 |---|---|---|---|
-| kumaon | new jhoda (call and answer, hurka drum), our own words | c21d17ba-03fc-459d-8f3f-1fd5096d43e8 | -12.9 |
+| kumaon | new jhoda (call and answer, hurka drum), our own words. The owner approved it for Kumaon Reels on 2026-12-29; waiting for the mp3 to be added here | c21d17ba-03fc-459d-8f3f-1fd5096d43e8 | -12.9 |
+| kumaon | slow, muruli flute, high (female-sounding) lead, almost no drum; not approved yet | 51524358-a362-414a-b9c6-6debe5c4313c | -17.4 |
+| kumaon | slow, meant for hudka, but the drum is faint and the lead sounds low; not approved | 9ae30532-6ad6-4882-9387-312f9b34bd2e | -17.0 |
 
 Known songs with named composers stay out, e.g. Bedu Pako Baro Masa (Mohan Upreti, B. M. Shah, Brijendra Lal Shah).

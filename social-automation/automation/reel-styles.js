@@ -109,7 +109,8 @@ const VIEWS = {
     wide: "the turquoise and cobalt Pangong lake at the foot of huge, stark, barren high-altitude mountains",
     ground: "the pebbled shore of Pangong lake, small clear waves, tall barren brown mountains rising close across the water",
     detail: "a string of colourful prayer flags snapping in the wind on a high Ladakh mountain pass, bare brown mountains softly out of focus behind",
-    town: "the old town of Leh in Ladakh, flat-roofed mud-brick houses in white and earth tones packed closely up a bare brown hillside, barren mountains behind",
+    // the first clip (2026-12-29) was an endless crowded city with no trees; photos of Leh show a small town with green between
+    town: "the old town of Leh in Ladakh, a small hill town of flat-roofed mud-brick houses in white and earth tones on a bare brown hillside, green poplar and willow trees between the houses, open ground around the town, barren mountains behind",
     more: "the pale sand dunes of Hundar in Ladakh's Nubra valley, a few two-humped Bactrian camels walking far off, bare rocky mountains rising behind" },
   kumaon: { region: "kumaon",
     wide: "the terraced Kumaon hills with mist in the valleys and distant snow peaks",

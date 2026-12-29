@@ -1,8 +1,9 @@
-/* Skyline black theme. The pages keep their own colours: each one is written as var(--sky-name, <today's colour>), so with
-   none of these names set the site looks exactly as before. This file only gives the names their black-theme colours.
-   theme.js puts data-sky-theme="black" on <html> when the visitor picks it. (data-theme belongs to support.js.)
-   New page colours: write background: var(--sky-card,#fff), not background: #fff, or that part stays white on black.
-   Festival days (fest.js, html[data-fest]) have their own colours, so the black theme and its button step aside. */
+/* Skyline's extra themes: Black and Peacock. The pages keep their own colours: each one is written as
+   var(--sky-name, <today's colour>), so with none of these names set the site looks as it always did (Classic). This file only
+   gives the names their colours. theme.js puts data-sky-theme on <html> when the visitor picks a theme. (data-theme belongs
+   to support.js.) New page colours: write background: var(--sky-card,#fff), not background: #fff, or that part stays white.
+   A new theme = one more block here and one more row in theme.js.
+   Festival days (fest.js, html[data-fest]) have their own colours, so the themes and their button step aside. */
 html[data-sky-theme="black"]:not([data-fest]) {
   color-scheme: dark;                      /* date pickers, selects and scrollbars */
   background: #000;
@@ -23,30 +24,60 @@ html[data-sky-theme="black"]:not([data-fest]) {
   --sky-accent: #edc77a;
   --sky-ok: #6fda95; --sky-err: #ff9187; --sky-amber: #ffc46b; --sky-violet: #b3b9ff;
   --sky-warmline: #6b4e1f; --sky-badline: #6b2f2f;
-  --sky-wa-me: #123f33;
+  --sky-wa-me: #123f33; --sky-gold-deep: #5b4718;
+  --sky-hero-veil: linear-gradient(180deg, rgba(0,0,0,.5) 0%, rgba(0,0,0,.42) 45%, rgba(0,0,0,.62) 100%); --sky-hero-sub: #fff;
 }
-html[data-sky-theme="black"]:not([data-fest]) ::selection { background: #5b4718; color: #fff }
+/* Peacock: deep teal and gold, taken from the plate the Skyline logo already sits on */
+html[data-sky-theme="peacock"]:not([data-fest]) {
+  color-scheme: dark;
+  background: #04211f;
+  --sky-page: #04211f;
+  --sky-card: #0a302d;
+  --sky-raised: #113d39;
+  --sky-chip: #04211f;
+  --sky-tint: #1b4a40;
+  --sky-line: #28574f;
+  --sky-band: #021614;
+  --sky-head: linear-gradient(90deg, #021614, #06302c);
+  --sky-glass: rgba(3,24,22,.94);
+  --sky-veil: rgba(2,24,22,.86);
+  --sky-panel: radial-gradient(90% 160% at 85% 0%, #0f6f66 0%, #0a413c 48%, #052825 100%);
+  --sky-good: #12432c; --sky-bad: #47211f; --sky-warm: #3b3216; --sky-warm2: #4d411c;
+  --sky-ink: #f7f3e6; --sky-ink2: #dbe3d8; --sky-muted: #aac2b9; --sky-off: #6f8f87;
+  --sky-link: #f0cd82;
+  --sky-accent: #f0cd82;
+  --sky-ok: #7fe3a6; --sky-err: #ffa198; --sky-amber: #ffcb7a; --sky-violet: #c3c8ff;
+  --sky-warmline: #7a6228; --sky-badline: #7d3c39;
+  --sky-wa-me: #14594b; --sky-gold-deep: #6d5720;
+  --sky-hero-veil: linear-gradient(180deg, rgba(2,24,22,.52) 0%, rgba(2,24,22,.42) 45%, rgba(2,24,22,.66) 100%); --sky-hero-sub: #fff;
+}
+html[data-sky-theme]:not([data-fest]) ::selection { background: var(--sky-gold-deep); color: #fff }
 /* the OpenStreetMap tiles on the Cabs page are light pictures: turn them dark, keep the route and pins as they are */
-html[data-sky-theme="black"]:not([data-fest]) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) }
-html[data-sky-theme="black"]:not([data-fest]) .leaflet-overlay-pane path { stroke: #6cb0ff }
-html[data-sky-theme="black"]:not([data-fest]) .leaflet-container { background: #1c1c1f }
-html[data-sky-theme="black"]:not([data-fest]) .leaflet-container :is(.leaflet-bar a, .leaflet-control-attribution) { background: #1c1c1f; color: #f5f2ea; border-color: #303035 }
-html[data-sky-theme="black"]:not([data-fest]) .leaflet-control-attribution a { color: #edc77a }
+html[data-sky-theme]:not([data-fest]) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.88) }
+html[data-sky-theme]:not([data-fest]) .leaflet-overlay-pane path { stroke: #6cb0ff }
+html[data-sky-theme]:not([data-fest]) .leaflet-container { background: var(--sky-raised) }
+html[data-sky-theme]:not([data-fest]) .leaflet-container :is(.leaflet-bar a, .leaflet-control-attribution) { background: var(--sky-raised); color: var(--sky-ink); border-color: var(--sky-line) }
+html[data-sky-theme]:not([data-fest]) .leaflet-control-attribution a { color: #edc77a }
 
 /* spots the names above cannot reach: boxes with no colour of their own, the picked trip type on Flights, and the one button
-   on a big panel (gold, so it still looks like a button) */
-:where(html[data-sky-theme="black"]:not([data-fest])) :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { background-color: #1c1c1f }
-html[data-sky-theme="black"]:not([data-fest]) .fh-ttb.active { background: #f5f2ea; color: #14120d }
-html[data-sky-theme="black"]:not([data-fest]) :is(.sky-sec--cta, .sky-cta) { --sky-card: #edc77a; --sky-link: #14120d }
+   on a big panel (gold, so it still looks like a button), and the line under the home headline, over bright photos */
+html[data-sky-theme]:not([data-fest]) .sky-hero p { text-shadow: 0 1px 14px rgba(0,0,0,.7) }
+:where(html[data-sky-theme]:not([data-fest])) :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { background-color: var(--sky-raised) }
+html[data-sky-theme]:not([data-fest]) .fh-ttb.active { background: #f5f2ea; color: #14120d }
+html[data-sky-theme]:not([data-fest]) :is(.sky-sec--cta, .sky-cta) { --sky-card: #edc77a; --sky-link: #14120d }
 
-/* the light / black button in each page's header */
+/* the theme button in each page's header, and its menu (theme.js draws the menu) */
 .sky-theme-btn { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 38px; width: 38px; height: 38px; padding: 0; border: 1px solid var(--sky-line,#e4ecf3); border-radius: 10px; background: var(--sky-raised,#fff); color: var(--sky-link,#0b2440); cursor: pointer; transition: border-color .2s }
 .sky-theme-btn:hover { border-color: var(--sky-accent,#0a84d6) }
 .sky-theme-btn:focus-visible { outline: 2px solid var(--sky-accent,#0a84d6); outline-offset: 2px }
 .sky-theme-btn svg { width: 18px; height: 18px }
-.sky-theme-btn .sun, html[data-sky-theme="black"] .sky-theme-btn .moon { display: none }
-html[data-sky-theme="black"] .sky-theme-btn .sun { display: block }
-html[data-fest] .sky-theme-btn { display: none }
+html[data-fest] .sky-theme-btn, html[data-fest] .sky-theme-menu { display: none }
+.sky-theme-menu { position: fixed; z-index: 4000; width: 184px; padding: 6px; border: 1px solid var(--sky-line,#e4ecf3); border-radius: 12px; background: var(--sky-card,#fff); box-shadow: 0 18px 40px -16px rgba(0,0,0,.45); font-family: 'Plus Jakarta Sans', sans-serif }
+.sky-theme-menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--sky-ink,#1a2332); font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer }
+.sky-theme-menu button:hover, .sky-theme-menu button[aria-checked="true"] { background: var(--sky-tint,#eaf5fd); color: var(--sky-link,#0a5fd7) }
+.sky-theme-menu button:focus-visible { outline: 2px solid var(--sky-accent,#0a5fd7); outline-offset: -2px }
+.sky-theme-menu i { flex: 0 0 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(128,128,128,.6) }
+.sky-theme-menu button[aria-checked="true"]::after { content: '\2713'; margin-left: auto }
 /* room for the button: every header still fits its screen on one line where it did before (checked from 320 to 1280 px in
    English, Hindi and Gujarati). The "Back" link on Customize and Privacy goes on phones; the logo beside it goes home too. */
 @media (max-width: 540px) { .sky-back { display: none } }

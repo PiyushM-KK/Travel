@@ -125,6 +125,8 @@ const VIDEO_BADGES = DEFAULT_BADGES.map((b) => (b.icon === ICONS.support ? { ico
 function box(style, children) { return { type: "div", props: { style: { display: "flex", ...style }, ...(children != null ? { children } : {}) } }; }
 function txt(style, text) { return { type: "div", props: { style: { display: "flex", ...style }, children: String(text) } }; }
 function img(src, style) { return { type: "img", props: { src, style } }; }
+/** The logo has its own dark emerald ground (1026x280): a rounded plate on the picture, never inside a white box. */
+const logoPlate = (logo, w) => img(logo, { width: `${w}px`, height: `${Math.round((w * 280) / 1026)}px`, borderRadius: `${Math.round(w * 0.045)}px` });
 
 function badge(iconSrc, label) {
   return box({ alignItems: "center", marginRight: "26px" }, [
@@ -148,7 +150,7 @@ async function renderSatori(opts) {
     // legibility gradient
     box({ position: "absolute", top: 0, left: 0, width: `${W}px`, height: `${H}px`, background: "linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.05) 26%, rgba(0,0,0,0.15) 52%, rgba(0,0,0,0.86) 100%)" }),
     // logo chip (top-left)
-    logo ? box({ position: "absolute", top: "44px", left: "48px", background: "white", borderRadius: "16px", padding: "12px 18px" }, [img(logo, { width: "230px", height: "78px", objectFit: "contain" })]) : box({}),
+    logo ? box({ position: "absolute", top: "44px", left: "48px" }, [logoPlate(logo, 300)]) : box({}),
     // price badge (top-right)
     opts.priceShort ? box({ position: "absolute", top: "60px", right: "48px", backgroundColor: RED, borderRadius: "44px", padding: "16px 30px", alignItems: "center", boxShadow: "0 6px 18px rgba(0,0,0,0.35)" }, [txt({ fontSize: "34px", fontWeight: 700, color: "white" }, opts.priceShort)]) : box({}),
     // bottom content
@@ -209,8 +211,8 @@ async function makeVideoOverlay(opts = {}) {
     // Legibility scrims only - the middle stays fully transparent so the footage shows through.
     box({ position: "absolute", top: 0, left: 0, width: `${VW}px`, height: "300px", background: "linear-gradient(to bottom, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 100%)" }),
     box({ position: "absolute", left: 0, bottom: 0, width: `${VW}px`, height: "820px", background: "linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.55) 42%, rgba(0,0,0,0) 100%)" }),
-    // logo chip (top-left) - same white rounded chip as the card
-    logo ? box({ position: "absolute", top: "48px", left: "48px", background: "white", borderRadius: "16px", padding: "12px 18px" }, [img(logo, { width: "230px", height: "78px", objectFit: "contain" })]) : box({}),
+    // logo chip (top-left) - same plate as the card
+    logo ? box({ position: "absolute", top: "48px", left: "48px" }, [logoPlate(logo, 300)]) : box({}),
     // bottom content block
     box({ position: "absolute", left: "60px", right: "60px", bottom: "70px", flexDirection: "column" }, [
       txt({ fontSize: "82px", fontWeight: 700, color: "white", lineHeight: 1.05, marginBottom: "8px" }, opts.headline || ""),
@@ -258,7 +260,7 @@ const LAYOUTS = ["corner", "route", "headline", "postcard", "ticket"];
 
 const abs = (style, children) => box({ position: "absolute", ...style }, children);
 const fit = (text, max, perChar, min) => `${Math.max(min, Math.min(max, Math.floor(perChar / Math.max(1, String(text).length))))}px`;
-const logoChip = (logo, style) => (logo ? abs({ background: "white", borderRadius: "16px", padding: "10px 16px", ...style }, [img(logo, { width: "190px", height: "64px", objectFit: "contain" })]) : box({}));
+const logoChip = (logo, style) => (logo ? abs(style, [logoPlate(logo, 222)]) : box({}));
 const badgeRow = (badges, color, justify) => box({ flexWrap: "wrap", justifyContent: justify || "flex-start" }, badges.map((b) => badge(b.icon, b.label)));
 const pill = (text, extra, px = 34) => box({ backgroundColor: "#25D366", borderRadius: "44px", padding: "18px 34px 18px 28px", alignItems: "center", ...extra }, [
   img(whatsappIcon("white"), { width: "40px", height: "40px", marginRight: "14px" }),
@@ -300,7 +302,8 @@ function strip(o, text, max, sub) {
     ]),
   ] };
 }
-const smallLogo = (logo, style) => (logo ? abs({ background: "white", borderRadius: "12px", padding: "6px 10px", ...style }, [img(logo, { width: "138px", height: "46px", objectFit: "contain" })]) : box({}));
+const SMALL_LOGO = 213; // px wide, so 58 px high: the height the old white box had
+const smallLogo = (logo, style) => (logo ? abs(style, [logoPlate(logo, SMALL_LOGO)]) : box({}));
 
 /** The opening line. */
 function hookBlock(o) {
@@ -323,7 +326,7 @@ function mainBlock(o) {
     shape("postmark", 600, 310, 260, 120), shape("stamp", 790, 298, 184, 190, { accent: o.accent }), thing(o, 802, 313, 160),
     logoChip(o.logo, { left: "114px", top: "1138px" }),
   ];
-  const s = strip(o, name, 58, stops), right = SIDE[o.layout] === "right", chip = 158, gap = 20;
+  const s = strip(o, name, 58, stops), right = SIDE[o.layout] === "right", chip = SMALL_LOGO, gap = 20;
   // beside the strip when there is room, else just above it
   const beside = right ? s.x - SAFE.side >= chip + gap : VW - SAFE.side - (s.x + s.w) >= chip + gap;
   return [...s.nodes, smallLogo(o.logo, { top: `${beside ? s.y + Math.round((s.h - 58) / 2) : s.y - 78}px`, ...(right ? { left: `${SAFE.side}px` } : { right: `${SAFE.side}px` }) })];

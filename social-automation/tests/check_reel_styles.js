@@ -18,7 +18,7 @@ const { InMemoryStore } = require("../automation/store");
 let pass = 0;
 const ok = (c, m) => { assert.ok(c, m); console.log("  ok -", m); pass++; };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rstyle-"));
-const LOGO = path.join(__dirname, "..", "assets", "Skyline_Logo.jpg");
+const LOGO = path.join(__dirname, "..", "assets", "Skyline_Logo.png");
 const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
 
 (async () => {
@@ -128,7 +128,8 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
       let any = 0, n = 0, low = 0;
       for (let y = 0; y < 1920; y += 4) for (let x = 0; x < 1080; x += 4) { n++; if (im.bitmap.data[(y * 1080 + x) * 4 + 3] > 12) { any++; low = Math.max(low, y); } }
       assert.ok(any / n < (phase === "close" ? 0.16 : 0.1), `${st.id}/${phase}: the banner touches ${(100 * any / n).toFixed(1)}% of the picture`);
-      assert.ok(low <= (phase === "close" ? 640 : 510), `${st.id}/${phase}: something at ${low}, in the part kept free for the view`);
+      // The logo is a 190 px square since 2026-12-29 (owner: the Landmarks logo, see-through, on Reels and images); under a long strip it ends here.
+      assert.ok(low <= (phase === "close" ? 760 : phase === "main" ? 645 : 510), `${st.id}/${phase}: something at ${low}, in the part kept free for the view`);
       if (phase !== "close") most = Math.max(most, any / n);
     }
     ok(true, `opening line and place: one strip at the top on at most ${(100 * most).toFixed(1)}% of the picture, glass included, and nothing below it`);
@@ -143,6 +144,21 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
       for (let y = 270; y < low; y += 2) for (const x of [1018, 1024, 1040, 1060, 1078, 2, 30, 50]) { const i = (y * 1080 + x) * 4, d = im.bitmap.data; assert.ok(!(d[i + 3] > 190 && d[i] > 200), `${st.id}/${phase}: "${label}" leaves the picture's safe width at ${x},${y}`); }
     }
     ok(true, "long typed places and long routes stay inside the side margins in every phase");
+  }
+  {
+    // Owner, 2026-12-29: the see-through Landmarks logo on Reels and images. No box: the corners of its square stay clear, its name is there,
+    // and the AI note never lies on it, whether the logo is beside the strip (a short name) or under it (a long one).
+    const logo = await Jimp.read(LOGO), at = (im, x, y) => im.bitmap.data[(Math.round(y) * im.width + Math.round(x)) * 4 + 3];
+    assert.ok([[2, 2], [logo.width - 3, 2], [2, logo.height - 3], [logo.width - 3, logo.height - 3]].every(([x, y]) => at(logo, x, y) < 8) && at(logo, logo.width / 2, logo.height * 0.7) > 240);
+    for (const st of S.STYLES) for (const [headline, subtitle] of [["Goa", ""], ["Dharamshala", "Shillong · Cherrapunji · Dawki · Mawlynnong"]]) {
+      const o = { layout: st.layout, phase: "main", accent: st.accent, region: "goa", hook: "x", headline, subtitle, phone: "1" };
+      const a = await Jimp.read(await makeStyledOverlay({ ...o, logoPath: LOGO })), b = await Jimp.read(await makeStyledOverlay({ ...o, logoPath: LOGO, credit: " " }));
+      const none = await Jimp.read(await makeStyledOverlay({ ...o })), box = (p, q) => { let x0 = 9999, y0 = 9999, x1 = -1, y1 = -1; for (let y = 260; y < 900; y += 2) for (let x = 0; x < 1080; x += 2) { const i = (y * 1080 + x) * 4; if (Math.abs(p.bitmap.data[i + 3] - q.bitmap.data[i + 3]) > 90) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } } return { x0, y0, x1, y1 }; };
+      const note = box(a, b); assert.ok(none && note.x1 > 0, `${st.id}: no AI note`);
+      let solid = 0; for (let y = note.y0; y <= note.y1; y += 2) for (let x = note.x0; x <= note.x1; x += 2) if (at(b, x, y) > 200) solid++;
+      assert.ok(solid === 0, `${st.id}/${headline}: the AI note lies on the logo or the glass (${solid})`);
+    }
+    ok(true, "the logo is see-through with no box, and the AI note never lies on it, in all five looks, short and long names");
   }
   await assert.rejects(makeStyledOverlay({ layout: "nope", phase: "main" }));
   ok(true, "an unknown layout is an error, not a blank overlay");

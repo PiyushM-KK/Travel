@@ -19,7 +19,7 @@ const { BUSINESS } = require("../facts");
 
 const ASSETS = path.join(__dirname, "..", "assets");
 const PHOTOS = path.join(ASSETS, "destinations");
-const LOGO = path.join(ASSETS, "Skyline_Logo.jpg");
+const LOGO = path.join(ASSETS, "Skyline_Logo.png");
 
 // IG's Graph API accepts JPEG only; satori renders PNG — re-encode every card to JPEG before hosting.
 async function toJpeg(buffer) {

@@ -430,7 +430,7 @@ async function runJob(opts = {}) {
       assessVideo: opts.skipQa ? null : assessVideo,
       ...(opts.download ? { download: opts.download } : {}),
       ...(opts.visualNote ? { visualNote: opts.visualNote } : {}),
-      logoPath: path.join(__dirname, "..", "assets", "Skyline_Logo.jpg"),
+      logoPath: path.join(__dirname, "..", "assets", "Skyline_Logo.png"),
       fontDir: path.join(__dirname, "..", "assets", "fonts"),
       cwd: path.join(__dirname, ".."),
       phone: (client.facts && client.facts.locations && client.facts.locations[0] && client.facts.locations[0].phone) || "+91 88660 50291",

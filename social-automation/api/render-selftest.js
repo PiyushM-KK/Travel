@@ -42,7 +42,7 @@ function safeEqual(a, b) {
 function sampleOpts() {
   const ASSETS = path.join(__dirname, "..", "assets");
   const PHOTOS = path.join(ASSETS, "destinations");
-  const LOGO = path.join(ASSETS, "Skyline_Logo.jpg");
+  const LOGO = path.join(ASSETS, "Skyline_Logo.png");
   const pkg = allPackages()[0] || { item: "Skyline Tour", route: "" };
   const slug = photoSlug((pkg.item || "") + " " + (pkg.route || ""));
   const photo = pickPhoto(fs, PHOTOS, slug);

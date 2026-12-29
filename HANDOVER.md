@@ -137,8 +137,11 @@ Implication: the site is client-rendered. That's why SEO/social tags were added 
   few destinations without a dedicated photo (Gujarat, the 3 Sikkim/Darjeeling packages, South Temple
   Trail). Add real photos by dropping files in `images/` and updating the `img:` paths in
   `Domestic.dc.html`'s `collections` data.
-- **Logo:** `images/logo.png` (used via `image-slot`) and `images/logo.jpeg` (used as `<img>` on some
-  headers). Header logo height standardized to `48px`.
+- **Logo (Skyline-Landmarks, owner 2026-12-29):** `images/skyline-landmarks.webp` (cream name, dark and blue headers) and
+  `images/skyline-landmarks-light.webp` (plum name, Classic's white headers); `theme.css` shows the right one. Round chat photo:
+  `skyline-landmarks-tile.webp`; tab icon: `favicon.png`. Reels and image posts: `social-automation/assets/Skyline_Logo.png`
+  (square, see-through, soft shade included). The gold logo's files stay in `images/skyline-logo-*` and `assets/Skyline_Logo.jpg`.
+- **Theme a new visitor sees:** Black (owner 2026-12-29): `DEFAULT` in `theme.js`. Raise `?v=` in the pages when that file changes.
 
 **Background:** the page background is a CSS gradient in each file's `<style>` block:
 ```css

@@ -167,6 +167,14 @@ async function hostWhatsAppImage(mediaId, opts = {}) {
   return hosted.url;
 }
 
+/** The Reel tracks' folder (keep-tracks.js). Every clean-up goes through deleteHosted, which refuses it. */
+const MUSIC_PREFIX = "social/music/";
+function isMusic(urlOrKey) {
+  let p = String(urlOrKey);
+  try { p = decodeURIComponent(new URL(p).pathname); } catch { /* a bare key */ }
+  return p.replace(/^\/+/, "").toLowerCase().startsWith(MUSIC_PREFIX);
+}
+
 /**
  * Delete a hosted blob by its public URL (or key). Best-effort. Used AFTER a post is
  * published — Meta keeps its own copy, so the public blob is pure liability and is
@@ -174,6 +182,7 @@ async function hostWhatsAppImage(mediaId, opts = {}) {
  */
 async function deleteHosted(urlOrKey, opts = {}) {
   if (!urlOrKey) return { deleted: false, reason: "nothing to delete" };
+  if (isMusic(urlOrKey)) return { deleted: false, reason: "a Reel track is kept for good" };
   const token = opts.token || process.env.BLOB_READ_WRITE_TOKEN;
   try {
     const del = opts.del || (await realDel());
@@ -211,6 +220,7 @@ module.exports = {
   fetchWhatsAppMedia,
   hostWhatsAppImage,
   deleteHosted,
+  MUSIC_PREFIX,
   claudeImageSource,
   fetchWithTimeout,
   ALLOWED_IMAGE_TYPES,

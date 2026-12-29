@@ -80,7 +80,7 @@ async function defaultDownload(url, dest) {
  * A track listed by address: fetched when a Reel needs it, checked byte for byte against the sha256 the owner's
  * approved file has, then brought to the usual loudness. Any failure throws, so the Reel is held, never given other music.
  */
-async function fetchTrack(track, dir, opts = {}) {
+async function fetchTrackBytes(track, opts = {}) {
   const say = (why) => new Error(`the music track "${track.id}" ${why} - the Reel was stopped, no other music was used`);
   if (!/^https:\/\//.test(String(track.url || "")) || !/^[0-9a-f]{64}$/.test(String(track.sha256 || ""))) throw say("needs an https url and a sha256 in tracks.json");
   const get = opts.fetchImpl || fetch;
@@ -94,8 +94,11 @@ async function fetchTrack(track, dir, opts = {}) {
   }
   if (!buf) throw say(`could not be fetched (${why})`);
   if (require("crypto").createHash("sha256").update(buf).digest("hex") !== track.sha256) throw say("is not the approved file any more");
+  return buf;
+}
+async function fetchTrack(track, dir, opts = {}) {
   const raw = path.join(dir, `track-${track.id}.src`);
-  fs.writeFileSync(raw, buf);
+  fs.writeFileSync(raw, await fetchTrackBytes(track, opts));
   return (opts.master || require("./video-branding").masterTrack)(raw, path.join(dir, `track-${track.id}.mp3`));
 }
 async function defaultHostVideo(buffer, keyHint, opts = {}) {
@@ -353,4 +356,4 @@ Reply "approve ${code}" to post it to Instagram + Facebook, or "reject ${code}" 
   return { status: "pending_approval", id: row.id, videoUrl, scenes: sceneMeta.labels };
 }
 
-module.exports = { fetchTrack, runVideoPost, buildCaption, recentSceneSlugs, recentReels, stylePhases, dateKey, hostVideo: defaultHostVideo };
+module.exports = { fetchTrack, fetchTrackBytes, runVideoPost, buildCaption, recentSceneSlugs, recentReels, stylePhases, dateKey, hostVideo: defaultHostVideo };

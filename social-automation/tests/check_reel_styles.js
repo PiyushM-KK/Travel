@@ -177,6 +177,27 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
     ok(good.status === "pending_approval" && branded.musicPath === "/x/kumaon.mp3", "with the track there, a Kumaon Reel carries it");
   }
 
+  // ---------- our own lasting copy of each track ----------
+  {
+    const K = require("../automation/keep-tracks"), { deleteHosted } = require("../automation/image-host"), crypto = require("crypto");
+    const waiting = JSON.parse(fs.readFileSync(path.join(S.MUSIC_DIR, "waiting.json"), "utf8")).tracks;
+    ok(waiting.length === 11 && new Set(waiting.map((t) => t.sha256)).size === 11 && waiting.every((t) => t.approved === false && S.MUSIC[t.regions[0]] && !S.loadTracks().some((x) => x.id === t.id || x.sha256 === t.sha256)), "the 11 regional tracks are kept, marked not approved, and no Reel can pick one");
+    const body = Buffer.from("song"), t = { id: "a", url: "https://h/a.mp3", sha256: crypto.createHash("sha256").update(body).digest("hex") };
+    const store = new Map([[t.url, body], ["https://h/b.mp3", Buffer.from("other")]]); let puts = 0;
+    const o = { sleep: async () => {}, fetchImpl: async (u) => ({ ok: store.has(u), status: store.has(u) ? 200 : 404, arrayBuffer: async () => store.get(u) }),
+      put: async (k, b, x) => { puts++; assert.ok(k.startsWith("social/music/") && x.addRandomSuffix === false); const url = "https://s.public.blob.vercel-storage.com/" + k; store.set(url, b); return { url }; } };
+    const [a, b] = await K.keepTracks([t, { ...t, id: "b", url: "https://h/b.mp3" }], o);
+    ok(a.status === "kept" && store.get(a.url).equals(body) && b.status === "failed" && puts === 1, "an approved file is copied and read back; a changed one is never stored");
+    ok((await K.keepTracks([{ ...t, url: a.url }], o))[0].status === "already kept" && puts === 1, "running it again only checks the copy");
+    const gone = []; const del = async (u) => { gone.push(u); };
+    for (const u of [a.url, a.url + "?download=1", "social/music/a.mp3", "https://s.public.blob.vercel-storage.com/social%2Fmusic/a.mp3"]) await deleteHosted(u, { del, token: "t" });
+    const reel = "https://s.public.blob.vercel-storage.com/social/video-reel-x.mp4"; await deleteHosted(reel, { del, token: "t" });
+    ok(gone.join() === reel, "the clean-up still removes an old Reel but can never remove a track");
+    const { sweepStaleQueue } = require("../automation/queue-sweep"); const q = new InMemoryStore(); gone.length = 0;
+    await q.create({ status: "held", createdAt: "2020-01-01T00:00:00Z", imageUrl: a.url }); await sweepStaleQueue(q, { now: new Date(Date.now() + 9e9), sweepHosted: (u) => deleteHosted(u, { del, token: "t" }) });
+    ok(gone.length === 0, "the daily queue clean-up can't delete a track, even if a row pointed at one");
+  }
+
   // ---------- samples: look, never touch ----------
   {
     const { runJob } = require("../automation/run");

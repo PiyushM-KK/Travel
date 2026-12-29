@@ -47,6 +47,10 @@ on:
         description: "Samples only: try this https audio file as the music."
         required: false
         default: ""
+      keep_tracks:
+        description: "Set to 'true' to ONLY copy the Reel tracks into Skyline's own storage and check them. Makes, posts and spends nothing."
+        required: false
+        default: ""
       live:
         description: "Set to 'true' to PUBLISH this run to Instagram + Facebook instead of holding it for approval. Blank = hold (the safe default). Per-run on purpose, so a test dispatch can never auto-post."
         required: false
@@ -71,12 +75,20 @@ jobs:
           node-version: '20'
 
       - name: Install ffmpeg
+        if: inputs.keep_tracks != 'true'
         run: sudo apt-get update && sudo apt-get install -y ffmpeg
 
       - name: Install deps (incl. optional @vercel/blob + @higgsfield/client)
         run: npm install --no-audit --no-fund
 
+      - name: Keep the Reel tracks
+        if: inputs.keep_tracks == 'true'
+        env:
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+        run: node automation/keep-tracks.js
+
       - name: Run video-post
+        if: inputs.keep_tracks != 'true'
         env:
           SOCIAL_CLIENT: skyline
           # Per-run input wins; otherwise the repo variable (deliberately unset) decides. Keeping this

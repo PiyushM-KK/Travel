@@ -1,0 +1,104 @@
+{
+  "note": "Kept, NOT approved: no Reel may use these and no code picks from this file (only keep-tracks.js reads it). When a local listener has cleared one, move its entry to tracks.json.",
+  "tracks": [
+    {
+      "id": "kumaon-instrumental",
+      "approved": false,
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Hx4oN7VdnZSrZH3F61qpY9Thg3/hf_20261229_021656_43019e2f-7527-420f-a2aa-1c9ce7df105f.mp3",
+      "sha256": "b1b4b69dd8668ab198ea4e4e4a24683238212c5d92ede69bb7c0e4923e51dedc",
+      "regions": [
+        "kumaon"
+      ]
+    },
+    {
+      "id": "rajasthan-instrumental",
+      "approved": false,
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Hx4oN7VdnZSrZH3F61qpY9Thg3/hf_20261229_021656_4ce26fcb-5875-4006-b3a0-ff57c5914cec.mp3",
+      "sha256": "363f9a6168a6ff8fe664f850176e06ca1f5f12380adbdd57fdb6d7bf22d119ec",
+      "regions": [
+        "rajasthan"
+      ]
+    },
+    {
+      "id": "assam-instrumental",
+      "approved": false,
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Hx4oN7VdnZSrZH3F61qpY9Thg3/hf_20261229_021656_af43c57c-30ec-4fca-9a74-6e9f3f562aad.mp3",
+      "sha256": "74b3f29de0f153606bc6a773a94aa953e0c9e547f45c56a599799488fdaa5252",
+      "regions": [
+        "assam"
+      ]
+    },
+    {
+      "id": "ladakh-instrumental",
+      "approved": false,
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Hx4oN7VdnZSrZH3F61qpY9Thg3/hf_20261229_021656_3e7875da-7fa0-430c-b46d-7c45c48d4f3c.mp3",
+      "sha256": "b26c10d52b61e2c785bb95b7910ccd791fbf779f14b5eaadff5976aa21a9b9c1",
+      "regions": [
+        "ladakh"
+      ]
+    },
+    {
+      "id": "meghalaya-instrumental",
+      "approved": false,
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Hx4oN7VdnZSrZH3F61qpY9Thg3/hf_20261229_021657_0e41b2e8-4933-4fb8-b12a-9645e453ea58.mp3",
+      "sha256": "e6fe0c4b978aa36b4483247b2c0037472190bc75c6fc44fde172ca9c7a71e29d",
+      "regions": [
+        "meghalaya"
+      ]
+    },
+    {
+      "id": "sikkim-instrumental",
+      "approved": false,
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Hx4oN7VdnZSrZH3F61qpY9Thg3/hf_20261229_021656_f1d7a753-2f2e-4e4d-be00-d22ee39e2995.mp3",
+      "sha256": "60a11635dffcbca9c305017a4a169ced8a482be2d3437423ae382910960343c2",
+      "regions": [
+        "sikkim"
+      ]
+    },
+    {
+      "id": "agra-instrumental",
+      "approved": false,
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Hx4oN7VdnZSrZH3F61qpY9Thg3/hf_20261229_021656_b02748b0-db0d-4048-8492-db0f87903a7c.mp3",
+      "sha256": "5c1965af5e1239931cc56d9eafe36b508c46cdca4b9cb67308f40018c6093044",
+      "regions": [
+        "agra"
+      ]
+    },
+    {
+      "id": "kerala-instrumental",
+      "approved": false,
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Hx4oN7VdnZSrZH3F61qpY9Thg3/hf_20261229_021656_4c4d4f74-2806-4160-8159-2814a6124e01.mp3",
+      "sha256": "de11e19f0cd3e8337e3dd5ca0474b24ed976cac806de7fe799d805164a03b2bf",
+      "regions": [
+        "kerala"
+      ]
+    },
+    {
+      "id": "himachal-instrumental",
+      "approved": false,
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Hx4oN7VdnZSrZH3F61qpY9Thg3/hf_20261229_021658_07f5dac1-6fc6-4f6b-b4b7-f615f5224fe9.mp3",
+      "sha256": "b87bbeeaceda5b8eac684d9ce1823293ee35e4391653847b1fa29029d1fe315f",
+      "regions": [
+        "himachal"
+      ]
+    },
+    {
+      "id": "goa-instrumental",
+      "approved": false,
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Hx4oN7VdnZSrZH3F61qpY9Thg3/hf_20261229_021656_2b231c54-362c-4341-b6ca-fed075f811c6.mp3",
+      "sha256": "cc65990aebceb2c36f5df77935ee6eb9de41605de4828ad6e15e799819f073ca",
+      "regions": [
+        "goa"
+      ]
+    },
+    {
+      "id": "kashmir-instrumental",
+      "approved": false,
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_3Hx4oN7VdnZSrZH3F61qpY9Thg3/hf_20261229_021656_c922b753-a0f4-4b6c-9906-f9fcbff38f95.mp3",
+      "sha256": "b8df454884359dd88a37ac537c90a7b08c8b99ca258a2b5843fea578d6a840ca",
+      "regions": [
+        "kashmir"
+      ]
+    }
+  ]
+}

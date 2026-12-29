@@ -92,7 +92,7 @@ const GLASS = {
   },
   pass: (w, h) => { const R = 34, c = h * 0.36, r = 22; return `M${R} 0 H${w - R} Q${w} 0 ${w} ${R} V${c - r} a${r} ${r} 0 0 0 0 ${2 * r} V${h - R} Q${w} ${h} ${w - R} ${h} H${R} Q0 ${h} 0 ${h - R} V${c + r} a${r} ${r} 0 0 0 0 ${-2 * r} V${R} Q0 0 ${R} 0 Z`; },
 };
-SHAPES.glass = (w, h, { form = "drop", water = 0.65 } = {}) => {
+SHAPES.glass = (w, h, { form = "drop", water = 0.68 } = {}) => {
   const d = GLASS[form](w, h), y = h * water, wave = (dy, a) => `M0 ${n(y + dy)} ${Array.from({ length: 6 }, (_, i) => `q${n(w / 24)} ${i % 2 ? a : -a} ${n(w / 12)} 0 t${n(w / 12)} 0`).join(" ")}`;
   const bubbles = [[0.12, 0.93, 6], [0.15, 0.9, 3], [0.33, 0.94, 4], [0.52, 0.93, 6], [0.71, 0.94, 4], [0.88, 0.92, 7], [0.91, 0.945, 3]]
     .map(([a, b, r]) => `<g transform="translate(${n(a * w)} ${n(b * h)})"><circle r="${r}" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".75" stroke-width="1.6"/><circle cx="${-r / 3}" cy="${-r / 3}" r="${r / 4}" fill="#fff"/></g>`).join("");

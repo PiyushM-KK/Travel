@@ -117,6 +117,10 @@ const DEFAULT_BADGES = [
   { icon: ICONS.support, label: "24/7 Support" },
 ];
 
+// The Reel overlay's badges (owner, 2026-12-29): the video says "WhatsApp Support" instead of
+// "24/7 Support". The feed cards above are unchanged.
+const VIDEO_BADGES = DEFAULT_BADGES.map((b) => (b.icon === ICONS.support ? { icon: b.icon, label: "WhatsApp Support" } : b));
+
 /** div helper for the satori element tree. */
 function box(style, children) { return { type: "div", props: { style: { display: "flex", ...style }, ...(children != null ? { children } : {}) } }; }
 function txt(style, text) { return { type: "div", props: { style: { display: "flex", ...style }, children: String(text) } }; }
@@ -199,7 +203,7 @@ async function makeVideoOverlay(opts = {}) {
   const satori = require("satori").default || require("satori");
   const { Resvg } = require("@resvg/resvg-js");
   const logo = opts.logoPath ? dataUri(opts.logoPath, "image/jpeg") : "";
-  const badges = opts.badges && opts.badges.length ? opts.badges : DEFAULT_BADGES;
+  const badges = opts.badges && opts.badges.length ? opts.badges : VIDEO_BADGES;
 
   const tree = box({ position: "relative", width: `${VW}px`, height: `${VH}px`, fontFamily: "Poppins" }, [
     // Legibility scrims only - the middle stays fully transparent so the footage shows through.

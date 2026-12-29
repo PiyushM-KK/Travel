@@ -117,7 +117,7 @@ const NOTE_LINE_HI = '\n\n' + SITE_NOTE.hi, NOTE_LINE_GU = '\n\n' + SITE_NOTE.gu
 {
   const before = calls.length;
   const health = await (await worker.fetch(request('GET'), ENV)).json();
-  check('GET reports version anthropic-14', health.version === 'anthropic-14', JSON.stringify(health));
+  check('GET reports version anthropic-15', health.version === 'anthropic-15', JSON.stringify(health));
   check('GET reports model claude-sonnet-5-5', health.model === 'claude-sonnet-5-5', JSON.stringify(health));
   check('GET reports the key is present', health.ok === true && health.hasKey === true);
   check('GET reports a missing key', (await (await worker.fetch(request('GET'), {})).json()).hasKey === false);
@@ -961,15 +961,40 @@ async function chatSeq(userText, answers) {
   check(`T1: ${right.length} right replies pass (a destination named in the same sentence or the sentence before; a shorter trip of the destination's own length after its package; a new paragraph or bullet line starts afresh)`, flagged.length === 0, flagged.join(' | '));
 }
 {
-  // anthropic-13: Singapore, Vietnam and Dubai have pages and no published price: another trip's figure is never theirs.
-  const passed = [], flagged = [];
+  // anthropic-15: Vietnam and Dubai have the owner's prices, each with an end date taken from the site's pages.
+  const D30 = Date.parse('2026-12-30T12:00:00+05:30');
+  const dated = international.filter((p) => p.until);
+  check('A15: three trips with a dated price on the International page', dated.length === 3 && dated.map((p) => p.price).join() === '₹35,900,₹41,900,₹37,900', dated.map((p) => p.name + p.price).join());
+  for (const p of dated) {
+    const page = packagePages[(/pkg=([\w-]+)$/.exec(p.href) || [])[1]] || {}, dest = destinations.find((d) => d.slug === p.slug), end = Date.parse(p.until);
+    check(`A15: ${p.name}: the package page and the destination page say the same price, nights and end date`,
+      page.name === p.name && page.price === p.price && page.until === p.until && page.duration === p.duration && dest.until === p.until
+      && dest.trips.some((x) => x.price === p.price && p.href.endsWith('pkg=' + x.pkg) && x.title === `${p.name} · ${p.duration}`), JSON.stringify([page.price, page.until, dest.until]));
+    check(`A15: ${p.name}: as many days and nights on its page as its length`, page.itinerary.length === +/(\d+)D/.exec(p.duration)[1]
+      && page.stays.reduce((n, x) => n + +/^(\d+) nights/.exec(x.text)[1], 0) === +/^(\d+)N/.exec(p.duration)[1]);
+    for (const k of ['itinerary', 'stays']) check(`A15: ${p.name}: ${k} in all three languages`, page[k].every((x) => x.text && x.text_hi && x.text_gu));
+    for (const k of ['highlights', 'inclusions']) check(`A15: ${p.name}: ${k} the same length in all three languages`, page[k].length === page[k + '_hi'].length && page[k].length === page[k + '_gu'].length);
+    const upTo = await systemAt(end - 1), after = await systemAt(end);
+    check(`A15: ${p.name}: hotels of its page are in the prompt`, page.stays.every((x) => upTo.includes(x.text.split(' - ')[1].replace(' or similar', ''))));
+    check(`A15: ${p.name}: ${p.price} up to its last moment, then "price on request" and no figure`, upTo.includes(`- ${p.name}, ${p.duration}`) && upTo.includes(`from ${p.price} per person`)
+      && !after.includes(p.price) && new RegExp(`- ${p.name}, ${p.duration} \\([^)]*\\): price on request`).test(after), after.split('\n').find((l) => l.startsWith(`- ${p.name}`)));
+    const right = `${p.name}, ${p.duration}, is from ${p.price} per person.`;
+    check(`A15: ${p.name}: its own price passes while valid and is replaced afterwards`, !replaced((await chat(p.name + '?', right, { at: D30 })).reply) && replaced((await chat(p.name + '?', right, { at: end })).reply));
+  }
+  const bad = [], ok15 = [];
   for (const [q, t] of [['Dubai price?', 'Dubai trips start from ₹42,000 per person.'], ['Singapore?', 'Singapore City Break, 4N / 5D, is from ₹58,000 per person.'], ['Vietnam?', 'Vietnam Discovery 6N / 7D starts from ₹42,000.'],
-    ['Dubai?', 'दुबई की यात्रा ₹42,000 से शुरू है।'], ['Singapore?', 'સિંગાપોરની યાત્રા ₹58,000 થી શરૂ થાય છે.']]) if (!replaced((await chat(q, t, { at: Date.parse("2026-12-30T12:00:00+05:30") })).reply)) passed.push(t);
-  check('A13: a published figure put on Singapore, Vietnam or Dubai is replaced (English, Hindi, Gujarati)', passed.length === 0, passed.join(' | '));
+    ['Vietnam?', 'Vietnam Discovery, 6N / 7D, is from ₹41,900 per person.'], ['Vietnam?', 'Vietnam Delight, 7N / 8D, is from ₹35,900 per person.'], ['Dubai?', 'Dubai with Abu Dhabi, 4N / 5D, is from ₹35,900 per person.'],
+    ['Singapore?', 'Singapore City Break, 4N / 5D, is from ₹37,900 per person.'], ['Dubai?', 'Our Dubai package is $340 per person, or ₹29,000.'],
+    ['Dubai?', 'दुबई की यात्रा ₹42,000 से शुरू है।'], ['Singapore?', 'સિંગાપોરની યાત્રા ₹58,000 થી શરૂ થાય છે.']]) if (!replaced((await chat(q, t, { at: D30 })).reply)) bad.push(t);
+  check('A15: another trip\'s figure put on Singapore, Vietnam or Dubai is replaced (English, Hindi, Gujarati)', bad.length === 0, bad.join(' | '));
   for (const [q, t] of [['Where abroad?', 'We plan trips to Thailand, Bali, the Maldives, Singapore, Vietnam and Dubai.'], ['Dubai?', 'Dubai is best from November to April. Our team will send you a quote on WhatsApp.'],
-    ['Vietnam?', 'Vietnam Discovery, 6N / 7D, covers Hanoi, Ha Long Bay, Da Nang and Hoi An. The price is on request.']]) { const r = (await chat(q, t, { at: Date.parse("2026-12-30T12:00:00+05:30") })).reply; if (r !== t) flagged.push(t + ' => ' + r); }
-  const th = (await chat('Thailand or Dubai?', 'Dubai is priced on request. Thailand Explorer, 6N / 7D, is from ₹42,000 per person.', { at: Date.parse("2026-12-30T12:00:00+05:30") })).reply; if (replaced(th)) flagged.push(th);
-  check('A13: right replies about the three, and Thailand\'s own price beside them, pass', flagged.length === 0, flagged.join(' | '));
+    ['Singapore?', 'Singapore City Break, 4N / 5D, is priced on request.'],
+    ['Vietnam?', 'We have two Vietnam trips:\n\nVietnam Discovery, 6N / 7D, from ₹35,900 per person.\n\nVietnam Delight, 7N / 8D, from ₹41,900 per person.'],
+    ['Dubai?', 'Dubai with Abu Dhabi, 4N / 5D, is from ₹37,900 per person, valid until 31 January 2027. Surcharges apply on peak dates.'],
+    ['Dubai?', 'दुबई की यात्रा ₹37,900 से शुरू है।'], ['Vietnam?', 'Vietnam trips of 6–8 days start from ₹35,900 per person.']]) { const r = (await chat(q, t, { at: D30 })).reply; if (replaced(r)) ok15.push(t + ' => ' + r); }
+  const th = (await chat('Thailand or Dubai?', 'Dubai with Abu Dhabi is from ₹37,900 per person. Thailand Explorer, 6N / 7D, is from ₹42,000 per person.', { at: D30 })).reply; if (replaced(th)) ok15.push(th);
+  check('A15: right replies about the four destinations pass', ok15.length === 0, ok15.join(' | '));
+  check('A15: no supplier name, dollar price or trade wording anywhere on the site or in the prompt', !/dmc\s?hub|balitrip|b2b|\$\s?(?:340|315|390)/i.test([await systemAt(D30), site('International.dc.html'), site('Package.dc.html'), site('Destination.dc.html'), site('index.html')].join('\n')));
 }
 {
   // T2: Hindi / Gujarati. The prompt asks for package names in English, and Devanagari / Gujarati names are read too -
@@ -1313,8 +1338,8 @@ async function chatSeq(userText, answers) {
 
   const JAN_EN = '(Kashmir in January: ₹11,900 per adult, for a group of 6 adults in 3 double rooms. 5% GST extra where applicable.)';
   const Q = { jan: 'Kashmir in January, 5N / 6D, is ₹11,900 per adult for a group of 6 adults in 3 double rooms (3-star deluxe hotels); 5% GST is extra where applicable.',
-    bk: 'Beas to Kashmir, 4N / 5D, travel date 1 April 2027, is ₹12,500 per person with train tickets, hotels (3-star deluxe) and sightseeing.',
-    bh: 'Beas to Himachal & Amritsar, 4N / 5D, travel date 1 April 2027, is ₹11,990 per person with sleeper train ticket, hotels (3-star) and sightseeing.' };
+    bk: 'Beas to Kashmir, 4N / 5D, travel date 1 April 2027, is ₹12,500 per person with train tickets, hotels (3-star deluxe) and sightseeing; GST is extra.',
+    bh: 'Beas to Himachal & Amritsar, 4N / 5D, travel date 1 April 2027, is ₹11,990 per person with sleeper train ticket, hotels (3-star) and sightseeing; GST is extra.' };
 
   // S2: right answers pass untouched (only the price note is added).
   const good = [
@@ -1440,7 +1465,7 @@ async function chatSeq(userText, answers) {
     ['Tickets?', 'Indian Railways gives confirmed tickets only on availability.']])
     { const r = (await chat(q, t, { at: NOW27, history })).reply; check(`S10 stays (${history.length ? history[0].content : 'no history'}): ` + t, r === t, r); }
   const dubai = (await chat('Dubai price?', 'Our Dubai package is ₹50,000.', { at: NOW27, history: jan1 })).reply;
-  check('S10: another place after a January chat does not get the January offer', dubai === HONEST || dubai === HONEST + NOTE_LINE, dubai);
+  check('S10: another place after a January chat gets its own published trip, never the January offer', dubai.startsWith(HONEST + ' Dubai with Abu Dhabi, 4N / 5D, is from ₹37,900 per person') && !dubai.includes('₹11,900'), dubai);
   for (const [q, t, want] of [['ब्यास से कश्मीर?', 'ब्यास से कश्मीर ₹12,900 प्रति व्यक्ति से शुरू है।', Q.bk], ['બિયાસથી હિમાચલ?', 'બિયાસથી હિમાચલ અને અમૃતસર ₹9,990 પ્રતિ વ્યક્તિ છે.', Q.bh]])
     { const r = (await chat(q, t, { at: NOW27 })).reply; check('S10 replaced: ' + t, r === HONEST + ' ' + want + NOTE_LINE, r); }
 

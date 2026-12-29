@@ -151,6 +151,19 @@
   </div>
   </sc-if>
 
+  <sc-if value="{{ hasStays }}" hint-placeholder-val="{{ false }}">
+  <div style="margin-bottom: 48px">
+    <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 28px; margin: 0 0 24px" data-en="Your stay and price" data-hi="आपका ठहराव और कीमत" data-gu="તમારું રોકાણ અને કિંમત">Your stay and price</h2>
+    <div class="sky-glass" style="background: var(--sky-card,#fff); border: 1px solid var(--sky-line,#e4ecf3); border-radius: 14px; padding: 22px; max-width: 640px">
+      <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; color: var(--sky-link,#0a5fd7); margin-bottom: 12px">{{ stayPrice }}</div>
+      <sc-for list="{{ stays }}" as="st" hint-placeholder-count="2">
+        <div style="font-size: 15px; color: var(--sky-ink2,#38495a); line-height: 1.6; margin-bottom: 6px">{{ st }}</div>
+      </sc-for>
+    </div>
+    <p style="font-size: 14px; line-height: 1.6; color: var(--sky-muted,#5c6f80); margin: 14px 0 0; max-width: 760px"><span>{{ stayUntil }}</span> <span data-en="Surcharges apply on peak dates, events and festivals. Flights (including any between cities on this trip), visa, insurance and taxes are not in this list: our team confirms them with your quote. No payments on this website." data-hi="व्यस्त तारीख़ों, आयोजनों और त्योहारों पर अतिरिक्त शुल्क लगता है। फ़्लाइट (इस यात्रा में शहरों के बीच की फ़्लाइट भी), वीज़ा, बीमा और टैक्स इस सूची में नहीं हैं: हमारी टीम इन्हें आपके कोटेशन के साथ बताएगी। इस वेबसाइट पर कोई भुगतान नहीं।" data-gu="પીક તારીખો, કાર્યક્રમો અને તહેવારોમાં વધારાનો ચાર્જ લાગે છે. ફ્લાઇટ (આ પ્રવાસમાં શહેરો વચ્ચેની ફ્લાઇટ પણ), વિઝા, વીમો અને ટેક્સ આ યાદીમાં નથી: અમારી ટીમ તે તમારા કોટેશન સાથે જણાવશે. આ વેબસાઇટ પર કોઈ ચુકવણી નહીં.">Surcharges apply on peak dates, events and festivals. Flights (including any between cities on this trip), visa, insurance and taxes are not in this list: our team confirms them with your quote. No payments on this website.</span></p>
+  </div>
+  </sc-if>
+
   <sc-if value="{{ hasInclusions }}" hint-placeholder-val="{{ false }}">
   <div class="sky-glass sky-glass--still" style="background: var(--sky-card,#fff); border-radius: 16px; padding: 32px; margin-bottom: 32px">
     <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 28px; margin: 0 0 24px" data-en="What's included" data-hi="क्या शामिल है" data-gu="શું સામેલ છે">What's included</h2>
@@ -196,6 +209,9 @@
     <a href="Customize.dc.html" style="display: inline-block; background: var(--sky-card,#fff); color: var(--sky-link,#0a5fd7); font-weight: 700; padding: 14px 28px; border-radius: 8px" data-en="Request a Custom Package" data-hi="कस्टम पैकेज का अनुरोध करें" data-gu="કસ્ટમ પેકેજની વિનંતી કરો">Request a Custom Package</a>
   </div>
 
+  <sc-if value="{{ hasAi }}" hint-placeholder-val="{{ false }}">
+  <p style="font-size: 12.5px; color: var(--sky-muted,#5c6f80); text-align: center; margin: 24px 0 0"><span data-en="Some pictures are illustrative and made with AI." data-hi="कुछ चित्र सांकेतिक हैं और AI से बनाए गए हैं।" data-gu="કેટલાંક ચિત્રો પ્રતીકાત્મક છે અને AI થી બનાવેલાં છે.">Some pictures are illustrative and made with AI.</span> <a href="photo-credits.html" style="color: inherit; text-decoration: underline" data-en="Picture credits" data-hi="चित्र क्रेडिट" data-gu="ચિત્ર ક્રેડિટ">Picture credits</a></p>
+  </sc-if>
 </div>
 
 </div>
@@ -212,6 +228,13 @@ class Component extends DCLogic {
     const params = new URLSearchParams(window.location.search);
     const slug = params.get('pkg') || 'rajasthan';
     this.setState({ packageSlug: slug });
+  }
+
+  // "Price valid until 31 January 2027", from the same `until` that switches the price off (its last day, Indian time).
+  untilLine(until) {
+    if (!until) return '';
+    const L = this.state.lang, day = new Date(Date.parse(until) - 1).toLocaleDateString(L === 'hi' ? 'hi-IN-u-nu-latn' : L === 'gu' ? 'gu-IN-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Kolkata' });
+    return L === 'hi' ? 'कीमत ' + day + ' तक मान्य।' : L === 'gu' ? 'કિંમત ' + day + ' સુધી માન્ય.' : 'Price valid until ' + day + '.';
   }
 
   setRoot = (el) => { if (el) { this.rootEl = el; this.applyLang(); } };
@@ -930,6 +953,207 @@ class Component extends DCLogic {
           'પ્રવાસ દરમિયાન દરરોજ મિનરલ વોટર'
         ],
       },
+      // Vietnam and Dubai: flyers and rupee prices from the owner (30 Dec 2026). until = when the price ends; the page then says price on request.
+      vietnam: {
+        name: 'Vietnam Discovery',
+        name_hi: 'वियतनाम डिस्कवरी',
+        name_gu: 'વિયેતનામ ડિસ્કવરી',
+        duration: '6N / 7D',
+        duration_hi: '6 रात / 7 दिन',
+        duration_gu: '6 રાત / 7 દિવસ',
+        season: 'Dec-Apr',
+        season_hi: 'दिसंबर-अप्रैल',
+        season_gu: 'ડિસેમ્બર-એપ્રિલ',
+        for: 'Families, couples, first-time visitors',
+        for_hi: 'परिवार, जोड़े, पहली बार जाने वाले',
+        for_gu: 'પરિવારો, યુગલો, પહેલી વાર જનારા',
+        price: '₹35,900', until: '2027-04-01T00:00:00+05:30', ai: true,
+        highlights: [
+          'Hanoi city tour with a local lunch',
+          'Ha Long Bay cruise, kayaking and Titop Island',
+          'Coconut Forest and Hoi An Ancient Town',
+          'Ba Na Hills: cable car and the Golden Bridge'
+        ],
+        highlights_hi: [
+          'स्थानीय लंच के साथ हनोई शहर की सैर',
+          'हा लॉन्ग बे क्रूज़, कयाकिंग और टिटोप द्वीप',
+          'कोकोनट फ़ॉरेस्ट और होई आन का प्राचीन शहर',
+          'बा ना हिल्स: केबल कार और गोल्डन ब्रिज'
+        ],
+        highlights_gu: [
+          'સ્થાનિક લંચ સાથે હનોઈ શહેરની સફર',
+          'હા લોંગ બે ક્રૂઝ, કયાકિંગ અને ટિટોપ ટાપુ',
+          'કોકોનટ ફોરેસ્ટ અને હોઈ આનનું પ્રાચીન નગર',
+          'બા ના હિલ્સ: કેબલ કાર અને ગોલ્ડન બ્રિજ'
+        ],
+        itinerary: [
+          { text: 'Arrival in Hanoi; private transfer to your hotel.', text_hi: 'हनोई आगमन; होटल तक निजी ट्रांसफ़र।', text_gu: 'હનોઈ આગમન; હોટેલ સુધી ખાનગી ટ્રાન્સફર.' },
+          { text: 'Full-day Hanoi city tour with a local lunch (shared tour).', text_hi: 'पूरे दिन हनोई शहर की सैर, स्थानीय लंच सहित (शेयर्ड टूर)।', text_gu: 'આખો દિવસ હનોઈ શહેરનો પ્રવાસ, સ્થાનિક લંચ સાથે (શેર્ડ ટૂર).' },
+          { text: 'Full-day Ha Long Bay cruise with a buffet lunch, kayaking and Titop Island (shared tour).', text_hi: 'पूरे दिन हा लॉन्ग बे क्रूज़, बुफ़े लंच, कयाकिंग और टिटोप द्वीप (शेयर्ड टूर)।', text_gu: 'આખો દિવસ હા લોંગ બે ક્રૂઝ, બુફે લંચ, કયાકિંગ અને ટિટોપ ટાપુ (શેર્ડ ટૂર).' },
+          { text: 'Day free for leisure in Hanoi.', text_hi: 'हनोई में आराम के लिए खाली दिन।', text_gu: 'હનોઈમાં આરામ માટે ખાલી દિવસ.' },
+          { text: 'Private transfer to Hanoi airport for the flight to Da Nang; Coconut Forest and Hoi An Ancient Town tour (shared tour).', text_hi: 'दा नांग की फ़्लाइट के लिए हनोई एयरपोर्ट तक निजी ट्रांसफ़र; कोकोनट फ़ॉरेस्ट और होई आन के प्राचीन शहर की सैर (शेयर्ड टूर)।', text_gu: 'દા નાંગની ફ્લાઇટ માટે હનોઈ એરપોર્ટ સુધી ખાનગી ટ્રાન્સફર; કોકોનટ ફોરેસ્ટ અને હોઈ આનના પ્રાચીન નગરનો પ્રવાસ (શેર્ડ ટૂર).' },
+          { text: 'Full-day Ba Na Hills tour with the cable car, the Golden Bridge and a buffet lunch (shared tour).', text_hi: 'पूरे दिन बा ना हिल्स की सैर: केबल कार, गोल्डन ब्रिज और बुफ़े लंच (शेयर्ड टूर)।', text_gu: 'આખો દિવસ બા ના હિલ્સનો પ્રવાસ: કેબલ કાર, ગોલ્ડન બ્રિજ અને બુફે લંચ (શેર્ડ ટૂર).' },
+          { text: 'Breakfast; private transfer to Da Nang airport.', text_hi: 'नाश्ता; दा नांग एयरपोर्ट तक निजी ट्रांसफ़र।', text_gu: 'સવારનો નાસ્તો; દા નાંગ એરપોર્ટ સુધી ખાનગી ટ્રાન્સફર.' }
+        ],
+        stays: [
+          { text: '4 nights in Hanoi - TK123 Ha Noi Hotel or similar', text_hi: 'हनोई में 4 रातें - TK123 Ha Noi Hotel या समान', text_gu: 'હનોઈમાં 4 રાત - TK123 Ha Noi Hotel અથવા સમાન' },
+          { text: '2 nights in Da Nang - Sea Phoenix Hotel or similar', text_hi: 'दा नांग में 2 रातें - Sea Phoenix Hotel या समान', text_gu: 'દા નાંગમાં 2 રાત - Sea Phoenix Hotel અથવા સમાન' }
+        ],
+        inclusions: [
+          '6 nights\' accommodation',
+          'Private airport transfers',
+          'Shared (seat-in-coach) tours as in the itinerary',
+          'Lunch on the Hanoi, Ha Long Bay and Ba Na Hills tours'
+        ],
+        inclusions_hi: [
+          '6 रातों का ठहराव',
+          'निजी एयरपोर्ट ट्रांसफ़र',
+          'यात्रा-कार्यक्रम के अनुसार शेयर्ड (सीट-इन-कोच) टूर',
+          'हनोई, हा लॉन्ग बे और बा ना हिल्स टूर पर लंच'
+        ],
+        inclusions_gu: [
+          '6 રાતનું રોકાણ',
+          'ખાનગી એરપોર્ટ ટ્રાન્સફર',
+          'પ્રવાસ-કાર્યક્રમ મુજબ શેર્ડ (સીટ-ઇન-કોચ) ટૂર',
+          'હનોઈ, હા લોંગ બે અને બા ના હિલ્સ ટૂરમાં લંચ'
+        ]
+      },
+      'vietnam-delight': {
+        name: 'Vietnam Delight',
+        name_hi: 'वियतनाम डिलाइट',
+        name_gu: 'વિયેતનામ ડિલાઇટ',
+        duration: '7N / 8D',
+        duration_hi: '7 रात / 8 दिन',
+        duration_gu: '7 રાત / 8 દિવસ',
+        season: 'Dec-Apr',
+        season_hi: 'दिसंबर-अप्रैल',
+        season_gu: 'ડિસેમ્બર-એપ્રિલ',
+        for: 'Families, couples, seeing Vietnam north to south',
+        for_hi: 'परिवार, जोड़े, उत्तर से दक्षिण तक वियतनाम देखने वाले',
+        for_gu: 'પરિવારો, યુગલો, ઉત્તરથી દક્ષિણ સુધી વિયેતનામ જોનારા',
+        price: '₹41,900', until: '2027-04-01T00:00:00+05:30', ai: true,
+        highlights: [
+          'Cu Chi Tunnels and Ho Chi Minh City',
+          'Hoi An Ancient Town and a lantern boat ride',
+          'Ba Na Hills: cable car and the Golden Bridge',
+          'Hanoi: Tran Quoc Pagoda and the Temple of Literature',
+          'Ha Long Bay cruise, caves, kayaking and Titop Island'
+        ],
+        highlights_hi: [
+          'कू ची सुरंगें और हो ची मिन्ह सिटी',
+          'होई आन का प्राचीन शहर और लालटेन वाली नाव की सवारी',
+          'बा ना हिल्स: केबल कार और गोल्डन ब्रिज',
+          'हनोई: त्रान क्वोक पैगोडा और टेम्पल ऑफ़ लिटरेचर',
+          'हा लॉन्ग बे क्रूज़, गुफाएँ, कयाकिंग और टिटोप द्वीप'
+        ],
+        highlights_gu: [
+          'કુ ચી સુરંગો અને હો ચી મિન્હ સિટી',
+          'હોઈ આનનું પ્રાચીન નગર અને ફાનસવાળી હોડીની સવારી',
+          'બા ના હિલ્સ: કેબલ કાર અને ગોલ્ડન બ્રિજ',
+          'હનોઈ: ત્રાન ક્વોક પેગોડા અને ટેમ્પલ ઓફ લિટરેચર',
+          'હા લોંગ બે ક્રૂઝ, ગુફાઓ, કયાકિંગ અને ટિટોપ ટાપુ'
+        ],
+        itinerary: [
+          { text: 'Arrival in Ho Chi Minh City; private transfer to your hotel.', text_hi: 'हो ची मिन्ह सिटी आगमन; होटल तक निजी ट्रांसफ़र।', text_gu: 'હો ચી મિન્હ સિટી આગમન; હોટેલ સુધી ખાનગી ટ્રાન્સફર.' },
+          { text: 'Full-day Cu Chi Tunnels and Ho Chi Minh City tour with a local lunch (shared tour).', text_hi: 'पूरे दिन कू ची सुरंगों और हो ची मिन्ह सिटी की सैर, स्थानीय लंच सहित (शेयर्ड टूर)।', text_gu: 'આખો દિવસ કુ ચી સુરંગો અને હો ચી મિન્હ સિટીનો પ્રવાસ, સ્થાનિક લંચ સાથે (શેર્ડ ટૂર).' },
+          { text: 'Private transfer to the airport for the flight to Da Nang; Hoi An Ancient Town, a lantern boat ride and the Dragon Bridge.', text_hi: 'दा नांग की फ़्लाइट के लिए एयरपोर्ट तक निजी ट्रांसफ़र; होई आन का प्राचीन शहर, लालटेन वाली नाव की सवारी और ड्रैगन ब्रिज।', text_gu: 'દા નાંગની ફ્લાઇટ માટે એરપોર્ટ સુધી ખાનગી ટ્રાન્સફર; હોઈ આનનું પ્રાચીન નગર, ફાનસવાળી હોડીની સવારી અને ડ્રેગન બ્રિજ.' },
+          { text: 'Full-day Ba Na Hills tour with the cable car, the Golden Bridge and a buffet lunch (shared tour).', text_hi: 'पूरे दिन बा ना हिल्स की सैर: केबल कार, गोल्डन ब्रिज और बुफ़े लंच (शेयर्ड टूर)।', text_gu: 'આખો દિવસ બા ના હિલ્સનો પ્રવાસ: કેબલ કાર, ગોલ્ડન બ્રિજ અને બુફે લંચ (શેર્ડ ટૂર).' },
+          { text: 'Private transfer to Da Nang airport for the flight to Hanoi; private transfer to your hotel.', text_hi: 'हनोई की फ़्लाइट के लिए दा नांग एयरपोर्ट तक निजी ट्रांसफ़र; होटल तक निजी ट्रांसफ़र।', text_gu: 'હનોઈની ફ્લાઇટ માટે દા નાંગ એરપોર્ટ સુધી ખાનગી ટ્રાન્સફર; હોટેલ સુધી ખાનગી ટ્રાન્સફર.' },
+          { text: 'Full-day Hanoi city tour: Tran Quoc Pagoda, Ho Chi Minh Complex, Ethnology Museum, Temple of Literature and Hoa Lo Prison (shared tour).', text_hi: 'पूरे दिन हनोई शहर की सैर: त्रान क्वोक पैगोडा, हो ची मिन्ह कॉम्प्लेक्स, एथनोलॉजी म्यूज़ियम, टेम्पल ऑफ़ लिटरेचर और होआ लो जेल (शेयर्ड टूर)।', text_gu: 'આખો દિવસ હનોઈ શહેરનો પ્રવાસ: ત્રાન ક્વોક પેગોડા, હો ચી મિન્હ કોમ્પ્લેક્સ, એથનોલોજી મ્યુઝિયમ, ટેમ્પલ ઓફ લિટરેચર અને હોઆ લો જેલ (શેર્ડ ટૂર).' },
+          { text: 'Full-day Ha Long Bay cruise with Sung Sot Cave, Luon Cave, Titop Island, kayaking and a buffet lunch (shared tour).', text_hi: 'पूरे दिन हा लॉन्ग बे क्रूज़: सुंग सोट गुफा, लुओन गुफा, टिटोप द्वीप, कयाकिंग और बुफ़े लंच (शेयर्ड टूर)।', text_gu: 'આખો દિવસ હા લોંગ બે ક્રૂઝ: સુંગ સોટ ગુફા, લુઓન ગુફા, ટિટોપ ટાપુ, કયાકિંગ અને બુફે લંચ (શેર્ડ ટૂર).' },
+          { text: 'Breakfast; private transfer to Noi Bai International Airport in Hanoi for departure.', text_hi: 'नाश्ता; प्रस्थान के लिए हनोई के नोई बाई अंतरराष्ट्रीय एयरपोर्ट तक निजी ट्रांसफ़र।', text_gu: 'સવારનો નાસ્તો; પ્રસ્થાન માટે હનોઈના નોઈ બાઈ આંતરરાષ્ટ્રીય એરપોર્ટ સુધી ખાનગી ટ્રાન્સફર.' }
+        ],
+        stays: [
+          { text: '2 nights in Ho Chi Minh City - White Lotus Hotel or similar', text_hi: 'हो ची मिन्ह सिटी में 2 रातें - White Lotus Hotel या समान', text_gu: 'હો ચી મિન્હ સિટીમાં 2 રાત - White Lotus Hotel અથવા સમાન' },
+          { text: '2 nights in Da Nang - Sea Phoenix Hotel or similar', text_hi: 'दा नांग में 2 रातें - Sea Phoenix Hotel या समान', text_gu: 'દા નાંગમાં 2 રાત - Sea Phoenix Hotel અથવા સમાન' },
+          { text: '3 nights in Hanoi - TK123 Ha Noi Hotel or similar', text_hi: 'हनोई में 3 रातें - TK123 Ha Noi Hotel या समान', text_gu: 'હનોઈમાં 3 રાત - TK123 Ha Noi Hotel અથવા સમાન' }
+        ],
+        inclusions: [
+          '7 nights\' accommodation',
+          'Private airport transfers',
+          'Shared (seat-in-coach) tours as in the itinerary',
+          'Lunch on the Ho Chi Minh City, Ba Na Hills and Ha Long Bay tours'
+        ],
+        inclusions_hi: [
+          '7 रातों का ठहराव',
+          'निजी एयरपोर्ट ट्रांसफ़र',
+          'यात्रा-कार्यक्रम के अनुसार शेयर्ड (सीट-इन-कोच) टूर',
+          'हो ची मिन्ह सिटी, बा ना हिल्स और हा लॉन्ग बे टूर पर लंच'
+        ],
+        inclusions_gu: [
+          '7 રાતનું રોકાણ',
+          'ખાનગી એરપોર્ટ ટ્રાન્સફર',
+          'પ્રવાસ-કાર્યક્રમ મુજબ શેર્ડ (સીટ-ઇન-કોચ) ટૂર',
+          'હો ચી મિન્હ સિટી, બા ના હિલ્સ અને હા લોંગ બે ટૂરમાં લંચ'
+        ]
+      },
+      dubai: {
+        name: 'Dubai with Abu Dhabi',
+        name_hi: 'दुबई और अबू धाबी',
+        name_gu: 'દુબઈ અને અબુ ધાબી',
+        duration: '4N / 5D',
+        duration_hi: '4 रात / 5 दिन',
+        duration_gu: '4 રાત / 5 દિવસ',
+        season: 'Nov-Apr',
+        season_hi: 'नवंबर-अप्रैल',
+        season_gu: 'નવેમ્બર-એપ્રિલ',
+        for: 'Families, couples, shoppers',
+        for_hi: 'परिवार, जोड़े, ख़रीदारी के शौकीन',
+        for_gu: 'પરિવારો, યુગલો, ખરીદીના શોખીનો',
+        price: '₹37,900', until: '2027-02-01T00:00:00+05:30', ai: true,
+        highlights: [
+          'Marina dhow cruise with dinner',
+          'Desert safari with a BBQ dinner',
+          'Burj Khalifa, 124th floor (non-prime hours)',
+          'Dubai Mall and the fountain show',
+          'Abu Dhabi city tour with a Ferrari World photo stop'
+        ],
+        highlights_hi: [
+          'डिनर के साथ मरीना धो क्रूज़',
+          'BBQ डिनर के साथ डेज़र्ट सफ़ारी',
+          'बुर्ज ख़लीफ़ा, 124वीं मंज़िल (नॉन-प्राइम समय)',
+          'दुबई मॉल और फ़ाउंटेन शो',
+          'अबू धाबी शहर की सैर, फ़ेरारी वर्ल्ड पर फ़ोटो स्टॉप'
+        ],
+        highlights_gu: [
+          'ડિનર સાથે મરીના ધો ક્રૂઝ',
+          'BBQ ડિનર સાથે ડેઝર્ટ સફારી',
+          'બુર્જ ખલીફા, 124મો માળ (નોન-પ્રાઇમ સમય)',
+          'દુબઈ મોલ અને ફાઉન્ટેન શો',
+          'અબુ ધાબી શહેરની સફર, ફેરારી વર્લ્ડ પર ફોટો સ્ટોપ'
+        ],
+        itinerary: [
+          { text: 'Arrival in Dubai; private transfer to your hotel. Evening Marina dhow cruise with dinner and entertainment.', text_hi: 'दुबई आगमन; होटल तक निजी ट्रांसफ़र। शाम को डिनर और मनोरंजन के साथ मरीना धो क्रूज़।', text_gu: 'દુબઈ આગમન; હોટેલ સુધી ખાનગી ટ્રાન્સફર. સાંજે ડિનર અને મનોરંજન સાથે મરીના ધો ક્રૂઝ.' },
+          { text: 'Half-day Dubai city tour. Afternoon desert safari with a belly dance or Tanoura show and a BBQ dinner (shared tours).', text_hi: 'आधे दिन दुबई शहर की सैर। दोपहर में डेज़र्ट सफ़ारी, बेली डांस या तनूरा शो और BBQ डिनर (शेयर्ड टूर)।', text_gu: 'અડધો દિવસ દુબઈ શહેરનો પ્રવાસ. બપોરે ડેઝર્ટ સફારી, બેલી ડાન્સ અથવા તનૂરા શો અને BBQ ડિનર (શેર્ડ ટૂર).' },
+          { text: 'Burj Khalifa 124th floor (non-prime hours), Dubai Mall and the fountain show; shared return transfer to your hotel.', text_hi: 'बुर्ज ख़लीफ़ा की 124वीं मंज़िल (नॉन-प्राइम समय), दुबई मॉल और फ़ाउंटेन शो; होटल वापसी के लिए शेयर्ड ट्रांसफ़र।', text_gu: 'બુર્જ ખલીફાનો 124મો માળ (નોન-પ્રાઇમ સમય), દુબઈ મોલ અને ફાઉન્ટેન શો; હોટેલ પાછા ફરવા શેર્ડ ટ્રાન્સફર.' },
+          { text: 'Full-day Abu Dhabi city tour with a photo stop at Ferrari World (shared tour).', text_hi: 'पूरे दिन अबू धाबी शहर की सैर, फ़ेरारी वर्ल्ड पर फ़ोटो स्टॉप के साथ (शेयर्ड टूर)।', text_gu: 'આખો દિવસ અબુ ધાબી શહેરનો પ્રવાસ, ફેરારી વર્લ્ડ પર ફોટો સ્ટોપ સાથે (શેર્ડ ટૂર).' },
+          { text: 'Breakfast; hotel check-out at 12 noon and private transfer to Dubai airport.', text_hi: 'नाश्ता; दोपहर 12 बजे होटल से चेक-आउट और दुबई एयरपोर्ट तक निजी ट्रांसफ़र।', text_gu: 'સવારનો નાસ્તો; બપોરે 12 વાગ્યે હોટેલમાંથી ચેક-આઉટ અને દુબઈ એરપોર્ટ સુધી ખાનગી ટ્રાન્સફર.' }
+        ],
+        stays: [
+          { text: '4 nights in Dubai - Avani Deira or similar', text_hi: 'दुबई में 4 रातें - Avani Deira या समान', text_gu: 'દુબઈમાં 4 રાત - Avani Deira અથવા સમાન' }
+        ],
+        inclusions: [
+          '4 nights\' accommodation',
+          'Private airport transfers',
+          'Shared (seat-in-coach) tours as in the itinerary',
+          'Dinner on the dhow cruise and the BBQ dinner in the desert',
+          'Burj Khalifa 124th floor visit (non-prime hours)'
+        ],
+        inclusions_hi: [
+          '4 रातों का ठहराव',
+          'निजी एयरपोर्ट ट्रांसफ़र',
+          'यात्रा-कार्यक्रम के अनुसार शेयर्ड (सीट-इन-कोच) टूर',
+          'धो क्रूज़ पर डिनर और रेगिस्तान में BBQ डिनर',
+          'बुर्ज ख़लीफ़ा की 124वीं मंज़िल की सैर (नॉन-प्राइम समय)'
+        ],
+        inclusions_gu: [
+          '4 રાતનું રોકાણ',
+          'ખાનગી એરપોર્ટ ટ્રાન્સફર',
+          'પ્રવાસ-કાર્યક્રમ મુજબ શેર્ડ (સીટ-ઇન-કોચ) ટૂર',
+          'ધો ક્રૂઝ પર ડિનર અને રણમાં BBQ ડિનર',
+          'બુર્જ ખલીફાના 124મા માળની મુલાકાત (નોન-પ્રાઇમ સમય)'
+        ]
+      },
       maldives: {
         name: 'Maldives',
         name_hi: 'मालदीव',
@@ -1022,7 +1246,7 @@ class Component extends DCLogic {
         highlights: [
           'Mysore Palace & Brindavan Gardens',
           'Chamundi Hill temple',
-          'Coorg — Namdroling Monastery',
+          'Coorg — Raja Seat & Namdroling Monastery',
           'Abbey Falls & Talacauvery',
           'Ooty Botanical Garden & Ooty Lake',
           'Coonoor — Doddabetta, Sim Park, Dolphin Nose'
@@ -1030,7 +1254,7 @@ class Component extends DCLogic {
         highlights_hi: [
           'मैसूर पैलेस और बृंदावन गार्डन',
           'चामुंडी हिल मंदिर',
-          'कूर्ग — नामड्रोलिंग मठ',
+          'कूर्ग — राजा सीट और नामड्रोलिंग मठ',
           'ऐबी फॉल्स और तलकावेरी',
           'ऊटी वनस्पति उद्यान और ऊटी झील',
           'कुन्नूर — डोड्डाबेट्टा, सिम पार्क, डॉल्फ़िन नोज़'
@@ -1038,7 +1262,7 @@ class Component extends DCLogic {
         highlights_gu: [
           'મૈસૂર પેલેસ અને બૃંદાવન ગાર્ડન',
           'ચામુંડી હિલ મંદિર',
-          'કૂર્ગ — નામડ્રોલિંગ મઠ',
+          'કૂર્ગ — રાજા સીટ અને નામડ્રોલિંગ મઠ',
           'એબી ફોલ્સ અને તલકાવેરી',
           'ઊટી વનસ્પતિ ઉદ્યાન અને ઊટી તળાવ',
           'કુન્નૂર — ડોડ્ડાબેટ્ટા, સિમ પાર્ક, ડોલ્ફિન નોઝ'
@@ -1172,7 +1396,7 @@ class Component extends DCLogic {
       kerala: [{ src: 'images/dest-kerala.webp' }, { src: 'images/places/kerala-munnar.jpg', place: 'Munnar' }, { src: 'images/places/kerala-alleppey.jpg', place: 'Alleppey' }, { src: 'images/places/kerala-thekkady.jpg', place: 'Thekkady' }, { src: 'images/places/kerala-kochi.jpg', place: 'Kochi' }],
       goa: [{ src: 'images/dest-goa.jpg' }, { src: 'images/places/goa-north-goa.jpg', place: 'North Goa' }, { src: 'images/places/goa-south-goa.jpg', place: 'South Goa' }, { src: 'images/places/goa-old-goa.jpg', place: 'Old Goa' }, { src: 'images/places/goa-dudhsagar-falls.jpg', place: 'Dudhsagar Falls' }],
       ooty: [{ src: 'images/dest-ooty.webp' }, { src: 'images/places/ooty-ooty.jpg', place: 'Ooty' }, { src: 'images/places/ooty-coonoor.jpg', place: 'Coonoor' }, { src: 'images/places/ooty-doddabetta-peak.jpg', place: 'Doddabetta Peak' }, { src: 'images/places/ooty-tea-estates.jpg', place: 'Tea Estates' }],
-      mysuru: [{ src: 'images/places/mysuru-mysore-palace.jpg', place: 'Mysore Palace' }, { src: 'images/places/mysuru-chamundi-hills.jpg', place: 'Chamundi Hills' }, { src: 'images/places/mysuru-coorg.jpg', place: 'Coorg' }],
+      mysuru: [{ src: 'images/places/mysuru-mysore-palace.jpg', place: 'Mysore Palace' }, { src: 'images/places/mysuru-chamundi-hills.jpg', place: 'Chamundi Hills' }, { src: 'images/places/mysuru-coorg.jpg', place: 'Coorg' }, { src: 'images/places/mysuru-dubare-camp.jpg', place: 'Dubare Camp' }],
       agra: [{ src: 'images/dest-agra.jpg' }, { src: 'images/places/agra-taj-mahal.jpg', place: 'Taj Mahal' }, { src: 'images/places/agra-agra-fort.jpg', place: 'Agra Fort' }, { src: 'images/places/agra-fatehpur-sikri.jpg', place: 'Fatehpur Sikri' }, { src: 'images/places/agra-mathura-and-vrindavan.jpg', place: 'Mathura & Vrindavan' }],
       meghalaya: [{ src: 'images/dest-meghalaya.jpg' }, { src: 'images/places/meghalaya-shillong.jpg', place: 'Shillong' }, { src: 'images/places/meghalaya-cherrapunji-sohra.jpg', place: 'Cherrapunji (Sohra)' }, { src: 'images/places/meghalaya-dawki.jpg', place: 'Dawki' }, { src: 'images/places/meghalaya-mawlynnong.jpg', place: 'Mawlynnong' }],
       assam: [{ src: 'images/dest-assam.jpg' }, { src: 'images/places/assam-kaziranga-national-park.jpg', place: 'Kaziranga National Park' }, { src: 'images/places/assam-guwahati.jpg', place: 'Guwahati' }, { src: 'images/places/assam-jorhat-and-tea-gardens.jpg', place: 'Jorhat & Tea Gardens' }, { src: 'images/places/assam-majuli.jpg', place: 'Majuli' }],
@@ -1182,6 +1406,9 @@ class Component extends DCLogic {
       mizoram: [{ src: 'images/dest-mizoram.jpg' }, { src: 'images/places/mizoram-aizawl.jpg', place: 'Aizawl' }, { src: 'images/places/mizoram-vantawng-falls.jpg', place: 'Vantawng Falls' }, { src: 'images/places/mizoram-reiek.jpg', place: 'Reiek' }, { src: 'images/places/mizoram-hmuifang.jpg', place: 'Hmuifang' }],
       thailand: [{ src: 'images/dest-thailand.jpg' }, { src: 'images/places/thailand-bangkok.jpg', place: 'Bangkok' }, { src: 'images/places/thailand-phuket-and-krabi.jpg', place: 'Phuket & Krabi' }, { src: 'images/places/thailand-pattaya.jpg', place: 'Pattaya' }, { src: 'images/places/thailand-chiang-mai.jpg', place: 'Chiang Mai' }],
       bali: [{ src: 'images/dest-bali.jpg' }, { src: 'images/places/bali-ubud.jpg', place: 'Ubud' }, { src: 'images/places/bali-seminyak-and-kuta.jpg', place: 'Kuta' }, { src: 'images/places/bali-uluwatu.jpg', place: 'Uluwatu' }],
+      vietnam: [{ src: 'images/dest-vietnam-4k.webp' }, { src: 'images/scenes/vietnam-3-1100.webp', place: 'Hanoi' }, { src: 'images/scenes/vietnam-2-1100.webp', place: 'Hoi An' }, { src: 'images/scenes/vietnam-1-1100.webp', place: 'Golden Bridge, Da Nang' }],
+      'vietnam-delight': [{ src: 'images/scenes/vietnam-4-1100.webp', place: 'Ho Chi Minh City' }, { src: 'images/scenes/vietnam-2-1100.webp', place: 'Hoi An' }, { src: 'images/scenes/vietnam-1-1100.webp', place: 'Golden Bridge, Da Nang' }, { src: 'images/scenes/vietnam-3-1100.webp', place: 'Hanoi' }],
+      dubai: [{ src: 'images/dest-dubai-4k.webp' }, { src: 'images/scenes/dubai-1-1100.webp', place: 'Downtown Dubai' }, { src: 'images/scenes/dubai-2-1100.webp', place: 'Desert safari' }, { src: 'images/scenes/dubai-3-1100.webp', place: 'Dubai Marina' }],
       maldives: [{ src: 'images/dest-maldives.webp' }, { src: 'images/places/maldives-male-atolls.jpg', place: 'Male Atolls' }, { src: 'images/places/maldives-resort-islands.jpg', place: 'Resort Islands' }, { src: 'images/places/maldives-maafushi.jpg', place: 'Maafushi' }, { src: 'images/places/maldives-house-reefs.jpg', place: 'House Reefs' }],
       kausani: [{ src: 'images/dest-kausani.jpg' }, { src: 'images/places/uttarakhand-nainital.jpg', place: 'Nainital' }, { src: 'images/places/uttarakhand-kausani.jpg', place: 'Kausani' }, { src: 'images/places/uttarakhand-mukteshwar.jpg', place: 'Mukteshwar' }, { src: 'images/places/uttarakhand-jim-corbett.jpg', place: 'Jim Corbett' }]
     };
@@ -1194,7 +1421,8 @@ class Component extends DCLogic {
     const optionWord = L === 'hi' ? 'होटल विकल्प' : L === 'gu' ? 'હોટેલ વિકલ્પ' : 'Hotel option';
     const perPerson = L === 'hi' ? 'प्रति व्यक्ति' : L === 'gu' ? 'વ્યક્તિ દીઠ' : 'per person';
     const rupees = (s) => +String(s).replace(/[^0-9]/g, '');
-    const fromPrice = pkg.fromPrice || (pkg.hotelOptions || []).map((o) => o.price)
+    const priceLive = !pkg.until || Date.now() < Date.parse(pkg.until);
+    const fromPrice = (pkg.until && priceLive ? pkg.price : pkg.fromPrice) || (pkg.hotelOptions || []).map((o) => o.price)
       .sort((a, b) => rupees(a) - rupees(b))[0] || '';
     // Real, credited photographs (shared with the Destination page) instead of the
     // empty editor upload slots that used to render here on the public site.
@@ -1230,7 +1458,12 @@ class Component extends DCLogic {
       hasItinerary: !!(pkg.itinerary && pkg.itinerary.length),
       itinerary: (pkg.itinerary || []).map((d, i) => ({ label: dayWord + ' ' + (i + 1), text: this.tr(d, 'text') })),
       hasHotelOptions: !!(pkg.hotelOptions && pkg.hotelOptions.length),
-      showGenericHotels: !(pkg.hotelOptions && pkg.hotelOptions.length),
+      showGenericHotels: !(pkg.hotelOptions && pkg.hotelOptions.length) && !pkg.stays,
+      hasStays: !!pkg.stays,
+      stays: (pkg.stays || []).map((x) => this.tr(x, 'text')),
+      stayPrice: fromPrice ? (L === 'hi' ? 'प्रति व्यक्ति ' + fromPrice + ' से शुरू' : L === 'gu' ? 'વ્યક્તિ દીઠ ' + fromPrice + 'થી શરૂ' : 'From ' + fromPrice + ' per person') : (L === 'hi' ? 'कीमत पूछताछ पर' : L === 'gu' ? 'કિંમત પૂછપરછ પર' : 'Price on request'),
+      stayUntil: priceLive ? this.untilLine(pkg.until) : '',
+      hasAi: !!pkg.ai,
       hotelOptions: (pkg.hotelOptions || []).map((o, i) => ({ label: optionWord + ' ' + (i + 1), price: o.price + ' ' + perPerson,
         stay1: this.tr(o, 'stay1'), stay2: this.tr(o, 'stay2') })),
       hasInclusions: !!(pkg.inclusions && pkg.inclusions.length),

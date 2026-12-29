@@ -81,19 +81,38 @@
     .sky-cyc-on { animation: skyDrift 16s ease-in-out infinite alternate }
     .destcard:hover .sky-cyc-on, .destcard:focus .sky-cyc-on, html.sky-paused .sky-cyc-on { animation-play-state: paused }
     @media (prefers-reduced-motion: reduce) { .sky-cyc-on { animation: none } }
-    /* International cards */
-    .sky-intl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 18px }
-    /* seven cards close into full rows: 4 + 3 on a desktop, 2 + 2 + 3 on a tablet (any other number keeps the plain grid) */
-    @media (min-width: 960px) {
-      .sky-intl-grid:has(> :nth-child(7):last-child) { grid-template-columns: repeat(12, 1fr); grid-auto-rows: 1fr }
-      .sky-intl-grid:has(> :nth-child(7):last-child) > * { grid-column: span 3 }
-      .sky-intl-grid:has(> :nth-child(7):last-child) > :nth-child(n+5) { grid-column: span 4; aspect-ratio: auto !important }
+    /* Beyond India: one row of tall panels; the one that is pointed at (or on the tour, _timers) opens. Narrower screens get a row to swipe */
+    .sky-exp { display: flex; gap: 12px; height: 430px }
+    .sky-exp > a { position: relative; flex: 1 1 0; min-width: 0; border-radius: 18px; overflow: hidden; display: block; color: #fff; text-decoration: none; transition: flex-grow .75s cubic-bezier(.22,.8,.24,1), box-shadow .4s ease }
+    .sky-exp > a:hover .sky-cyc-on, .sky-exp > a:focus .sky-cyc-on { animation-play-state: paused }
+    .sky-exp-shade { position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(10,14,22,.18), transparent 26%, transparent 38%, rgba(10,14,22,.62) 66%, rgba(10,14,22,.9)) }
+    .sky-exp-ai { position: absolute; top: 12px; right: 12px; z-index: 2; display: none; font-size: 11px; font-weight: 600; line-height: 1; padding: 6px 10px; border-radius: 999px; color: #fff; background: rgba(10,14,22,.66) }
+    .sky-exp-text { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 16px 14px }
+    .sky-exp-name { display: block; font-weight: 800; font-size: 16px; line-height: 1.25; text-shadow: 0 1px 10px rgba(0,0,0,.45); transition: font-size .5s ease }
+    .sky-exp-days { display: block; font-size: 13px; line-height: 1.4; margin-top: 3px; color: rgba(255,255,255,.88) }
+    .sky-exp-more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .55s ease, opacity .25s ease }
+    .sky-exp-more > span { display: block; min-height: 0; overflow: hidden; width: 340px }
+    .sky-exp-line { display: block; text-shadow: 0 1px 8px rgba(0,0,0,.6); font-size: 14px; line-height: 1.5; padding-top: 8px; color: rgba(255,255,255,.94) }
+    .sky-exp-go { display: inline-block; margin: 14px 0 2px; background: #fff; color: #161a22; font-weight: 700; font-size: 13px; line-height: 1; padding: 11px 18px; border-radius: 999px }
+    .sky-exp > a:focus-visible { outline: 3px solid var(--sky-accent,#0a5fd7); outline-offset: 3px }
+    @media (min-width: 1100px) {
+      .sky-exp:not([data-live]) > a:nth-child(5), .sky-exp > a[data-on] { flex-grow: 3.9; box-shadow: 0 26px 50px -30px rgba(8,14,26,.75) }
+      :is(.sky-exp:not([data-live]) > a:nth-child(5), .sky-exp > a[data-on]) .sky-exp-text { padding: 24px 26px }
+      :is(.sky-exp:not([data-live]) > a:nth-child(5), .sky-exp > a[data-on]) .sky-exp-name { font-size: 30px }
+      :is(.sky-exp:not([data-live]) > a:nth-child(5), .sky-exp > a[data-on]) .sky-exp-more { grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows .55s ease, opacity .45s ease .3s }
+      .sky-exp > a[data-ai] .sky-exp-ai { display: block }
+      .sky-exp:not([data-live]) > a:nth-child(5) .sky-exp-ai, .sky-exp > a[data-on] .sky-exp-ai { display: none }
+      .sky-exp[data-live] > a:not([data-on]) .sky-cyc-label, .sky-exp:not([data-live]) > a:not(:nth-child(5)) .sky-cyc-label { visibility: hidden }
     }
-    @media (min-width: 760px) and (max-width: 959px) {
-      .sky-intl-grid:has(> :nth-child(7):last-child) { grid-template-columns: repeat(6, 1fr) }
-      .sky-intl-grid:has(> :nth-child(7):last-child) > * { grid-column: span 3; aspect-ratio: 16/9 !important }
-      .sky-intl-grid:has(> :nth-child(7):last-child) > :nth-child(n+5) { grid-column: span 2; aspect-ratio: 4/3 !important }
+    @media (max-width: 1099px) {
+      .sky-exp { height: auto; overflow-x: auto; scroll-snap-type: x proximity; margin: 0 -24px; padding: 4px 24px 14px; scroll-padding: 0 24px; scrollbar-width: thin; -webkit-overflow-scrolling: touch }
+      .sky-exp > a { flex: 0 0 min(76vw, 300px); height: 340px; scroll-snap-align: start }
+      .sky-exp-text { padding: 20px }
+      .sky-exp-name { font-size: 22px }
+      .sky-exp-more { grid-template-rows: 1fr; opacity: 1 }
+      .sky-exp-more > span { width: auto }
     }
+    @media (prefers-reduced-motion: reduce) { .sky-exp > a, .sky-exp-name, .sky-exp-more { transition: none !important } }
       /* Phone header (2026-09-26): at phone width nothing in the header may be wider than the screen - an
        overflowing header widened the whole page, so it scrolled sideways and fixed buttons sat off-screen.
        Classes, not inline @media (the DC runtime ignores those). */
@@ -534,6 +553,35 @@
 </section>
 </sc-if>
 
+<!-- ===== INTERNATIONAL DESTINATIONS (above the Indian ones since 29 Dec 2026, so it is seen without a long scroll) ===== -->
+<section class="sky-sec sky-sec--intl" id="beyond-india" style="max-width: 1280px; margin: 0 auto; padding: 64px 24px 16px">
+  <div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-bottom: 28px">
+    <div>
+      <span class="sky-eyebrow" style="color: var(--sky-link,#0a5fd7); font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase">{{ t_beyond_india }}</span>
+      <h2 class="sky-h2" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 42px; letter-spacing: -.02em; margin: 8px 0 0">{{ t_intl_title }}</h2>
+      <p style="margin: 10px 0 0; font-size: 16px; line-height: 1.5; color: var(--sky-ink2,#3b4a5e)">{{ t_intl_sub }}</p>
+    </div>
+    <a href="International.dc.html" style="background: linear-gradient(135deg, #0a5fd7, #0d7ae8); color: #fff; font-weight: 700; font-size: 14px; padding: 13px 20px; border-radius: 10px; transition: all .2s" style-hover="transform: translateY(-2px); box-shadow: 0 8px 20px rgba(10,95,215,.25)">{{ t_intl_all }} →</a>
+  </div>
+  <div class="sky-exp">
+    <sc-for list="{{ international }}" as="i" hint-placeholder-count="0">
+      <a href="{{ i.href }}" class="sky-cyc sky-glass sky-glass--photo" onMouseEnter="{{ i.pick }}" onFocus="{{ i.pick }}">
+        <sc-for list="{{ i.layers }}" as="L" hint-placeholder-count="0">
+          <span class="sky-cyc-layer" data-bg="{{ L.bg }}" style="{{ L.style }}"></span>
+        </sc-for>
+        <span class="sky-exp-shade"></span>
+        <span class="sky-cyc-label" aria-hidden="true" style="position: absolute; top: 14px; left: 14px; max-width: calc(100% - 28px); box-sizing: border-box; z-index: 2; background: rgba(12,18,30,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.22); color: #fff; font-weight: 600; font-size: 12px; line-height: 1.35; letter-spacing: .02em; padding: 5px 13px; border-radius: 999px; opacity: 0; transition: opacity .9s ease"></span>
+        <span class="sky-exp-ai" aria-hidden="true">AI</span>
+        <span class="sky-exp-text">
+          <span class="sky-exp-name">{{ i.name }}</span>
+          <span class="sky-exp-days">{{ i.meta }}</span>
+          <span class="sky-exp-more"><span><span class="sky-exp-line">{{ i.line }}</span><span class="sky-exp-go">{{ t_explore_btn }} →</span></span></span>
+        </span>
+      </a>
+    </sc-for>
+  </div>
+</section>
+
 <!-- ===== POPULAR DESTINATIONS ===== -->
 <section class="sky-sec sky-sec--dest" style="max-width: 1280px; margin: 0 auto; padding: 64px 24px 48px">
   <div class="sky-sec-head" style="margin-bottom: 32px">
@@ -571,32 +619,6 @@
   </p>
 </section>
 
-<!-- ===== INTERNATIONAL DESTINATIONS ===== -->
-<section class="sky-sec sky-sec--intl" style="max-width: 1280px; margin: 0 auto; padding: 48px 24px">
-  <div style="margin-bottom: 32px">
-    <span class="sky-eyebrow" style="color: var(--sky-link,#0a5fd7); font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase">{{ t_beyond_india }}</span>
-    <h2 class="sky-h2" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 42px; letter-spacing: -.02em; margin: 8px 0 0">{{ t_international }}</h2>
-  </div>
-  
-  <div class="sky-intl-grid">
-    <sc-for list="{{ international }}" as="i" hint-placeholder-count="0">
-      <a href="{{ i.href }}" class="destcard sky-cyc sky-glass sky-glass--photo" style="position: relative; aspect-ratio: 4/3; border-radius: 16px; overflow: hidden; display: flex; align-items: flex-end; text-decoration: none">
-        <sc-for list="{{ i.layers }}" as="L" hint-placeholder-count="0">
-          <div class="destimg sky-cyc-layer" data-bg="{{ L.bg }}" style="{{ L.style }}"></div>
-        </sc-for>
-        <div style="position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, transparent 45%, rgba(26,35,50,.85))"></div>
-        <span class="sky-cyc-label" aria-hidden="true" style="position: absolute; top: 14px; left: 14px; max-width: calc(100% - 28px); box-sizing: border-box; z-index: 2; background: rgba(12,18,30,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.22); color: #fff; font-weight: 600; font-size: 12px; line-height: 1.35; letter-spacing: .02em; padding: 5px 13px; border-radius: 999px; opacity: 0; transition: opacity .9s ease"></span>
-        <div style="position: relative; z-index: 2; padding: 20px; width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px">
-          <div>
-            <div style="font-weight: 700; font-size: 16px; color: #fff">{{ i.name }}</div>
-            <div style="font-size: 13px; color: rgba(255,255,255,.85); margin-top: 4px">{{ i.meta }}</div>
-          </div>
-          <span class="destview" style="flex-shrink: 0; background: rgba(255,255,255,.16); backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.3); color: #fff; font-weight: 700; font-size: 12px; padding: 7px 12px; border-radius: 999px; transition: background .3s, border-color .3s">{{ t_explore_btn }} →</span>
-        </div>
-      </a>
-    </sc-for>
-  </div>
-</section>
 <div class="sky-sec-sep" aria-hidden="true"></div>
 
 <!-- ===== PACKAGE STYLES ===== -->
@@ -774,13 +796,13 @@ class Component extends DCLogic {
       { id: 'mizo', slug: 'mizoram', name: 'Mizoram', name_hi: 'मिज़ोरम', name_gu: 'મિઝોરમ', duration: '5-7 days', price: '₹20,500', tags: ['northeast'], img: 'images/dest-mizoram.jpg' }
     ],
     international: [
-      { id: 'thai', slug: 'thailand', name: 'Thailand', name_hi: 'थाईलैंड', name_gu: 'થાઇલેન્ડ', duration: '5-7 days', price: '₹42,000', img: 'images/dest-thailand.jpg' },
-      { id: 'bali', slug: 'bali', name: 'Bali', name_hi: 'बाली', name_gu: 'બાલી', duration: '5-7 days', price: '₹70,200', img: 'images/dest-bali.jpg' },
-      { id: 'mal', slug: 'maldives', name: 'Maldives', name_hi: 'मालदीव', name_gu: 'માલદીવ્સ', duration: '4-6 days', price: '₹58,000', img: 'images/dest-maldives.webp' },
-      { id: 'sin', slug: 'singapore', name: 'Singapore', name_hi: 'सिंगापुर', name_gu: 'સિંગાપોર', duration: '4-5 days', price: '', img: 'images/dest-singapore-4k.webp', ai: true },
-      { id: 'vie', slug: 'vietnam', name: 'Vietnam', name_hi: 'वियतनाम', name_gu: 'વિયેતનામ', duration: '6-8 days', price: '', img: 'images/dest-vietnam-4k.webp', ai: true },
-      { id: 'dub', slug: 'dubai', name: 'Dubai', name_hi: 'दुबई', name_gu: 'દુબઈ', duration: '4-6 days', price: '', img: 'images/dest-dubai-4k.webp', ai: true },
-      { id: 'hkg', slug: 'hongkong', name: 'Hong Kong', name_hi: 'हांगकांग', name_gu: 'હોંગકોંગ', duration: '4-5 days', price: '', img: 'images/dest-hongkong-4k.webp', ai: true }
+      { id: 'thai', slug: 'thailand', name: 'Thailand', name_hi: 'थाईलैंड', name_gu: 'થાઇલેન્ડ', duration: '5-7 days', price: '₹42,000', img: 'images/dest-thailand.jpg', line: 'Beaches, temples, islands and legendary street food.', line_hi: 'समुद्र तट, मंदिर, द्वीप और मशहूर स्ट्रीट फूड।', line_gu: 'દરિયાકિનારા, મંદિરો, ટાપુઓ અને પ્રખ્યાત સ્ટ્રીટ ફૂડ.' },
+      { id: 'bali', slug: 'bali', name: 'Bali', name_hi: 'बाली', name_gu: 'બાલી', duration: '5-7 days', price: '₹70,200', img: 'images/dest-bali.jpg', line: 'Island of the Gods — rice terraces, temples, beaches and resorts.', line_hi: 'देवताओं का द्वीप — धान की सीढ़ीनुमा खेती, मंदिर, समुद्र तट और रिसॉर्ट।', line_gu: 'દેવોનો ટાપુ — ચોખાની સીડીદાર ખેતી, મંદિરો, દરિયાકિનારા અને રિસોર્ટ.' },
+      { id: 'mal', slug: 'maldives', name: 'Maldives', name_hi: 'मालदीव', name_gu: 'માલદીવ્સ', duration: '4-6 days', price: '₹58,000', img: 'images/dest-maldives.webp', line: 'Overwater villas, turquoise lagoons and world-class snorkeling.', line_hi: 'पानी के ऊपर बने विला, फ़िरोज़ी लैगून और विश्वस्तरीय स्नॉर्कलिंग।', line_gu: 'પાણી પરના વિલા, પીરોજી લગૂન અને વિશ્વસ્તરીય સ્નોર્કલિંગ.' },
+      { id: 'sin', slug: 'singapore', name: 'Singapore', name_hi: 'सिंगापुर', name_gu: 'સિંગાપોર', duration: '4-5 days', price: '', img: 'images/dest-singapore-4k.webp', ai: true, line: 'Gardens, skyline views, theme parks and street food in one easy city.', line_hi: 'एक ही शहर में बाग़, स्काईलाइन के नज़ारे, थीम पार्क और स्ट्रीट फूड।', line_gu: 'એક જ શહેરમાં બગીચા, સ્કાયલાઇનના નજારા, થીમ પાર્ક અને સ્ટ્રીટ ફૂડ.' },
+      { id: 'vie', slug: 'vietnam', name: 'Vietnam', name_hi: 'वियतनाम', name_gu: 'વિયેતનામ', duration: '6-8 days', price: '', img: 'images/dest-vietnam-4k.webp', ai: true, line: 'Limestone bays, lantern-lit old towns and beaches, from north to south.', line_hi: 'चूना पत्थर की खाड़ियाँ, लालटेनों से रोशन पुराने शहर और समुद्र तट, उत्तर से दक्षिण तक।', line_gu: 'ચૂનાના પથ્થરની ખાડીઓ, ફાનસથી ઝળહળતાં જૂનાં નગરો અને દરિયાકિનારા, ઉત્તરથી દક્ષિણ સુધી.' },
+      { id: 'dub', slug: 'dubai', name: 'Dubai', name_hi: 'दुबई', name_gu: 'દુબઈ', duration: '4-6 days', price: '', img: 'images/dest-dubai-4k.webp', ai: true, line: 'Desert dunes, a modern skyline, old souks and big shopping.', line_hi: 'रेगिस्तान के टीले, आधुनिक स्काईलाइन, पुराने सूक़ और भरपूर ख़रीदारी।', line_gu: 'રણના ટેકરા, આધુનિક સ્કાયલાઇન, જૂના સૂક અને ભરપૂર ખરીદી.' },
+      { id: 'hkg', slug: 'hongkong', name: 'Hong Kong', name_hi: 'हांगकांग', name_gu: 'હોંગકોંગ', duration: '4-5 days', price: '', img: 'images/dest-hongkong-4k.webp', ai: true, line: 'Harbour lights, hilltop views, island day trips and brilliant food.', line_hi: 'बंदरगाह की रोशनी, पहाड़ी से नज़ारे, द्वीपों की सैर और लाजवाब खाना।', line_gu: 'બંદરની રોશની, ટેકરી પરથી નજારા, ટાપુઓની સફર અને લાજવાબ ખાણીપીણી.', fair: 'Canton Fair trip in April 2027, plus harbour lights and brilliant food.', fair_hi: 'अप्रैल 2027 में कैंटन फ़ेयर यात्रा, साथ में बंदरगाह की रोशनी और लाजवाब खाना।', fair_gu: 'એપ્રિલ 2027માં કેન્ટન ફેર પ્રવાસ, સાથે બંદરની રોશની અને લાજવાબ ખાણીપીણી.' }
     ],
     styles: [
       { icon: '👨‍👩‍👧‍👦', name: 'Family', name_hi: 'परिवार', name_gu: 'કુટુંબ' },
@@ -914,6 +936,7 @@ class Component extends DCLogic {
         };
         const say = (txt) => {   // the AI wording stays until the AI picture has faded out
           if (!label || label._t === txt) return;
+          if (/AI/.test(txt)) card.setAttribute('data-ai', ''); else setTimeout(() => { if (label._t === txt) card.removeAttribute('data-ai'); }, 2900);
           const was = label.textContent, hold = /AI/.test(was) && !/AI/.test(txt) ? 2200 : 0; label._t = txt;
           setTimeout(() => { if (label._t === txt) label.style.opacity = '0'; }, hold);
           setTimeout(() => { if (label._t === txt) { label.textContent = txt; label.style.opacity = txt ? '1' : '0'; } }, hold + (was ? 900 : 0));
@@ -926,6 +949,7 @@ class Component extends DCLogic {
           card._cyc = { slug, n: layers.length, idx: 0, due: now + 2500 + (ci % 6) * 1300 }; paint(0); say(cycText(slug, 0)); return; }
         say(cycText(slug, st.idx));
         if (layers.length < 2 || calm.matches || document.hidden || document.documentElement.classList.contains('sky-paused')) return;
+        if (window.innerWidth >= 1100 && card.parentElement.classList.contains('sky-exp') && !card.hasAttribute('data-on')) return;
         const r = card.getBoundingClientRect();
         if (r.bottom < 0 || r.top > vh || card.matches(':hover') || document.activeElement === card || now < st.due - 3000) return;
         let next = (st.idx + 1) % layers.length;   // a picture that would not load is passed over for a minute
@@ -943,8 +967,30 @@ class Component extends DCLogic {
       });
     };
     this._cycNow = cycApply;
+    // Beyond India: once the row is on screen each panel opens in turn, one round, then it rests. Pointing at one or tabbing to it ends the round.
+    let left = 7, last = 0;
+    const tour = () => {
+      const row = document.querySelector('.sky-exp');
+      if (row && row.children.length && !row.hasAttribute('data-live')) this._panel([...row.children].filter((x) => x.tagName === 'A')[4]);
+      if (!row || this._panelHeld || left <= 0 || document.hidden || window.innerWidth < 1100 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const r = row.getBoundingClientRect();
+      if (r.top > window.innerHeight - r.height * .6 || r.bottom < r.height * .5) { last = 0; return; }
+      if (!last) { last = Date.now(); return; }
+      if (Date.now() - last < 2600) return;
+      last = Date.now(); left--;
+      const all = [...row.children].filter((x) => x.tagName === 'A');
+      const at = all.findIndex((x) => x.hasAttribute('data-on'));
+      this._panel(all[((at < 0 ? 4 : at) + 1) % all.length]);
+    };
     if (window.__skyCycTimer) clearInterval(window.__skyCycTimer);
-    window.__skyCycTimer = this._cycTimer = setInterval(cycApply, 500);
+    window.__skyCycTimer = this._cycTimer = setInterval(() => { tour(); cycApply(); }, 500);
+  }
+
+  _panel(el, held) {
+    const row = el && el.closest('.sky-exp'); if (!row) return;
+    if (held) this._panelHeld = true;
+    row.querySelectorAll('a[data-on]').forEach((x) => { if (x !== el) x.removeAttribute('data-on'); });
+    el.setAttribute('data-on', ''); row.setAttribute('data-live', '');
   }
 
   // the festive homepage (FestiveHome.dc.html) replaces this page's layout while a festival is on
@@ -994,6 +1040,9 @@ class Component extends DCLogic {
         t_f_wildlife: 'Wildlife & Nature',
         t_f_northeast: 'North-East',
         t_beyond_india: 'Beyond India',
+        t_intl_title: 'Ready for a holiday abroad?',
+        t_intl_sub: 'Pick a place and we plan the trip around your dates and budget.',
+        t_intl_all: 'See all international trips',
         t_international: 'International destinations',
         t_ne_kicker: 'The Unexplored East',
         t_northeast: 'North-East India',
@@ -1041,6 +1090,9 @@ class Component extends DCLogic {
         t_f_wildlife: 'वन्यजीव और प्रकृति',
         t_f_northeast: 'पूर्वोत्तर',
         t_beyond_india: 'भारत से बाहर',
+        t_intl_title: 'विदेश में छुट्टियाँ मनाने के लिए तैयार?',
+        t_intl_sub: 'जगह चुनिए, हम आपकी तारीख़ों और बजट के हिसाब से यात्रा की योजना बनाते हैं।',
+        t_intl_all: 'सभी विदेश यात्राएँ देखें',
         t_international: 'अंतरराष्ट्रीय गंतव्य',
         t_ne_kicker: 'अनदेखा पूर्वोत्तर',
         t_northeast: 'पूर्वोत्तर भारत',
@@ -1088,6 +1140,9 @@ class Component extends DCLogic {
         t_f_wildlife: 'વન્યજીવન અને પ્રકૃતિ',
         t_f_northeast: 'પૂર્વોત્તર',
         t_beyond_india: 'ભારતની બહાર',
+        t_intl_title: 'વિદેશમાં રજાઓ માણવા તૈયાર છો?',
+        t_intl_sub: 'સ્થળ પસંદ કરો, અમે તમારી તારીખો અને બજેટ પ્રમાણે પ્રવાસનું આયોજન કરીએ છીએ.',
+        t_intl_all: 'બધા વિદેશ પ્રવાસ જુઓ',
         t_international: 'આંતરરાષ્ટ્રીય સ્થળો',
         t_ne_kicker: 'વણખેડાયેલો પૂર્વોત્તર',
         t_northeast: 'પૂર્વોત્તર ભારત',
@@ -1243,7 +1298,7 @@ class Component extends DCLogic {
           meta: metaOf(d.duration),
           layers: cardLayers(d)
         })),
-      international: this.state.international.map((i) => ({ ...i, name: tr(i, 'name'), href: 'Destination.dc.html?dest=' + i.slug, meta: metaOf(i.duration), layers: cardLayers(i) })),
+      international: this.state.international.map((i) => ({ ...i, name: tr(i, 'name'), line: tr(i, i.fair && homeOffers.some((o) => o.id === 'hongkong-canton-fair') ? 'fair' : 'line'), pick: (e) => this._panel(e.currentTarget, true), href: 'Destination.dc.html?dest=' + i.slug, meta: metaOf(i.duration), layers: cardLayers(i) })),
       styles: this.state.styles.map((s) => ({ ...s, name: tr(s, 'name') })),
       steps: this.state.steps.map((st) => ({ ...st, title: tr(st, 'title'), desc: tr(st, 'desc') })),
       reasons: this.state.reasons.map((r) => ({ ...r, title: tr(r, 'title'), desc: tr(r, 'desc') })),

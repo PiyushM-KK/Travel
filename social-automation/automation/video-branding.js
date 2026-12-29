@@ -88,6 +88,15 @@ async function hasAudio(file, opts = {}) {
   } catch { return false; }
 }
 
+/** Bring any track to the loudness every Reel bed uses (-14 LUFS, -1 dBTP), so one Reel is not louder than the next. */
+async function masterTrack(inPath, outPath, opts = {}) {
+  const run = opts.run || defaultRun;
+  const r = await run(opts.ffmpeg || process.env.FFMPEG_PATH || "ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-i", inPath, "-vn",
+    "-af", "loudnorm=I=-14:TP=-1:LRA=11", "-ar", "48000", "-ac", "2", "-c:a", "libmp3lame", "-b:a", "192k", outPath]);
+  if (!opts.run && !fs.existsSync(outPath)) throw new Error("the music track could not be read" + (r && r.stderr ? ": " + String(r.stderr).slice(-200) : ""));
+  return outPath;
+}
+
 /**
  * Which spelling of "read the filtergraph from a FILE" does this ffmpeg understand?
  *
@@ -321,4 +330,4 @@ async function brandVideo(opts = {}) {
   }
 }
 
-module.exports = { detectCuts, resolveCuts, hasRealCuts, concatClips, probeDuration, hasAudio, filterFileFlag, brandVideoOverlay, buildOverlayFilter, buildBrandFilter, brandVideo, defaultRun, fgClean };
+module.exports = { detectCuts, resolveCuts, hasRealCuts, concatClips, probeDuration, hasAudio, masterTrack, filterFileFlag, brandVideoOverlay, buildOverlayFilter, buildBrandFilter, brandVideo, defaultRun, fgClean };

@@ -39,6 +39,14 @@ on:
         description: "Pin the destination(s): one place (e.g. Ladakh), or a comma list for a montage of up to 3 (e.g. kasol,dharamshala - one 5 s clip each). With clip_url only a single place. Leave blank for the normal rotation."
         required: false
         default: ""
+      sample:
+        description: "Set to 'true' to make a Reel only to look at: no queue entry, no WhatsApp message, never published (even with live=true)."
+        required: false
+        default: ""
+      music_url:
+        description: "Samples only: try this https audio file as the music."
+        required: false
+        default: ""
       live:
         description: "Set to 'true' to PUBLISH this run to Instagram + Facebook instead of holding it for approval. Blank = hold (the safe default). Per-run on purpose, so a test dispatch can never auto-post."
         required: false
@@ -78,6 +86,8 @@ jobs:
           SOCIAL_VIDEO_CLIP_URL: ${{ inputs.clip_url }}
           SOCIAL_VIDEO_PLACE: ${{ inputs.place }}
           SOCIAL_VIDEO_STYLE: ${{ inputs.style }}
+          SOCIAL_VIDEO_SAMPLE: ${{ inputs.sample }}
+          SOCIAL_VIDEO_MUSIC_URL: ${{ inputs.music_url }}
           HF_CREDENTIALS: ${{ secrets.HF_CREDENTIALS }}
           # higgsfield.js accepts EITHER the joined form above OR these two halves.
           # Forward both, so setting only the split pair can't silently skip the run.

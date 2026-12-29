@@ -366,21 +366,36 @@ async function runJob(opts = {}) {
     const { resolveHiggsfieldText } = require("./higgsfield");
     const { sendText } = require("./whatsapp");
     // QUEUE HYGIENE: clear any stale pending/held VIDEO Reels first (owner's rule — never let them pile up).
-    try {
+    if (process.env.SOCIAL_VIDEO_SAMPLE !== "true") try {
       const { sweepStaleQueue } = require("./queue-sweep");
       await sweepStaleQueue(store, { now, statuses: ["pending_approval", "held"], sweepHosted: (u, o) => require("./image-host").deleteHosted(u, o) });
     } catch (e) { /* best-effort */ }
     let assessVideo = null;
     try { const vq = require("./video-qa"); assessVideo = (f, o) => vq.assessVideoFile(f, o); } catch { /* video-qa optional */ }
     // a Reel the owner asked for on WhatsApp (job reel-request) always waits for the owner's approve
-    const live = !opts.forceHold && (opts.live === true || process.env.SOCIAL_VIDEO_LIVE === "true");
+    // A SAMPLE is only for looking at: hosted, but no queue row, no WhatsApp message, and it can never publish.
+    const sample = !opts.generateVideo && process.env.SOCIAL_VIDEO_SAMPLE === "true";
+    const live = !sample && !opts.forceHold && (opts.live === true || process.env.SOCIAL_VIDEO_LIVE === "true");
     const clipUrls = opts.generateVideo ? [] : String(process.env.SOCIAL_VIDEO_CLIP_URL || "").split(/[\s,]+/).filter(Boolean);
     if (clipUrls.length > 2 || clipUrls.some((u) => !/^https:\/\//.test(u))) throw new Error("clip_url takes one or two https links");
     const styleId = opts.generateVideo ? "" : String(process.env.SOCIAL_VIDEO_STYLE || "").trim().toLowerCase();
     if (styleId && styleId !== "classic" && !require("./reel-styles").STYLE_BY_ID.has(styleId)) throw new Error(`unknown Reel style "${styleId}" (nothing was generated)`);
     if (clipUrls.length > 1 && !process.env.SOCIAL_VIDEO_PLACE) throw new Error("two clips need the place they both show");
-    const out = await runVideoPost(store, {
+    let musicPath = "";
+    const musicUrl = opts.generateVideo ? "" : String(process.env.SOCIAL_VIDEO_MUSIC_URL || "").trim();
+    if (musicUrl) {
+      if (!sample) throw new Error("music_url is for samples only - a track for real Reels goes in assets/music with its licence");
+      if (!/^https:\/\//.test(musicUrl)) throw new Error("music_url must be an https link");
+      const dir = require("fs").mkdtempSync(path.join(require("os").tmpdir(), "reel-music-"));
+      const res = await fetch(musicUrl);
+      if (!res.ok) throw new Error(`music download failed HTTP ${res.status}`);
+      require("fs").writeFileSync(path.join(dir, "in"), Buffer.from(await res.arrayBuffer()));
+      musicPath = await require("./video-branding").masterTrack(path.join(dir, "in"), path.join(dir, "track.mp3"));
+    }
+    const out = await runVideoPost(sample ? new InMemoryStore() : store, {
       client: client.id, now,
+      ...(musicPath ? { musicPath } : {}),
+      ...(sample ? { notify: false } : {}),
       // PRE-GENERATED CLIP: the models with native audio + native 9:16 (Veo 3.1, Kling 3.0) live on
       // the Higgsfield APP, reachable only through the OAuth connector - a headless Action cannot
       // authenticate there. So a clip generated in-session can be handed to this job by URL, and the
@@ -434,8 +449,8 @@ async function runJob(opts = {}) {
       ...(opts.duration ? { duration: opts.duration } : {}),
       ...(opts.now ? { now: opts.now } : {}),
     });
-    await store.heartbeat("video-post", { runner, status: out.status, id: out.id || "" });
-    return { ok: true, ...base, videoPost: out };
+    if (!sample) await store.heartbeat("video-post", { runner, status: out.status, id: out.id || "" });
+    return { ok: true, ...base, ...(sample ? { sample: true } : {}), videoPost: out };
   }
 
   // -------------------------------------------------------------- REEL REQUEST

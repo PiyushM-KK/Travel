@@ -141,6 +141,23 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
     ok(true, "an unknown look stops the run before anything is made");
   }
 
+  // ---------- samples: look, never touch ----------
+  {
+    const { runJob } = require("../automation/run");
+    const saved = { ...process.env }; const realFetch = global.fetch;
+    const live = new InMemoryStore(); let rows = 0; const c = live.create.bind(live); live.create = (r) => { rows++; return c(r); };
+    const calls = [];
+    global.fetch = async (u, o) => { calls.push([(o && o.method) || "GET", String(u)]); return { ok: false, status: 404, arrayBuffer: async () => new ArrayBuffer(0), json: async () => ({}), text: async () => "" }; };
+    Object.assign(process.env, { SOCIAL_VIDEO_SAMPLE: "true", SOCIAL_VIDEO_LIVE: "true", SOCIAL_VIDEO_CLIP_URL: "https://c/1.mp4,https://c/2.mp4", SOCIAL_VIDEO_PLACE: "Ladakh", SOCIAL_VIDEO_STYLE: "arrive", WHATSAPP_TO: "1", WHATSAPP_TOKEN: "t", WHATSAPP_PHONE_NUMBER_ID: "2" });
+    try {
+      const r = await runJob({ job: "video-post", clientId: "skyline", store: live });
+      ok(r.sample === true && rows === 0 && !calls.some(([, u]) => /graph\.facebook/.test(u)), "a sample writes nothing to the queue and messages or posts to nobody, even with live=true");
+      delete process.env.SOCIAL_VIDEO_SAMPLE; process.env.SOCIAL_VIDEO_MUSIC_URL = "https://m/x.mp3";
+      await assert.rejects(runJob({ job: "video-post", clientId: "skyline", store: live }), /samples only/);
+      ok(rows === 0, "an unlicensed music link is refused for a real Reel");
+    } finally { global.fetch = realFetch; for (const k of Object.keys(process.env)) if (!(k in saved)) delete process.env[k]; Object.assign(process.env, saved); }
+  }
+
   // ---------- one real render ----------
   if (spawnSync("ffmpeg", ["-version"]).status === 0) {
     const clip = (n, src, hz) => { const f = path.join(tmp, n); execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", `${src}=s=360x640:r=24:d=4`, "-f", "lavfi", "-i", `sine=f=${hz}:d=4`, "-pix_fmt", "yuv420p", "-c:a", "aac", f]); return f; };

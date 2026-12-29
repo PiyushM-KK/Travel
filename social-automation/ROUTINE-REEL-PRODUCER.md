@@ -42,7 +42,9 @@ and the failure modes that have already been diagnosed — do not re-derive them
 
 1. **Check nothing is already queued.** Look at the last few `video-post` runs:
    `gh run list --repo PiyushM-KK/Travel --workflow=video-post.yml --limit 5`.
-   If a Reel already exists for today, stop and say so — the Action de-dups on `video-<date>` anyway.
+   If a finished Reel already exists for today (a run that ended `pending_approval` with a videoUrl), stop and say so.
+   The Action's own `schedule` run (05:30 UTC every third day, 4 January 2027 included) films nothing and ends `held`
+   with "Not enough credits". That is not a Reel, but it uses up the day's key, so step 5 passes `retry`.
 
 2. **Get this week's plan** from `main` (it generates nothing and spends nothing):
    `cd social-automation && node automation/reel-styles.js --date <today, YYYY-MM-DD>`
@@ -54,17 +56,19 @@ and the failure modes that have already been diagnosed — do not re-derive them
 3. If that command fails, stop and report. Do not fall back to an older prompt.
 
 4. **Generate via the Higgsfield connector:**
-   TWO clips, one per prompt, in the printed order: `generate_video` with `model: "veo3_1_lite"`,
-   `duration: 4`, `aspect_ratio: "9:16"`, `generate_audio: true`, `use_unlim: false`.
-   - **Preflight each with `estimate_video_cost` first** and stop if the two together exceed **15 credits**
-     (measured 2026-12-29: 6 credits each, 12 for both - the same as one 8 s clip).
+   TWO clips, one per prompt, in the printed order: `generate_video` with
+   `model: "kling_4_5_preview"` (the owner's choice, 2026-12-29), `duration: 4`, `resolution: "1080p"`,
+   `aspect_ratio: "9:16"`, `use_unlim: false`. It has no audio setting: the clips come with their own sound.
+   - **Preflight each with `estimate_video_cost` first** and stop if the two together exceed **25 credits**
+     (measured 2026-12-29: 10 credits each, 20 for both).
    - Poll with `jobs_wait` until both are terminal, then take both `result_url`s, in order.
-   - If one clip fails, retry that one once. If it fails again, stop and report.
-   - If it fails with **`not_enough_boost_credits`** (a 429), that is the premium-model quota, NOT the
-     credit balance. Do not retry in a loop. Fall back to `model: "kling3_0"`, `duration: 4`,
-     `aspect_ratio: "9:16"`, `sound: "on"` for BOTH clips — preflight them too and stop if everything spent
-     and planned in this run exceeds 35 credits.
-     If that also fails, stop and report; do not fall back to the silent API path.
+   - If one clip fails, retry that one once.
+   - If it fails again, or the model is unavailable, or it answers **`not_enough_boost_credits`** (a 429: the
+     premium-model quota, NOT the credit balance), do not retry in a loop. Fall back to `model: "veo3_1_lite"`,
+     `duration: 4`, `aspect_ratio: "9:16"`, `generate_audio: true`, `use_unlim: false` for BOTH clips (6 credits
+     each) — preflight them too and stop if everything spent and planned in this run exceeds 35 credits. Say in
+     the report that the fallback model was used. If that also fails, stop and report; do not fall back to the
+     silent API path.
 
 5. **Hand the clip to the pipeline** — it does the branding, QA, hosting, notification and approval.
    **Dispatch from `main`, NEVER from your working branch.** You may be sitting on a `claude/*` branch;
@@ -73,7 +77,8 @@ and the failure modes that have already been diagnosed — do not re-derive them
    ```
    git fetch origin main
    gh workflow run video-post.yml --repo PiyushM-KK/Travel --ref main \
-     -f clip_url="<result_url 1>,<result_url 2>" -f place="<place>" -f style="<style>"
+     -f clip_url="<result_url 1>,<result_url 2>" -f place="<place>" -f style="<style>" \
+     -f retry="routine-<place, lower case, no spaces>"
    ```
    Then CONFIRM the run really built from main before trusting it:
    ```
@@ -118,7 +123,7 @@ call). The route line is read from the real catalogue and is left BLANK where a 
 
 | Symptom | Meaning |
 |---|---|
-| `429 not_enough_boost_credits` | Premium-model quota exhausted (separate from the credit balance). Use the Kling fallback. |
+| `429 not_enough_boost_credits` | Premium-model quota exhausted (separate from the credit balance). Use the Veo 3.1 Lite fallback. |
 | Run ends `"reason":"a Reel already exists for video-<date>"` | The daily guard. Expected if a Reel already ran today. Add `-f retry=<tag>` only when deliberately re-testing. |
 | `{"evt":"reel_music_missing"}` | Only matters for clips from the silent API path. Connector clips carry their own audio. |
 | `"status":"held"` with an error | Generation or branding failed; the row is held and the owner notified. Read the error, do not blind-retry. |

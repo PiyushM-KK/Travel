@@ -169,11 +169,12 @@ needed if we ever fall back to the Action's own (silent) API generation.
 ID registered), mastered -14 LUFS / -1 dBTP; source + licence in `assets/music/CREDITS.md`. Verified 2026-10-26: the Reel
 of that day (row_31, Rajasthan) has an AAC audio track (1080x1920, 8 s). The history below is kept for reference.
 
-### 2026-12-29 - owner: "music is same in all reels ... all reels looks same" - rotation built, NOT live until merged
+### 2026-12-29 - owner: "music is same in all reels ... all reels looks same" - rotation LIVE 2026-12-29 (owner chose Kling 4.5 and the new style)
 Cause: one track (`reel-bed.mp3`) replaced the sound of every clip, one prompt recipe filmed every place as a slow
 golden-hour aerial, and one overlay sat on all of them. Now: `automation/reel-styles.js` (five looks, two shots per
 Reel, weekly plan, track choice) + `makeStyledOverlay` in `engine/card.js` + the `style` input of `video-post.yml`.
-Off switch: `style=classic`. Still needed: one track per region (`assets/music/CREDITS.md`, "Wanted").
+Off switch: `style=classic`. Kumaon has its two approved songs; the other regions still use the old track until the owner
+clears theirs (`assets/music/waiting.json`).
 
 ### (history) Reels had NO audio; a licensed track was needed
 **Every Reel is silent, and no code change can fix it** - the clips themselves carry no audio. Verified

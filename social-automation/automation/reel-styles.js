@@ -89,8 +89,8 @@ const VIEWS = {
     ground: "a footpath through a tall deodar cedar forest in Himachal, snow peaks between the trunks",
     detail: "dew on deodar cedar needles, a misty Himalayan valley out of focus behind" },
   "ladakh-pangong": { region: "ladakh",
-    wide: "the turquoise and cobalt Pangong lake ringed by stark, barren high-altitude mountains",
-    ground: "the pebbled shore of Pangong lake, small clear waves, barren mountains across the water",
+    wide: "the turquoise and cobalt Pangong lake at the foot of huge, stark, barren high-altitude mountains",
+    ground: "the pebbled shore of Pangong lake, small clear waves, tall barren brown mountains rising close across the water",
     detail: "crystal-clear Pangong water lapping over smooth coloured pebbles" },
   kumaon: { region: "kumaon",
     wide: "the terraced Kumaon hills with mist in the valleys and distant snow peaks",
@@ -118,23 +118,23 @@ const VIEWS = {
 const STYLES = [
   { id: "arrive", name: "Step inside", layout: "route", accent: "#2EC4B6",
     light: "bright clear late-morning daylight, crisp natural colours, blue sky",
-    shots: [["ground", "a first-person walking view at eye level, steady and natural, moving forward"], ["wide", "a slow sideways aerial slide"]],
+    shots: [["ground", "a first-person walking view at eye level, moving forward at a natural walking pace, the near ground passing underfoot"], ["wide", "a smooth aerial glide sideways that clearly crosses the scene, the near ground sliding past faster than the far background"]],
     hook: "Imagine arriving in {place}" },
   { id: "details", name: "Small details", layout: "headline", accent: "#FFFFFF",
     light: "soft diffused overcast light, rich deep natural colours",
-    shots: [["detail", "an extreme close-up with very shallow focus, almost still"], ["wide", "a slow aerial pull-back that reveals the whole landscape"]],
+    shots: [["detail", "an extreme close-up with very shallow focus, the camera drifting past while the subject itself moves"], ["wide", "a steady aerial pull-back that starts close and clearly opens up to the whole landscape"]],
     hook: "Can you guess this place?" },
   { id: "postcard", name: "Retro postcard", layout: "postcard", accent: "#E0451F",
     light: "vintage 1980s Kodak travel film look: soft film grain, slightly faded warm colours, a gentle light leak at one edge",
     shots: [["wide", "a locked-off tripod shot, only the natural elements move"], ["detail", "a locked-off tripod close-up, only the natural elements move"]],
-    hook: "A postcard from {place}" },
+    still: true, hook: "A postcard from {place}" },
   { id: "sweep", name: "Golden sweep", layout: "corner", accent: "#F4A21E",
     light: "warm golden-hour light, long soft shadows",
-    shots: [["wide", "a slow aerial push forward, high above"], ["ground", "a gentle eye-level glide forward"]],
+    shots: [["wide", "a steady low aerial push forward, the near ground passing below and the view growing larger"], ["ground", "a smooth eye-level glide forward that clearly travels into the scene"]],
     hook: "Save this for your {place} trip" },
   { id: "dusk", name: "Blue hour", layout: "ticket", accent: "#F7C645",
     light: "deep blue hour just after sunset, cool blue tones with small warm glowing lights",
-    shots: [["ground", "a low, slow tracking shot close to the ground"], ["wide", "a slow rising crane shot"]],
+    shots: [["ground", "a low tracking shot close to the ground, clearly moving forward"], ["wide", "a rising crane shot that clearly lifts from near the ground to a high view"]],
     hook: "Who would you take to {place}?" },
 ];
 const STYLE_BY_ID = new Map(STYLES.map((s) => [s.id, s]));
@@ -157,13 +157,18 @@ function musicBrief(region) {
     `Leave out: ${m.avoid}. No vocals, no synthesizers, no Western pop chords, no trailer drums.`;
 }
 
+// Kling's Ladakh sample (2026-12-29) had tiny hills under a huge sky, and an aerial that barely moved.
+const FRAMING = "Framed for a tall phone screen: the main scenery is large and close and fills most of the frame, with only a narrow band of sky. ";
+const MOVING = "Smooth camera travel you can clearly see from the first frame to the last, never a still shot.";
+const STILL = "The camera does not move, but the scene itself is clearly alive with natural motion.";
+
 /** One prompt per shot. No text/logos/people close up, and natural sound only: the music is added later. */
 function buildShotPrompts(style, scene) {
   const v = viewsFor(scene.slug);
   if (!v) return [];
   return style.shots.map(([view, camera]) =>
     `Ultra-photorealistic vertical travel footage. One continuous shot: ${camera}. Subject: ${v[view]}. ` +
-    `Light and look: ${style.light}. Calm, unhurried movement; no fast fly-through, no whip pan, no cuts. ` +
+    (view === "detail" ? "" : FRAMING) + `Light and look: ${style.light}. ${style.still ? STILL : MOVING} No fast fly-through, no whip pan, no cuts. ` +
     "Keep the place true to life: no invented landmarks. No text, no logos, no people in close-up. " +
     "Audio: natural ambient sound of the place only, no music, no voices.");
 }

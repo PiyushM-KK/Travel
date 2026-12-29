@@ -48,6 +48,9 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
   for (const p of plans) {
     assert.ok(p.prompts.length === 2 && p.prompts[0] !== p.prompts[1], "two different shots");
     for (const t of p.prompts) assert.ok(/no text, no logos/i.test(t) && /no music, no voices/i.test(t) && t.includes(p.style.light), t);
+    // Kling's first Ladakh sample: tiny hills, and an aerial that barely moved
+    assert.ok(p.prompts.every((t) => /clearly/.test(t) && !/almost still/.test(t)) && p.prompts.every((t, i) => (p.style.shots[i][0] === "detail") !== /large and close/.test(t)), "movement or scale missing");
+    assert.ok(p.prompts.every((t) => /camera does not move/.test(t) === Boolean(p.style.still) && /never a still shot/.test(t) !== Boolean(p.style.still)), "camera orders contradict");
   }
   ok(true, "each plan films two shots of one place, asks for natural sound only and bans text and logos");
 

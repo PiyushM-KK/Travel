@@ -16,6 +16,8 @@
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="dns-prefetch" href="https://unpkg.com">
 <link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
 <script src="offers-data.js"></script>
 <script src="fest.js"></script>
 <script src="fest-live.js" defer></script>
@@ -33,35 +35,35 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@400;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box }
-    body { margin: 0; background: linear-gradient(180deg, #e9f2fb 0%, #f5efe6 45%, #f3ede3 100%); background-attachment: fixed; color: #1a2332; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased }
+    body { margin: 0; background: var(--sky-page,linear-gradient(180deg, #e9f2fb 0%, #f5efe6 45%, #f3ede3 100%)); background-attachment: fixed; color: var(--sky-ink,#1a2332); font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased }
     a { text-decoration: none; color: inherit }
-    ::selection { background: #e8f2ff }
+    ::selection { background: var(--sky-tint,#e8f2ff) }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: translateY(0) } }
     .fadeIn { animation: fadeIn .4s ease-out }
     /* Responsive header nav (inline @media doesn't work in the DC runtime, so use real classes) */
     .sky-nav { display: none; gap: 20px; align-items: center; flex: 1 }
     .sky-nav > a { white-space: nowrap }
-    .sky-burger { display: none; align-items: center; justify-content: center; width: 44px; height: 40px; background: rgba(255,255,255,.72); border: 1px solid #e5ecf5; border-radius: 10px; cursor: pointer; flex-shrink: 0 }
+    .sky-burger { display: none; align-items: center; justify-content: center; width: 44px; height: 40px; background: var(--sky-raised,rgba(255,255,255,.72)); border: 1px solid var(--sky-line,#e5ecf5); border-radius: 10px; cursor: pointer; flex-shrink: 0 }
     /* The full menu, on one line, needs about 1270px (English is the widest); below that the header ran wider than the
        screen (981px at 860-960px even before the offers link) or wrapped its labels, so smaller screens get the menu button. */
     @media (min-width: 1280px) { .sky-nav { display: flex } }
     @media (max-width: 1279px) { .sky-burger { display: flex } .sky-hide-mobile { display: none !important } }
     /* Festive offers link (offers-data.js decides what it says and where it goes) */
-    .sky-offer-link { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-weight: 700; font-size: 14px; color: #9a4a00; background: #fff4e5; border: 1px solid #ffc98a; padding: 6px 12px; border-radius: 999px; transition: background .2s, border-color .2s }
-    .sky-offer-link:hover { background: #ffe7c7; border-color: #ffa630 }
+    .sky-offer-link { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; font-weight: 700; font-size: 14px; color: var(--sky-amber,#9a4a00); background: var(--sky-warm,#fff4e5); border: 1px solid var(--sky-warmline,#ffc98a); padding: 6px 12px; border-radius: 999px; transition: background .2s, border-color .2s }
+    .sky-offer-link:hover { background: var(--sky-warm2,#ffe7c7); border-color: #ffa630 }
     .sky-offer-link::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #ff8a00; box-shadow: 0 0 0 3px rgba(255,138,0,.18) }
-    .sky-offer-plain { font-weight: 600; font-size: 14px; color: #1a2332; transition: color .2s }
-    .sky-offer-plain:hover { color: #0a5fd7 }
+    .sky-offer-plain { font-weight: 600; font-size: 14px; color: var(--sky-ink,#1a2332); transition: color .2s }
+    .sky-offer-plain:hover { color: var(--sky-link,#0a5fd7) }
     /* Language dropdown (opens on hover/focus; animated fade + slide) */
     .sky-langwrap { position: relative }
-    .sky-langmenu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 3000; min-width: 172px; background: #fff; border: 1px solid #e5ecf5; border-radius: 12px; box-shadow: 0 18px 40px -16px rgba(10,95,215,.45); padding: 6px; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(.96); transform-origin: top right; transition: opacity .18s ease .25s, transform .18s cubic-bezier(.2,.8,.2,1) .25s, visibility 0s linear .43s }
+    .sky-langmenu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 3000; min-width: 172px; background: var(--sky-card,#fff); border: 1px solid var(--sky-line,#e5ecf5); border-radius: 12px; box-shadow: 0 18px 40px -16px rgba(10,95,215,.45); padding: 6px; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(.96); transform-origin: top right; transition: opacity .18s ease .25s, transform .18s cubic-bezier(.2,.8,.2,1) .25s, visibility 0s linear .43s }
     /* invisible bridge over the button→menu gap so hover isn't lost in transit */
     .sky-langmenu::before { content: ''; position: absolute; top: -12px; left: -8px; right: -8px; height: 12px }
     .sky-langwrap:hover .sky-langmenu, .sky-langwrap:focus-within .sky-langmenu { opacity: 1; visibility: visible; transform: translateY(0) scale(1); transition: opacity .22s ease, transform .22s cubic-bezier(.2,.8,.2,1) }
     .sky-caret { transition: transform .25s ease }
     .sky-langwrap:hover .sky-caret, .sky-langwrap:focus-within .sky-caret { transform: rotate(180deg) }
-    .sky-langitem { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; border: none; background: transparent; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 13.5px; color: #1a2332; padding: 9px 12px; border-radius: 8px; text-align: left; transition: background .15s, color .15s }
-    .sky-langitem:hover { background: #f0f7ff; color: #0a5fd7 }
+    .sky-langitem { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; border: none; background: transparent; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 13.5px; color: var(--sky-ink,#1a2332); padding: 9px 12px; border-radius: 8px; text-align: left; transition: background .15s, color .15s }
+    .sky-langitem:hover { background: var(--sky-tint,#f0f7ff); color: var(--sky-link,#0a5fd7) }
     @media (prefers-reduced-motion: reduce) { .sky-langmenu, .sky-caret { transition: none } }
     /* Clickable destination cards with hover zoom + lift */
     .destcard { transition: transform .3s ease, box-shadow .3s ease }
@@ -330,7 +332,7 @@
 </sc-if>
 <sc-if value="{{ classicHome }}" hint-placeholder-val="{{ true }}">
 <!-- ===== HEADER ===== -->
-<header style="position: sticky; top: 0; z-index: 1000; background-image: linear-gradient(rgba(255,255,255,.80), rgba(255,255,255,.88)), url('images/header-banner.jpg'); background-size: cover; background-position: center; backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,.6); box-shadow: 0 2px 12px rgba(10,95,215,.12)">
+<header style="position: sticky; top: 0; z-index: 1000; background-image: linear-gradient(var(--sky-veil,rgba(255,255,255,.80)), var(--sky-veil,rgba(255,255,255,.88))), url('images/header-banner.jpg'); background-size: cover; background-position: center; backdrop-filter: blur(10px); border-bottom: 1px solid var(--sky-line,rgba(255,255,255,.6)); box-shadow: 0 2px 12px rgba(10,95,215,.12)">
   <div class="skh-row" style="max-width: 1280px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; gap: 32px">
     <!-- Logo -->
     <a class="skh-brand" href="index.html" style="display: flex; align-items: center; flex-shrink: 0; border-radius: 10px; box-shadow: 0 2px 10px rgba(10,95,215,.08)">
@@ -346,15 +348,16 @@
       <sc-if value="{{ offersPlain }}" hint-placeholder-val="{{ false }}">
         <a class="sky-offer-plain" href="{{ offersHref }}">{{ offersLabel }}</a>
       </sc-if>
-      <a href="Domestic.dc.html" style="font-weight: 600; font-size: 14px; color: #1a2332; transition: color .2s" style-hover="color: #0a5fd7">{{ t_domestic }}</a>
-      <a href="International.dc.html" style="font-weight: 600; font-size: 14px; color: #1a2332; transition: color .2s" style-hover="color: #0a5fd7">{{ t_international }}</a>
-      <a href="Customize.dc.html" style="font-weight: 600; font-size: 14px; color: #1a2332; transition: color .2s" style-hover="color: #0a5fd7">{{ t_customize }}</a>
+      <a href="Domestic.dc.html" style="font-weight: 600; font-size: 14px; color: var(--sky-ink,#1a2332); transition: color .2s" style-hover="color: var(--sky-link,#0a5fd7)">{{ t_domestic }}</a>
+      <a href="International.dc.html" style="font-weight: 600; font-size: 14px; color: var(--sky-ink,#1a2332); transition: color .2s" style-hover="color: var(--sky-link,#0a5fd7)">{{ t_international }}</a>
+      <a href="Customize.dc.html" style="font-weight: 600; font-size: 14px; color: var(--sky-ink,#1a2332); transition: color .2s" style-hover="color: var(--sky-link,#0a5fd7)">{{ t_customize }}</a>
     </nav>
 
     <!-- Right Controls -->
     <div style="display: flex; align-items: center; gap: 12px; flex-shrink: 0">
+      <button type="button" class="sky-theme-btn" title="Theme" aria-label="Choose a colour theme" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.3 0 2-.9 2-1.9 0-1.2-.9-1.6-.9-2.6 0-.9.7-1.5 1.7-1.5H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.8" cy="11.5" r="1.2" fill="currentColor"/><circle cx="11" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15.7" cy="8.3" r="1.2" fill="currentColor"/></svg></button>
       <div class="sky-langwrap">
-        <button aria-haspopup="true" style="display: flex; align-items: center; gap: 7px; border: 1px solid #e5ecf5; background: #fff; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 13px; color: #1a2332; padding: 8px 12px; border-radius: 8px; transition: all .2s" style-hover="background: #f5f9ff; border-color: #0a5fd7">
+        <button aria-haspopup="true" style="display: flex; align-items: center; gap: 7px; border: 1px solid var(--sky-line,#e5ecf5); background: var(--sky-card,#fff); cursor: pointer; font-family: inherit; font-weight: 600; font-size: 13px; color: var(--sky-ink,#1a2332); padding: 8px 12px; border-radius: 8px; transition: all .2s" style-hover="background: var(--sky-page,#f5f9ff); border-color: var(--sky-accent,#0a5fd7)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z" stroke="currentColor" stroke-width="1.8"/></svg>
           {{ langLabel }}
           <svg class="sky-caret" width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -377,25 +380,25 @@
       </a>
       <!-- Mobile hamburger -->
       <button class="sky-burger" onClick="{{ toggleMenu }}" aria-label="Menu">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="#1a2332" stroke-width="2" stroke-linecap="round"/></svg>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="var(--sky-ink,#1a2332)" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </div>
   </div>
 
   <!-- Mobile dropdown menu -->
   <sc-if value="{{ mobileOpen }}" hint-placeholder-val="{{ false }}">
-    <div style="border-top: 1px solid rgba(255,255,255,.6); background: rgba(255,255,255,.96); backdrop-filter: blur(10px); padding: 10px 24px 16px">
+    <div style="border-top: 1px solid var(--sky-line,rgba(255,255,255,.6)); background: var(--sky-glass,rgba(255,255,255,.96)); backdrop-filter: blur(10px); padding: 10px 24px 16px">
       <div style="display: flex; flex-direction: column; gap: 4px; max-width: 1280px; margin: 0 auto">
-        <a href="index.html" style="font-weight: 700; font-size: 15px; color: #0a5fd7; padding: 12px 8px; border-bottom: 1px solid #eef3f7">{{ t_home }}</a>
+        <a href="index.html" style="font-weight: 700; font-size: 15px; color: var(--sky-link,#0a5fd7); padding: 12px 8px; border-bottom: 1px solid var(--sky-line,#eef3f7)">{{ t_home }}</a>
         <sc-if value="{{ offersLive }}" hint-placeholder-val="{{ false }}">
-          <a href="{{ offersHref }}" style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; color: #9a4a00; padding: 12px 8px; border-bottom: 1px solid #eef3f7"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #ff8a00"></span>{{ offersLabel }}</a>
+          <a href="{{ offersHref }}" style="display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; color: var(--sky-amber,#9a4a00); padding: 12px 8px; border-bottom: 1px solid var(--sky-line,#eef3f7)"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 50%; background: #ff8a00"></span>{{ offersLabel }}</a>
         </sc-if>
         <sc-if value="{{ offersPlain }}" hint-placeholder-val="{{ false }}">
-          <a href="{{ offersHref }}" style="font-weight: 600; font-size: 15px; color: #1a2332; padding: 12px 8px; border-bottom: 1px solid #eef3f7">{{ offersLabel }}</a>
+          <a href="{{ offersHref }}" style="font-weight: 600; font-size: 15px; color: var(--sky-ink,#1a2332); padding: 12px 8px; border-bottom: 1px solid var(--sky-line,#eef3f7)">{{ offersLabel }}</a>
         </sc-if>
-        <a href="Domestic.dc.html" style="font-weight: 600; font-size: 15px; color: #1a2332; padding: 12px 8px; border-bottom: 1px solid #eef3f7">{{ t_domestic }}</a>
-        <a href="International.dc.html" style="font-weight: 600; font-size: 15px; color: #1a2332; padding: 12px 8px; border-bottom: 1px solid #eef3f7">{{ t_international }}</a>
-        <a href="Customize.dc.html" style="font-weight: 600; font-size: 15px; color: #1a2332; padding: 12px 8px; border-bottom: 1px solid #eef3f7">{{ t_customize }}</a>
+        <a href="Domestic.dc.html" style="font-weight: 600; font-size: 15px; color: var(--sky-ink,#1a2332); padding: 12px 8px; border-bottom: 1px solid var(--sky-line,#eef3f7)">{{ t_domestic }}</a>
+        <a href="International.dc.html" style="font-weight: 600; font-size: 15px; color: var(--sky-ink,#1a2332); padding: 12px 8px; border-bottom: 1px solid var(--sky-line,#eef3f7)">{{ t_international }}</a>
+        <a href="Customize.dc.html" style="font-weight: 600; font-size: 15px; color: var(--sky-ink,#1a2332); padding: 12px 8px; border-bottom: 1px solid var(--sky-line,#eef3f7)">{{ t_customize }}</a>
         <div style="display: flex; gap: 10px; margin-top: 12px">
           <a href="https://wa.me/918866050291?text=Hi%20Skyline%20Travel%20Planner%2C%20I%27d%20like%20help%20planning%20a%20trip." target="_blank" rel="noopener" style="flex: 1; text-align: center; background: #25d366; color: #fff; font-weight: 700; font-size: 14px; padding: 12px; border-radius: 8px">{{ t_chat }}</a>
           <a href="Customize.dc.html" style="flex: 1; text-align: center; background: linear-gradient(135deg, #0a5fd7, #0d7ae8); color: #fff; font-weight: 700; font-size: 14px; padding: 12px; border-radius: 8px">{{ t_customize_btn }}</a>
@@ -419,12 +422,12 @@
       <div class="sky-hero-layer" style="{{ s.style }}"></div>
     </sc-for>
   </div>
-  <div style="position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(6,28,60,.32) 0%, rgba(6,28,60,.12) 40%, rgba(6,28,60,.55) 100%)"></div>
+  <div style="position: absolute; inset: 0; z-index: 1; background: var(--sky-hero-veil,linear-gradient(180deg, rgba(6,28,60,.32) 0%, rgba(6,28,60,.12) 40%, rgba(6,28,60,.55) 100%))"></div>
   <div class="sky-fest-tint" aria-hidden="true"></div><canvas class="sky-live" aria-hidden="true"></canvas><div class="sky-hangs" aria-hidden="true"><i class="h1"></i><i class="h2"></i><i class="h3"></i></div><div class="sky-toran" aria-hidden="true"></div><div class="sky-twinkle" aria-hidden="true"></div><div class="sky-corner l" aria-hidden="true"></div><div class="sky-corner r" aria-hidden="true"></div>
   <div style="position: relative; z-index: 2; max-width: 1280px; margin: 0 auto">
     <div style="text-align: center; margin-bottom: 40px">
       <h1 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(30px, 4.6vw, 48px); line-height: 1.12; margin: 0 auto; max-width: 900px; text-wrap: balance; letter-spacing: -.02em; text-shadow: 0 2px 24px rgba(0,0,0,.35)">{{ t_hero_headline }}</h1>
-      <p style="font-size: 18px; line-height: 1.5; color: rgba(255,255,255,.85); margin: 16px 0 0; max-width: 640px; margin-left: auto; margin-right: auto">{{ t_hero_subheading }}</p>
+      <p style="font-size: 18px; line-height: 1.5; color: var(--sky-hero-sub,rgba(255,255,255,.85)); margin: 16px 0 0; max-width: 640px; margin-left: auto; margin-right: auto">{{ t_hero_subheading }}</p>
     </div>
     
     <!-- Search Categories Grid -->
@@ -486,7 +489,7 @@
 <section class="sky-sec sky-sec--dest" style="max-width: 1280px; margin: 0 auto; padding: 64px 24px 48px">
   <div class="sky-sec-head" style="margin-bottom: 32px">
     <i class="sky-sec-obj" aria-hidden="true"></i>
-    <span class="sky-eyebrow" style="color: #0a5fd7; font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase">{{ t_within_india }}</span>
+    <span class="sky-eyebrow" style="color: var(--sky-link,#0a5fd7); font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase">{{ t_within_india }}</span>
     <h2 class="sky-h2" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 42px; letter-spacing: -.02em; margin: 8px 0 0">{{ t_popular_destinations }}</h2>
     <!-- Explorer filter chips -->
     <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px">
@@ -516,7 +519,7 @@
       </a>
     </sc-for>
   </div>
-  <p class="sky-credit" style="font-size: 11px; color: #8aa0b5; margin: 16px 0 0; line-height: 1.7">
+  <p class="sky-credit" style="font-size: 11px; color: var(--sky-muted,#8aa0b5); margin: 16px 0 0; line-height: 1.7">
     North-East photo credits (via Wikimedia Commons): Nohkalikai Falls © Vikramjit Kakati · Kaziranga © Diganta Talukdar · Nuranang Falls © Sdasamdabad · Dzükou Valley © Dhrubazaanphotography · Loktak Lake © Sudiptorana — all CC&nbsp;BY-SA&nbsp;4.0; Vantawng Falls © Lpachuau — CC&nbsp;BY&nbsp;3.0.
   </p>
 </section>
@@ -524,7 +527,7 @@
 <!-- ===== INTERNATIONAL DESTINATIONS ===== -->
 <section class="sky-sec sky-sec--intl" style="max-width: 1280px; margin: 0 auto; padding: 48px 24px">
   <div style="margin-bottom: 32px">
-    <span class="sky-eyebrow" style="color: #0a5fd7; font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase">{{ t_beyond_india }}</span>
+    <span class="sky-eyebrow" style="color: var(--sky-link,#0a5fd7); font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase">{{ t_beyond_india }}</span>
     <h2 class="sky-h2" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 42px; letter-spacing: -.02em; margin: 8px 0 0">{{ t_international }}</h2>
   </div>
   
@@ -547,18 +550,18 @@
 <div class="sky-sec-sep" aria-hidden="true"></div>
 
 <!-- ===== PACKAGE STYLES ===== -->
-<section class="sky-sec sky-sec--styles" style="background: rgba(255,255,255,.55); padding: 64px 24px">
+<section class="sky-sec sky-sec--styles" style="background: var(--sky-band,rgba(255,255,255,.55)); padding: 64px 24px">
   <div style="max-width: 1280px; margin: 0 auto">
     <div style="margin-bottom: 32px">
-      <span class="sky-eyebrow" style="color: #0a5fd7; font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase">{{ t_travel_styles }}</span>
+      <span class="sky-eyebrow" style="color: var(--sky-link,#0a5fd7); font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase">{{ t_travel_styles }}</span>
       <h2 class="sky-h2" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 42px; letter-spacing: -.02em; margin: 8px 0 0">{{ t_package_styles }}</h2>
     </div>
     
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px">
       <sc-for list="{{ styles }}" as="s" hint-placeholder-count="11">
-        <a href="Customize.dc.html" class="sky-card" style="display: flex; align-items: center; gap: 12px; padding: 16px; border: 1.5px solid #e5ecf5; border-radius: 12px; background: #fff; transition: all .2s" style-hover="border-color: #0a5fd7; background: #f0f7ff; transform: translateY(-2px)">
+        <a href="Customize.dc.html" class="sky-card" style="display: flex; align-items: center; gap: 12px; padding: 16px; border: 1.5px solid var(--sky-line,#e5ecf5); border-radius: 12px; background: var(--sky-card,#fff); transition: all .2s" style-hover="border-color: var(--sky-accent,#0a5fd7); background: var(--sky-tint,#f0f7ff); transform: translateY(-2px)">
           <span style="font-size: 24px">{{ s.icon }}</span>
-          <span style="font-weight: 700; font-size: 14px; color: #1a2332">{{ s.name }}</span>
+          <span style="font-weight: 700; font-size: 14px; color: var(--sky-ink,#1a2332)">{{ s.name }}</span>
         </a>
       </sc-for>
     </div>
@@ -566,18 +569,18 @@
 </section>
 
 <!-- ===== HOW IT WORKS ===== -->
-<section class="sky-sec sky-sec--steps" style="background: #1a2332; color: #fff; padding: 64px 24px">
+<section class="sky-sec sky-sec--steps" style="background: var(--sky-band,#1a2332); color: #fff; padding: 64px 24px">
   <i class="sky-steps-fx l" aria-hidden="true"></i><i class="sky-steps-fx r" aria-hidden="true"></i>
   <div style="max-width: 1280px; margin: 0 auto">
     <div style="text-align: center; margin-bottom: 48px">
-      <span class="sky-eyebrow" style="color: #5fc2f0; font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase">{{ t_process }}</span>
+      <span class="sky-eyebrow" style="color: var(--sky-link,#5fc2f0); font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase">{{ t_process }}</span>
       <h2 class="sky-h2" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 42px; letter-spacing: -.02em; margin: 8px 0 0">{{ t_how_works }}</h2>
     </div>
     
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px">
       <sc-for list="{{ steps }}" as="st" hint-placeholder-count="4">
         <div style="text-align: center">
-          <div class="sky-num" style="width: 56px; height: 56px; border-radius: 14px; background: rgba(95,194,240,.15); display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; color: #5fc2f0; margin: 0 auto 16px">{{ st.num }}</div>
+          <div class="sky-num" style="width: 56px; height: 56px; border-radius: 14px; background: var(--sky-tint,rgba(95,194,240,.15)); display: flex; align-items: center; justify-content: center; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; color: var(--sky-link,#5fc2f0); margin: 0 auto 16px">{{ st.num }}</div>
           <div style="font-weight: 700; font-size: 16px; margin-bottom: 8px">{{ st.title }}</div>
           <div class="sky-step-d" style="font-size: 14px; line-height: 1.5; color: rgba(255,255,255,.7)">{{ st.desc }}</div>
         </div>
@@ -589,27 +592,27 @@
 <!-- ===== WHY CHOOSE US ===== -->
 <section class="sky-sec sky-sec--why" style="max-width: 1280px; margin: 0 auto; padding: 64px 24px">
   <div style="margin-bottom: 40px; text-align: center">
-    <span class="sky-eyebrow" style="color: #0a5fd7; font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase">{{ t_why_us }}</span>
+    <span class="sky-eyebrow" style="color: var(--sky-link,#0a5fd7); font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase">{{ t_why_us }}</span>
     <h2 class="sky-h2" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 42px; letter-spacing: -.02em; margin: 8px 0 0">{{ t_why_choose }}</h2>
   </div>
   
   <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px">
     <sc-for list="{{ reasons }}" as="r" hint-placeholder-count="5">
-      <div class="sky-card" style="padding: 24px; border: 1.5px solid #e5ecf5; border-radius: 14px; background: #fff; transition: all .2s" style-hover="border-color: #0a5fd7; box-shadow: 0 8px 20px rgba(10,95,215,.1); transform: translateY(-2px)">
+      <div class="sky-card" style="padding: 24px; border: 1.5px solid var(--sky-line,#e5ecf5); border-radius: 14px; background: var(--sky-card,#fff); transition: all .2s" style-hover="border-color: var(--sky-accent,#0a5fd7); box-shadow: 0 8px 20px rgba(10,95,215,.1); transform: translateY(-2px)">
         <div style="font-size: 28px; margin-bottom: 12px">{{ r.icon }}</div>
-        <div style="font-weight: 700; font-size: 16px; margin-bottom: 6px; color: #1a2332">{{ r.title }}</div>
-        <div style="font-size: 14px; line-height: 1.5; color: #5c6f80">{{ r.desc }}</div>
+        <div style="font-weight: 700; font-size: 16px; margin-bottom: 6px; color: var(--sky-ink,#1a2332)">{{ r.title }}</div>
+        <div style="font-size: 14px; line-height: 1.5; color: var(--sky-muted,#5c6f80)">{{ r.desc }}</div>
       </div>
     </sc-for>
   </div>
 </section>
 
 <!-- ===== CTA: CUSTOMIZED PACKAGE ===== -->
-<section class="sky-sec sky-sec--cta" style="background: linear-gradient(135deg, #0a5fd7 0%, #0d7ae8 100%); color: #fff; padding: 64px 24px; text-align: center">
+<section class="sky-sec sky-sec--cta" style="background: var(--sky-panel,linear-gradient(135deg, #0a5fd7 0%, #0d7ae8 100%)); color: #fff; padding: 64px 24px; text-align: center">
   <div style="max-width: 640px; margin: 0 auto">
     <h2 class="sky-h2" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 40px; letter-spacing: -.02em; margin: 0 0 16px">{{ t_cta_headline }}</h2>
     <p style="font-size: 16px; line-height: 1.6; color: rgba(255,255,255,.9); margin: 0 0 32px">{{ t_cta_subheading }}</p>
-    <a href="Customize.dc.html" style="display: inline-flex; align-items: center; gap: 8px; background: #fff; color: #0a5fd7; font-weight: 700; font-size: 15px; padding: 14px 28px; border-radius: 8px; transition: all .3s" style-hover="transform: translateY(-2px); box-shadow: 0 12px 30px rgba(0,0,0,.2)">
+    <a href="Customize.dc.html" style="display: inline-flex; align-items: center; gap: 8px; background: var(--sky-card,#fff); color: var(--sky-link,#0a5fd7); font-weight: 700; font-size: 15px; padding: 14px 28px; border-radius: 8px; transition: all .3s" style-hover="transform: translateY(-2px); box-shadow: 0 12px 30px rgba(0,0,0,.2)">
       {{ t_request_quote }}
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
@@ -617,29 +620,29 @@
 </section>
 
 <!-- ===== FOOTER ===== -->
-<footer style="background: #1a2332; color: #fff; padding: 48px 24px 24px; border-top: 1px solid rgba(255,255,255,.1)">
+<footer style="background: var(--sky-band,#1a2332); color: #fff; padding: 48px 24px 24px; border-top: 1px solid rgba(255,255,255,.1)">
   <div style="max-width: 1280px; margin: 0 auto; padding-bottom: 24px; border-bottom: 1px solid rgba(255,255,255,.1)">
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; margin-bottom: 32px">
       <div>
-        <div class="sky-foot-h" style="font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 16px; color: #5fc2f0">{{ t_explore }}</div>
+        <div class="sky-foot-h" style="font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 16px; color: var(--sky-link,#5fc2f0)">{{ t_explore }}</div>
         <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px">
-          <a href="Domestic.dc.html" style="color: rgba(255,255,255,.7); transition: color .2s" style-hover="color: #5fc2f0">{{ t_domestic }}</a>
-          <a href="International.dc.html" style="color: rgba(255,255,255,.7); transition: color .2s" style-hover="color: #5fc2f0">{{ t_international }}</a>
-          <a href="Customize.dc.html" style="color: rgba(255,255,255,.7); transition: color .2s" style-hover="color: #5fc2f0">{{ t_customize }}</a>
+          <a href="Domestic.dc.html" style="color: rgba(255,255,255,.7); transition: color .2s" style-hover="color: var(--sky-link,#5fc2f0)">{{ t_domestic }}</a>
+          <a href="International.dc.html" style="color: rgba(255,255,255,.7); transition: color .2s" style-hover="color: var(--sky-link,#5fc2f0)">{{ t_international }}</a>
+          <a href="Customize.dc.html" style="color: rgba(255,255,255,.7); transition: color .2s" style-hover="color: var(--sky-link,#5fc2f0)">{{ t_customize }}</a>
         </div>
       </div>
       <div>
-        <div class="sky-foot-h" style="font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 16px; color: #5fc2f0">{{ t_services }}</div>
+        <div class="sky-foot-h" style="font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 16px; color: var(--sky-link,#5fc2f0)">{{ t_services }}</div>
         <div style="display: flex; flex-direction: column; gap: 8px; font-size: 14px">
-          <a href="Flights.dc.html" style="color: rgba(255,255,255,.7); transition: color .2s" style-hover="color: #5fc2f0">{{ t_flights }}</a>
-          <a href="Trains.dc.html" style="color: rgba(255,255,255,.7); transition: color .2s" style-hover="color: #5fc2f0">{{ t_trains }}</a>
-          <a href="Buses.dc.html" style="color: rgba(255,255,255,.7); transition: color .2s" style-hover="color: #5fc2f0">{{ t_buses }}</a>
-          <a href="Cabs.dc.html" style="color: rgba(255,255,255,.7); transition: color .2s" style-hover="color: #5fc2f0">{{ t_cabs }}</a>
-          <a href="Hotels.dc.html" style="color: rgba(255,255,255,.7); transition: color .2s" style-hover="color: #5fc2f0">{{ t_hotels }}</a>
+          <a href="Flights.dc.html" style="color: rgba(255,255,255,.7); transition: color .2s" style-hover="color: var(--sky-link,#5fc2f0)">{{ t_flights }}</a>
+          <a href="Trains.dc.html" style="color: rgba(255,255,255,.7); transition: color .2s" style-hover="color: var(--sky-link,#5fc2f0)">{{ t_trains }}</a>
+          <a href="Buses.dc.html" style="color: rgba(255,255,255,.7); transition: color .2s" style-hover="color: var(--sky-link,#5fc2f0)">{{ t_buses }}</a>
+          <a href="Cabs.dc.html" style="color: rgba(255,255,255,.7); transition: color .2s" style-hover="color: var(--sky-link,#5fc2f0)">{{ t_cabs }}</a>
+          <a href="Hotels.dc.html" style="color: rgba(255,255,255,.7); transition: color .2s" style-hover="color: var(--sky-link,#5fc2f0)">{{ t_hotels }}</a>
         </div>
       </div>
       <div>
-        <div class="sky-foot-h" style="font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 16px; color: #5fc2f0">{{ t_contact_us }}</div>
+        <div class="sky-foot-h" style="font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 16px; color: var(--sky-link,#5fc2f0)">{{ t_contact_us }}</div>
         <div style="display: flex; flex-direction: column; gap: 12px; font-size: 14px">
           <div style="display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,.8)">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -655,21 +658,21 @@
   </div>
   <div style="text-align: center; padding-top: 24px; font-size: 12px; color: rgba(255,255,255,.5)">
     <div style="display: flex; gap: 20px; justify-content: center; margin-bottom: 12px">
-      <a href="Privacy.dc.html" style="color: #5fc2f0; font-weight: 600" style-hover="text-decoration: underline">Privacy Policy</a>
-      <a href="Privacy.dc.html#cookies" style="color: #5fc2f0; font-weight: 600" style-hover="text-decoration: underline">Cookie Policy</a>
+      <a href="Privacy.dc.html" style="color: var(--sky-link,#5fc2f0); font-weight: 600" style-hover="text-decoration: underline">Privacy Policy</a>
+      <a href="Privacy.dc.html#cookies" style="color: var(--sky-link,#5fc2f0); font-weight: 600" style-hover="text-decoration: underline">Cookie Policy</a>
     </div>
     <p>© {{ year }} Skyline Travel Planner.<br>{{ t_affiliate_disclosure }}</p>
-    <p style="margin-top: 10px">Built &amp; maintained by <a href="https://buildwise-digital.com" target="_blank" rel="noopener" style="color: #5fc2f0; font-weight: 600" style-hover="text-decoration: underline">BuildWise Digital</a></p>
+    <p style="margin-top: 10px">Built &amp; maintained by <a href="https://buildwise-digital.com" target="_blank" rel="noopener" style="color: var(--sky-link,#5fc2f0); font-weight: 600" style-hover="text-decoration: underline">BuildWise Digital</a></p>
   </div>
 </footer>
 </sc-if>
 
 <!-- ===== COOKIE CONSENT BANNER ===== -->
 <sc-if value="{{ showCookies }}" hint-placeholder-val="{{ true }}">
-  <div style="position: fixed; left: 0; right: 0; bottom: 0; z-index: 2000; background: #1a2332; color: #fff; padding: 20px 24px; box-shadow: 0 -4px 24px rgba(0,0,0,.25)">
+  <div style="position: fixed; left: 0; right: 0; bottom: 0; z-index: 2000; background: var(--sky-band,#1a2332); color: #fff; padding: 20px 24px; box-shadow: 0 -4px 24px rgba(0,0,0,.25)">
     <div style="max-width: 1280px; margin: 0 auto; display: flex; align-items: center; gap: 24px; flex-wrap: wrap">
       <div style="flex: 1; min-width: 260px; font-size: 14px; line-height: 1.6; color: rgba(255,255,255,.85)">
-        We use cookies to remember your language preference and improve your browsing experience. By clicking "Accept", you agree to our use of cookies. Read our <a href="Privacy.dc.html#cookies" style="color: #5fc2f0; font-weight: 600; text-decoration: underline">Cookie Policy</a>.
+        We use cookies to remember your language preference and improve your browsing experience. By clicking "Accept", you agree to our use of cookies. Read our <a href="Privacy.dc.html#cookies" style="color: var(--sky-link,#5fc2f0); font-weight: 600; text-decoration: underline">Cookie Policy</a>.
       </div>
       <div style="display: flex; gap: 12px; flex-shrink: 0">
         <button onClick="{{ declineCookies }}" style="background: transparent; color: #fff; font-weight: 700; font-size: 14px; padding: 12px 22px; border: 1.5px solid rgba(255,255,255,.35); border-radius: 8px; cursor: pointer">Decline</button>
@@ -1079,7 +1082,7 @@ class Component extends DCLogic {
       ].map((o) => ({
         name: o.name,
         mark: lang === o.code ? '✓' : '',
-        style: lang === o.code ? { background: '#eaf3ff', color: '#0a5fd7', fontWeight: 700 } : {},
+        style: lang === o.code ? { background: 'var(--sky-tint,#eaf3ff)', color: 'var(--sky-link,#0a5fd7)', fontWeight: 700 } : {},
         pick: () => {
           try { if (document.activeElement) document.activeElement.blur(); } catch (e) {}
           try { localStorage.setItem('skyline_lang', o.code); } catch (e) {} this.setState({ lang: o.code });
@@ -1116,9 +1119,9 @@ class Component extends DCLogic {
           style: {
             fontFamily: 'inherit', fontWeight: 700, fontSize: '13px', padding: '9px 16px',
             borderRadius: '999px', cursor: 'pointer', transition: 'all .2s',
-            background: active ? 'linear-gradient(135deg, #0a5fd7, #0d7ae8)' : '#fff',
-            color: active ? '#fff' : '#1a2332',
-            border: active ? '1.5px solid #0a5fd7' : '1.5px solid #e5ecf5',
+            background: active ? 'linear-gradient(135deg, #0a5fd7, #0d7ae8)' : 'var(--sky-raised,#fff)',
+            color: active ? '#fff' : 'var(--sky-ink,#1a2332)',
+            border: active ? '1.5px solid #0a5fd7' : '1.5px solid var(--sky-line,#e5ecf5)',
             boxShadow: active ? '0 8px 18px -8px rgba(10,95,215,.6)' : 'none'
           }
         };
@@ -1135,7 +1138,7 @@ class Component extends DCLogic {
           layers: (d.imgs || [d.img]).map((src, li) => ({
             style: {
               position: 'absolute', inset: 0, zIndex: 0,
-              backgroundColor: '#dce6f2',
+              backgroundColor: 'var(--sky-line,#dce6f2)',
               backgroundImage: 'url("' + src + '")',
               backgroundSize: 'cover', backgroundPosition: 'center',
               opacity: li === 0 ? 1 : 0,
@@ -1143,7 +1146,7 @@ class Component extends DCLogic {
             }
           }))
         })),
-      international: this.state.international.map((i) => ({ ...i, name: tr(i, 'name'), href: 'Destination.dc.html?dest=' + i.slug, meta: metaOf(i.duration), bg: { position: 'absolute', inset: 0, zIndex: 0, backgroundColor: '#dce6f2', backgroundImage: 'url("' + i.img + '")', backgroundSize: 'cover', backgroundPosition: 'center' } })),
+      international: this.state.international.map((i) => ({ ...i, name: tr(i, 'name'), href: 'Destination.dc.html?dest=' + i.slug, meta: metaOf(i.duration), bg: { position: 'absolute', inset: 0, zIndex: 0, backgroundColor: 'var(--sky-line,#dce6f2)', backgroundImage: 'url("' + i.img + '")', backgroundSize: 'cover', backgroundPosition: 'center' } })),
       styles: this.state.styles.map((s) => ({ ...s, name: tr(s, 'name') })),
       steps: this.state.steps.map((st) => ({ ...st, title: tr(st, 'title'), desc: tr(st, 'desc') })),
       reasons: this.state.reasons.map((r) => ({ ...r, title: tr(r, 'title'), desc: tr(r, 'desc') })),

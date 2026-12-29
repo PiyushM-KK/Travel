@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -16,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@400;700;800&family=Noto+Sans+Devanagari:wght@500;600;700&family=Noto+Sans+Gujarati:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box }
-    body { margin: 0; background: #f5f9ff; color: #1a2332; font-family: 'Plus Jakarta Sans', sans-serif }
+    body { margin: 0; background: var(--sky-page,#f5f9ff); color: var(--sky-ink,#1a2332); font-family: 'Plus Jakarta Sans', sans-serif }
     a { text-decoration: none; color: inherit }
       /* Phone header (2026-09-26): at phone width nothing in the header may be wider than the screen - an
        overflowing header widened the whole page, so it scrolled sideways and fixed buttons sat off-screen.
@@ -48,16 +50,17 @@
 <div ref="{{ root }}">
 
 <!-- Header -->
-<header style="position: sticky; top: 0; z-index: 1000; background: linear-gradient(90deg, #0a5fd7 0%, #0c70e2 100%); box-shadow: 0 2px 14px rgba(10,36,64,.22)">
+<header style="position: sticky; top: 0; z-index: 1000; background: var(--sky-head,linear-gradient(90deg, #0a5fd7 0%, #0c70e2 100%)); box-shadow: 0 2px 14px rgba(10,36,64,.22)">
   <div class="skh-row" style="max-width: 1240px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px">
     <a class="skh-brand" href="index.html" style="display: flex; align-items: center; border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.15)"><img class="skh-logo" src="images/skyline-logo-gold.webp" alt="Skyline Travel Planner" style="height: 68px; width: auto; display: block" /></a>
     <div style="display:flex;align-items:center;gap:12px">
-      <div style="display:flex;align-items:center;background:#fff;border:1px solid #E4ECF3;border-radius:10px;overflow:hidden;height:38px" role="group" aria-label="Language">
+      <button type="button" class="sky-theme-btn" title="Theme" aria-label="Choose a colour theme" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.3 0 2-.9 2-1.9 0-1.2-.9-1.6-.9-2.6 0-.9.7-1.5 1.7-1.5H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.8" cy="11.5" r="1.2" fill="currentColor"/><circle cx="11" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15.7" cy="8.3" r="1.2" fill="currentColor"/></svg></button>
+      <div style="display:flex;align-items:center;background:var(--sky-card,#fff);border:1px solid var(--sky-line,#E4ECF3);border-radius:10px;overflow:hidden;height:38px" role="group" aria-label="Language">
         <sc-for list="{{ langOptions }}" as="lo" hint-placeholder-count="3">
-          <button onClick="{{ lo.pick }}" title="{{ lo.name }}" style="{{ lo.style }};cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;border:0;border-left:1px solid #EEF3F7;padding:0 12px;height:100%">{{ lo.mark }}</button>
+          <button onClick="{{ lo.pick }}" title="{{ lo.name }}" style="{{ lo.style }};cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;border:0;border-left:1px solid var(--sky-line,#EEF3F7);padding:0 12px;height:100%">{{ lo.mark }}</button>
         </sc-for>
       </div>
-      <a class="skh-home" href="index.html" style="background: #fff; color: #0b6bbf; font-weight: 800; padding: 10px 18px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.16)" data-en="← Back Home" data-hi="← होम पर वापस" data-gu="← હોમ પર પાછા">← Back Home</a>
+      <a class="skh-home" href="index.html" style="background: var(--sky-card,#fff); color: var(--sky-link,#0b6bbf); font-weight: 800; padding: 10px 18px; border-radius: 10px; box-shadow: 0 4px 14px rgba(0,0,0,.16)" data-en="← Back Home" data-hi="← होम पर वापस" data-gu="← હોમ પર પાછા">← Back Home</a>
     </div>
   </div>
 </header>
@@ -68,9 +71,9 @@
   <!-- Package Header -->
   <div style="margin-bottom: 48px">
     <h1 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 48px; margin: 0 0 12px">{{ packageName }}</h1>
-    <p style="font-size: 16px; color: #5c6f80; margin: 0">{{ packageDuration }} • <span data-en="Perfect for" data-hi="के लिए उपयुक्त" data-gu="માટે યોગ્ય">Perfect for</span> {{ packageFor }}</p>
+    <p style="font-size: 16px; color: var(--sky-muted,#5c6f80); margin: 0">{{ packageDuration }} • <span data-en="Perfect for" data-hi="के लिए उपयुक्त" data-gu="માટે યોગ્ય">Perfect for</span> {{ packageFor }}</p>
     <sc-if value="{{ hasFrom }}" hint-placeholder-val="{{ false }}">
-      <p style="font-size: 18px; font-weight: 700; color: #0a5fd7; margin: 12px 0 0">{{ fromLine }}</p>
+      <p style="font-size: 18px; font-weight: 700; color: var(--sky-link,#0a5fd7); margin: 12px 0 0">{{ fromLine }}</p>
     </sc-if>
   </div>
 
@@ -79,33 +82,33 @@
     <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 32px; margin: 0 0 24px"><span data-en="Photos of" data-hi="तस्वीरें:" data-gu="ફોટા:">Photos of</span> {{ packageName }}</h2>
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 18px">
       <sc-for list="{{ photoSlots }}" as="slot" hint-placeholder-count="6">
-        <img src="{{ slot.src }}" alt="{{ slot.alt }}" loading="{{ slot.loading }}" fetchpriority="{{ slot.priority }}" decoding="async" width="800" height="533" style="width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; border-radius: 14px; display: block; background: #EAEFF3">
+        <img src="{{ slot.src }}" alt="{{ slot.alt }}" loading="{{ slot.loading }}" fetchpriority="{{ slot.priority }}" decoding="async" width="800" height="533" style="width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; border-radius: 14px; display: block; background: var(--sky-line,#EAEFF3)">
       </sc-for>
     </div>
   </div>
 
   <!-- Package Details -->
-  <div style="background: #fff; border-radius: 16px; padding: 32px; margin-bottom: 32px">
+  <div style="background: var(--sky-card,#fff); border-radius: 16px; padding: 32px; margin-bottom: 32px">
     <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 28px; margin: 0 0 24px" data-en="About This Package" data-hi="इस पैकेज के बारे में" data-gu="આ પેકેજ વિશે">About This Package</h2>
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; margin-bottom: 32px">
       <div>
-        <div style="font-weight: 700; font-size: 13px; color: #5c6f80; text-transform: uppercase; margin-bottom: 8px" data-en="Duration" data-hi="अवधि" data-gu="અવધિ">Duration</div>
+        <div style="font-weight: 700; font-size: 13px; color: var(--sky-muted,#5c6f80); text-transform: uppercase; margin-bottom: 8px" data-en="Duration" data-hi="अवधि" data-gu="અવધિ">Duration</div>
         <div style="font-size: 18px; font-weight: 700">{{ packageDuration }}</div>
       </div>
       <div>
-        <div style="font-weight: 700; font-size: 13px; color: #5c6f80; text-transform: uppercase; margin-bottom: 8px" data-en="Best Season" data-hi="सबसे अच्छा मौसम" data-gu="શ્રેષ્ઠ મોસમ">Best Season</div>
+        <div style="font-weight: 700; font-size: 13px; color: var(--sky-muted,#5c6f80); text-transform: uppercase; margin-bottom: 8px" data-en="Best Season" data-hi="सबसे अच्छा मौसम" data-gu="શ્રેષ્ઠ મોસમ">Best Season</div>
         <div style="font-size: 18px; font-weight: 700">{{ packageSeason }}</div>
       </div>
       <div>
-        <div style="font-weight: 700; font-size: 13px; color: #5c6f80; text-transform: uppercase; margin-bottom: 8px" data-en="Ideal For" data-hi="किसके लिए उपयुक्त" data-gu="કોના માટે યોગ્ય">Ideal For</div>
+        <div style="font-weight: 700; font-size: 13px; color: var(--sky-muted,#5c6f80); text-transform: uppercase; margin-bottom: 8px" data-en="Ideal For" data-hi="किसके लिए उपयुक्त" data-gu="કોના માટે યોગ્ય">Ideal For</div>
         <div style="font-size: 18px; font-weight: 700">{{ packageFor }}</div>
       </div>
     </div>
 
-    <div style="padding-top: 24px; border-top: 1px solid #e5ecf5">
+    <div style="padding-top: 24px; border-top: 1px solid var(--sky-line,#e5ecf5)">
       <h3 style="font-weight: 700; font-size: 16px; margin: 0 0 12px" data-en="Highlights" data-hi="मुख्य आकर्षण" data-gu="મુખ્ય આકર્ષણો">Highlights</h3>
-      <ul style="margin: 0; padding-left: 18px; color: #5c6f80; line-height: 1.8">
+      <ul style="margin: 0; padding-left: 18px; color: var(--sky-muted,#5c6f80); line-height: 1.8">
         <sc-for list="{{ highlights }}" as="h" hint-placeholder-count="4">
           <li>{{ h }}</li>
         </sc-for>
@@ -116,13 +119,13 @@
   <!-- Day-by-day itinerary, hotel options with prices and inclusions: only for a package that carries them (Bali,
        from the owner's flyer 2026-10-05). The generic hotel categories show for every other package. -->
   <sc-if value="{{ hasItinerary }}" hint-placeholder-val="{{ false }}">
-  <div style="background: #fff; border-radius: 16px; padding: 32px; margin-bottom: 32px">
+  <div style="background: var(--sky-card,#fff); border-radius: 16px; padding: 32px; margin-bottom: 32px">
     <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 28px; margin: 0 0 24px" data-en="Day-by-day itinerary" data-hi="दिनवार यात्रा-कार्यक्रम" data-gu="દિવસવાર પ્રવાસ-કાર્યક્રમ">Day-by-day itinerary</h2>
     <div style="display: grid; gap: 12px">
       <sc-for list="{{ itinerary }}" as="d" hint-placeholder-count="8">
-        <div style="display: flex; gap: 14px; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid #eef3f8">
-          <span style="flex: none; min-width: 64px; font-weight: 800; color: #0a5fd7">{{ d.label }}</span>
-          <span style="color: #38495a; line-height: 1.6">{{ d.text }}</span>
+        <div style="display: flex; gap: 14px; align-items: baseline; padding-bottom: 12px; border-bottom: 1px solid var(--sky-line,#eef3f8)">
+          <span style="flex: none; min-width: 64px; font-weight: 800; color: var(--sky-link,#0a5fd7)">{{ d.label }}</span>
+          <span style="color: var(--sky-ink2,#38495a); line-height: 1.6">{{ d.text }}</span>
         </div>
       </sc-for>
     </div>
@@ -134,22 +137,22 @@
     <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 28px; margin: 0 0 24px" data-en="Hotel options and prices" data-hi="होटल विकल्प और कीमतें" data-gu="હોટેલ વિકલ્પો અને કિંમતો">Hotel options and prices</h2>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px">
       <sc-for list="{{ hotelOptions }}" as="o" hint-placeholder-count="3">
-        <div style="background: #fff; border-radius: 14px; padding: 20px; border: 1.5px solid #0a5fd7">
+        <div style="background: var(--sky-card,#fff); border-radius: 14px; padding: 20px; border: 1.5px solid var(--sky-accent,#0a5fd7)">
           <div style="font-weight: 700; font-size: 16px; margin-bottom: 6px">{{ o.label }}</div>
-          <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; color: #0a5fd7; margin-bottom: 12px">{{ o.price }}</div>
-          <div style="font-size: 14px; color: #38495a; line-height: 1.6; margin-bottom: 6px">{{ o.stay1 }}</div>
-          <div style="font-size: 14px; color: #38495a; line-height: 1.6">{{ o.stay2 }}</div>
+          <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; color: var(--sky-link,#0a5fd7); margin-bottom: 12px">{{ o.price }}</div>
+          <div style="font-size: 14px; color: var(--sky-ink2,#38495a); line-height: 1.6; margin-bottom: 6px">{{ o.stay1 }}</div>
+          <div style="font-size: 14px; color: var(--sky-ink2,#38495a); line-height: 1.6">{{ o.stay2 }}</div>
         </div>
       </sc-for>
     </div>
-    <p style="font-size: 13px; color: #5c6f80; margin: 14px 0 0" data-en="Per person, in Indian rupees, indicative. Hotels as named or similar. The final price is shared when you enquire - no payments on this website." data-hi="प्रति व्यक्ति, भारतीय रुपये में, अनुमानित। होटल ऊपर बताए गए या उनके समकक्ष। अंतिम कीमत पूछताछ पर बताई जाती है - इस वेबसाइट पर कोई भुगतान नहीं।" data-gu="વ્યક્તિ દીઠ, ભારતીય રૂપિયામાં, અંદાજિત. હોટેલ ઉપર દર્શાવેલ અથવા તેના સમકક્ષ. અંતિમ કિંમત પૂછપરછ પર જણાવવામાં આવે છે - આ વેબસાઇટ પર કોઈ ચુકવણી નથી.">Per person, in Indian rupees, indicative. Hotels as named or similar. The final price is shared when you enquire - no payments on this website.</p>
+    <p style="font-size: 13px; color: var(--sky-muted,#5c6f80); margin: 14px 0 0" data-en="Per person, in Indian rupees, indicative. Hotels as named or similar. The final price is shared when you enquire - no payments on this website." data-hi="प्रति व्यक्ति, भारतीय रुपये में, अनुमानित। होटल ऊपर बताए गए या उनके समकक्ष। अंतिम कीमत पूछताछ पर बताई जाती है - इस वेबसाइट पर कोई भुगतान नहीं।" data-gu="વ્યક્તિ દીઠ, ભારતીય રૂપિયામાં, અંદાજિત. હોટેલ ઉપર દર્શાવેલ અથવા તેના સમકક્ષ. અંતિમ કિંમત પૂછપરછ પર જણાવવામાં આવે છે - આ વેબસાઇટ પર કોઈ ચુકવણી નથી.">Per person, in Indian rupees, indicative. Hotels as named or similar. The final price is shared when you enquire - no payments on this website.</p>
   </div>
   </sc-if>
 
   <sc-if value="{{ hasInclusions }}" hint-placeholder-val="{{ false }}">
-  <div style="background: #fff; border-radius: 16px; padding: 32px; margin-bottom: 32px">
+  <div style="background: var(--sky-card,#fff); border-radius: 16px; padding: 32px; margin-bottom: 32px">
     <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 28px; margin: 0 0 24px" data-en="What's included" data-hi="क्या शामिल है" data-gu="શું સામેલ છે">What's included</h2>
-    <ul style="margin: 0; padding-left: 18px; color: #38495a; line-height: 1.8">
+    <ul style="margin: 0; padding-left: 18px; color: var(--sky-ink2,#38495a); line-height: 1.8">
       <sc-for list="{{ inclusions }}" as="i" hint-placeholder-count="6">
         <li>{{ i }}</li>
       </sc-for>
@@ -163,21 +166,21 @@
     <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 28px; margin: 0 0 24px" data-en="Choose Your Hotel" data-hi="अपना होटल चुनें" data-gu="તમારી હોટેલ પસંદ કરો">Choose Your Hotel</h2>
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
-      <div style="background: #fff; border-radius: 14px; padding: 20px; border: 1.5px solid #667eea">
+      <div style="background: var(--sky-card,#fff); border-radius: 14px; padding: 20px; border: 1.5px solid #667eea">
         <div style="font-weight: 700; font-size: 16px; margin-bottom: 8px" data-en="3-Star Value" data-hi="3-स्टार वैल्यू" data-gu="3-સ્ટાર વેલ્યૂ">3-Star Value</div>
-        <div style="font-size: 13px; color: #5c6f80; margin-bottom: 12px" data-en="Clean, practical, budget-friendly" data-hi="साफ़, व्यावहारिक, बजट-अनुकूल" data-gu="સ્વચ્છ, વ્યવહારુ, બજેટ-ફ્રેન્ડલી">Clean, practical, budget-friendly</div>
+        <div style="font-size: 13px; color: var(--sky-muted,#5c6f80); margin-bottom: 12px" data-en="Clean, practical, budget-friendly" data-hi="साफ़, व्यावहारिक, बजट-अनुकूल" data-gu="સ્વચ્છ, વ્યવહારુ, બજેટ-ફ્રેન્ડલી">Clean, practical, budget-friendly</div>
         <a href="Hotels.dc.html" style="display: inline-block; background: #667eea; color: #fff; font-weight: 700; font-size: 13px; padding: 8px 14px; border-radius: 6px"><span data-en="View Options" data-hi="विकल्प देखें" data-gu="વિકલ્પો જુઓ">View Options</span></a>
       </div>
       
-      <div style="background: #fff; border-radius: 14px; padding: 20px; border: 1.5px solid #f5576c">
+      <div style="background: var(--sky-card,#fff); border-radius: 14px; padding: 20px; border: 1.5px solid #f5576c">
         <div style="font-weight: 700; font-size: 16px; margin-bottom: 8px" data-en="4-Star Comfort" data-hi="4-स्टार कम्फर्ट" data-gu="4-સ્ટાર કમ્ફર્ટ">4-Star Comfort</div>
-        <div style="font-size: 13px; color: #5c6f80; margin-bottom: 12px" data-en="Premium rooms, great amenities" data-hi="प्रीमियम कमरे, बेहतरीन सुविधाएं" data-gu="પ્રીમિયમ રૂમ, શ્રેષ્ઠ સુવિધાઓ">Premium rooms, great amenities</div>
+        <div style="font-size: 13px; color: var(--sky-muted,#5c6f80); margin-bottom: 12px" data-en="Premium rooms, great amenities" data-hi="प्रीमियम कमरे, बेहतरीन सुविधाएं" data-gu="પ્રીમિયમ રૂમ, શ્રેષ્ઠ સુવિધાઓ">Premium rooms, great amenities</div>
         <a href="Hotels.dc.html" style="display: inline-block; background: #f5576c; color: #fff; font-weight: 700; font-size: 13px; padding: 8px 14px; border-radius: 6px"><span data-en="View Options" data-hi="विकल्प देखें" data-gu="વિકલ્પો જુઓ">View Options</span></a>
       </div>
       
-      <div style="background: #fff; border-radius: 14px; padding: 20px; border: 1.5px solid #fa709a">
+      <div style="background: var(--sky-card,#fff); border-radius: 14px; padding: 20px; border: 1.5px solid #fa709a">
         <div style="font-weight: 700; font-size: 16px; margin-bottom: 8px" data-en="5-Star Luxury" data-hi="5-स्टार लक्ज़री" data-gu="5-સ્ટાર લક્ઝરી">5-Star Luxury</div>
-        <div style="font-size: 13px; color: #5c6f80; margin-bottom: 12px" data-en="Premium experience, finest service" data-hi="प्रीमियम अनुभव, बेहतरीन सेवा" data-gu="પ્રીમિયમ અનુભવ, શ્રેષ્ઠ સેવા">Premium experience, finest service</div>
+        <div style="font-size: 13px; color: var(--sky-muted,#5c6f80); margin-bottom: 12px" data-en="Premium experience, finest service" data-hi="प्रीमियम अनुभव, बेहतरीन सेवा" data-gu="પ્રીમિયમ અનુભવ, શ્રેષ્ઠ સેવા">Premium experience, finest service</div>
         <a href="Hotels.dc.html" style="display: inline-block; background: #fa709a; color: #fff; font-weight: 700; font-size: 13px; padding: 8px 14px; border-radius: 6px"><span data-en="View Options" data-hi="विकल्प देखें" data-gu="વિકલ્પો જુઓ">View Options</span></a>
       </div>
     </div>
@@ -185,10 +188,10 @@
   </sc-if>
 
   <!-- CTA -->
-  <div style="background: linear-gradient(135deg, #0a5fd7, #0d7ae8); color: #fff; border-radius: 16px; padding: 40px; text-align: center">
+  <div class="sky-cta" style="background: var(--sky-panel,linear-gradient(135deg, #0a5fd7, #0d7ae8)); color: #fff; border-radius: 16px; padding: 40px; text-align: center">
     <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 32px; margin: 0 0 12px" data-en="Ready to Plan Your Trip?" data-hi="अपनी यात्रा की योजना बनाने के लिए तैयार?" data-gu="તમારી સફરનું આયોજન કરવા તૈયાર?">Ready to Plan Your Trip?</h2>
     <p style="font-size: 16px; margin: 0 0 24px; opacity: .9" data-en="Get a customized itinerary and quotation tailored to your preferences" data-hi="अपनी पसंद के अनुसार एक कस्टमाइज़्ड यात्रा-योजना और कोटेशन पाएं" data-gu="તમારી પસંદ મુજબ કસ્ટમાઇઝ્ડ પ્રવાસ યોજના અને ભાવપત્રક મેળવો">Get a customized itinerary and quotation tailored to your preferences</p>
-    <a href="Customize.dc.html" style="display: inline-block; background: #fff; color: #0a5fd7; font-weight: 700; padding: 14px 28px; border-radius: 8px" data-en="Request a Custom Package" data-hi="कस्टम पैकेज का अनुरोध करें" data-gu="કસ્ટમ પેકેજની વિનંતી કરો">Request a Custom Package</a>
+    <a href="Customize.dc.html" style="display: inline-block; background: var(--sky-card,#fff); color: var(--sky-link,#0a5fd7); font-weight: 700; padding: 14px 28px; border-radius: 8px" data-en="Request a Custom Package" data-hi="कस्टम पैकेज का अनुरोध करें" data-gu="કસ્ટમ પેકેજની વિનંતી કરો">Request a Custom Package</a>
   </div>
 
 </div>
@@ -1208,7 +1211,7 @@ class Component extends DCLogic {
       langOptions: this.LANGS().map((l) => ({
         name: l.name, mark: l.mark,
         pick: () => { try { localStorage.setItem('skyline_lang', l.code); } catch (e) {} this.setState({ lang: l.code }); },
-        style: 'background:' + (l.code === this.state.lang ? '#EAF5FD' : 'transparent') + ';color:' + (l.code === this.state.lang ? '#0A84D6' : '#0B2440'),
+        style: 'background:' + (l.code === this.state.lang ? 'var(--sky-tint,#EAF5FD)' : 'transparent') + ';color:' + (l.code === this.state.lang ? 'var(--sky-link,#0A84D6)' : 'var(--sky-ink,#0B2440)'),
       })),
       packageName: this.tr(pkg, 'name'),
       packageDuration: this.tr(pkg, 'duration'),

@@ -16,6 +16,8 @@
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="dns-prefetch" href="https://unpkg.com">
 <link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -29,19 +31,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@400;700;800&family=Noto+Sans+Devanagari:wght@500;600;700;800&family=Noto+Sans+Gujarati:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box }
-    body { margin: 0; background: linear-gradient(180deg, #e9f2fb 0%, #f5efe6 45%, #f3ede3 100%); background-attachment: fixed; color: #1a2332; font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased }
+    body { margin: 0; background: var(--sky-page,linear-gradient(180deg, #e9f2fb 0%, #f5efe6 45%, #f3ede3 100%)); background-attachment: fixed; color: var(--sky-ink,#1a2332); font-family: 'Plus Jakarta Sans', sans-serif; -webkit-font-smoothing: antialiased }
     a { text-decoration: none; color: inherit }
-    .pp-lang:hover { background: #f5f9ff !important; border-color: #0a5fd7 !important }
+    .pp-lang:hover { background: var(--sky-page,#f5f9ff) !important; border-color: var(--sky-accent,#0a5fd7) !important }
     /* Language dropdown (opens on hover/focus; animated fade + slide) */
     .sky-langwrap { position: relative }
-    .sky-langmenu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 3000; min-width: 172px; background: #fff; border: 1px solid #e5ecf5; border-radius: 12px; box-shadow: 0 18px 40px -16px rgba(10,95,215,.45); padding: 6px; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(.96); transform-origin: top right; transition: opacity .18s ease .25s, transform .18s cubic-bezier(.2,.8,.2,1) .25s, visibility 0s linear .43s }
+    .sky-langmenu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 3000; min-width: 172px; background: var(--sky-card,#fff); border: 1px solid var(--sky-line,#e5ecf5); border-radius: 12px; box-shadow: 0 18px 40px -16px rgba(10,95,215,.45); padding: 6px; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(.96); transform-origin: top right; transition: opacity .18s ease .25s, transform .18s cubic-bezier(.2,.8,.2,1) .25s, visibility 0s linear .43s }
     /* invisible bridge over the button→menu gap so hover isn't lost in transit */
     .sky-langmenu::before { content: ''; position: absolute; top: -12px; left: -8px; right: -8px; height: 12px }
     .sky-langwrap:hover .sky-langmenu, .sky-langwrap:focus-within .sky-langmenu { opacity: 1; visibility: visible; transform: translateY(0) scale(1); transition: opacity .22s ease, transform .22s cubic-bezier(.2,.8,.2,1) }
     .sky-caret { transition: transform .25s ease }
     .sky-langwrap:hover .sky-caret, .sky-langwrap:focus-within .sky-caret { transform: rotate(180deg) }
-    .sky-langitem { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; border: none; background: transparent; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 13.5px; color: #1a2332; padding: 9px 12px; border-radius: 8px; text-align: left; transition: background .15s, color .15s }
-    .sky-langitem:hover { background: #f0f7ff; color: #0a5fd7 }
+    .sky-langitem { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; border: none; background: transparent; cursor: pointer; font-family: inherit; font-weight: 600; font-size: 13.5px; color: var(--sky-ink,#1a2332); padding: 9px 12px; border-radius: 8px; text-align: left; transition: background .15s, color .15s }
+    .sky-langitem:hover { background: var(--sky-tint,#f0f7ff); color: var(--sky-link,#0a5fd7) }
     @media (prefers-reduced-motion: reduce) { .sky-langmenu, .sky-caret { transition: none } }
   </style>
 </helmet>
@@ -57,12 +59,13 @@
 <div ref="{{ root }}">
 
 <!-- Header -->
-<header style="position: sticky; top: 0; z-index: 1000; background: rgba(255,255,255,.95); backdrop-filter: blur(10px); border-bottom: 1px solid #e5ecf5">
+<header style="position: sticky; top: 0; z-index: 1000; background: var(--sky-glass,rgba(255,255,255,.95)); backdrop-filter: blur(10px); border-bottom: 1px solid var(--sky-line,#e5ecf5)">
   <div style="max-width: 1280px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; justify-content: space-between">
     <a href="index.html" style="display: flex; align-items: center; flex-shrink: 0; margin-right: 12px"><img src="images/skyline-logo-gold.webp" alt="Skyline Travel Planner" style="height: min(48px, 10vw); width: auto; display: block" /></a>
     <div style="display: flex; align-items: center; gap: 12px">
+      <button type="button" class="sky-theme-btn" title="Theme" aria-label="Choose a colour theme" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.3 0 2-.9 2-1.9 0-1.2-.9-1.6-.9-2.6 0-.9.7-1.5 1.7-1.5H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.8" cy="11.5" r="1.2" fill="currentColor"/><circle cx="11" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15.7" cy="8.3" r="1.2" fill="currentColor"/></svg></button>
       <div class="sky-langwrap">
-        <button class="pp-lang" aria-haspopup="true" style="display: flex; align-items: center; gap: 7px; border: 1px solid #e5ecf5; background: #fff; cursor: pointer; font-family: inherit; font-weight: 700; font-size: 13px; color: #1a2332; padding: 9px 14px; border-radius: 8px; transition: all .2s">
+        <button class="pp-lang" aria-haspopup="true" style="display: flex; align-items: center; gap: 7px; border: 1px solid var(--sky-line,#e5ecf5); background: var(--sky-card,#fff); cursor: pointer; font-family: inherit; font-weight: 700; font-size: 13px; color: var(--sky-ink,#1a2332); padding: 9px 14px; border-radius: 8px; transition: all .2s">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z" stroke="currentColor" stroke-width="1.8"/></svg>
           {{ langLabel }}
           <svg class="sky-caret" width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -76,13 +79,13 @@
           </sc-for>
         </div>
       </div>
-      <a href="index.html" style="background: #0a5fd7; color: #fff; font-weight: 700; padding: 10px 16px; border-radius: 8px" data-en="← Back Home" data-hi="← होम पर वापस" data-gu="← હોમ પર પાછા">← Back Home</a>
+      <a class="sky-back" href="index.html" style="background: #0a5fd7; color: #fff; font-weight: 700; padding: 10px 16px; border-radius: 8px" data-en="← Back Home" data-hi="← होम पर वापस" data-gu="← હોમ પર પાછા">← Back Home</a>
     </div>
   </div>
 </header>
 
 <!-- Hero -->
-<section style="background: linear-gradient(135deg, #0a5fd7, #0d7ae8); color: #fff; padding: 56px 24px">
+<section style="background: var(--sky-panel,linear-gradient(135deg, #0a5fd7, #0d7ae8)); color: #fff; padding: 56px 24px">
   <div style="max-width: 900px; margin: 0 auto">
     <div style="font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(255,255,255,.75); margin-bottom: 10px" data-en="Legal" data-hi="कानूनी" data-gu="કાયદાકીય">Legal</div>
     <h1 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 44px; letter-spacing: -.02em; margin: 0 0 12px" data-en="Privacy & Cookie Policy" data-hi="गोपनीयता और कुकी नीति" data-gu="ગોપનીયતા અને કૂકી નીતિ">Privacy &amp; Cookie Policy</h1>
@@ -93,15 +96,15 @@
 <!-- Body -->
 <main style="max-width: 900px; margin: 0 auto; padding: 48px 24px 80px">
 
-  <div style="background: #fff; border: 1px solid #e5ecf5; border-radius: 16px; padding: 32px; margin-bottom: 24px">
-    <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; margin: 0 0 12px; color: #0a5fd7" data-en="1. Information We Collect" data-hi="1. जानकारी जो हम एकत्र करते हैं" data-gu="1. અમે કઈ માહિતી એકત્ર કરીએ છીએ">1. Information We Collect</h2>
-    <p style="font-size: 15px; line-height: 1.7; color: #3a4a5c; margin: 0 0 12px" data-en="We only collect the information you choose to share with us when you request a customized travel quote or contact us. This may include your name, phone number, email address, travel dates and destination preferences." data-hi="हम केवल वही जानकारी एकत्र करते हैं जिसे आप कस्टमाइज़्ड ट्रैवल कोटेशन का अनुरोध करते समय या हमसे संपर्क करते समय साझा करना चुनते हैं। इसमें आपका नाम, फ़ोन नंबर, ईमेल पता, यात्रा तिथियां और गंतव्य प्राथमिकताएं शामिल हो सकती हैं।" data-gu="તમે કસ્ટમાઇઝ્ડ ટ્રાવેલ ભાવપત્રકની વિનંતી કરો કે અમારો સંપર્ક કરો ત્યારે તમે જે માહિતી શેર કરવાનું પસંદ કરો છો તે જ અમે એકત્ર કરીએ છીએ. તેમાં તમારું નામ, ફોન નંબર, ઇમેઇલ સરનામું, પ્રવાસ તારીખો અને સ્થળ પસંદગીઓ શામેલ હોઈ શકે છે.">We only collect the information you choose to share with us when you request a customized travel quote or contact us. This may include your name, phone number, email address, travel dates and destination preferences.</p>
-    <p style="font-size: 15px; line-height: 1.7; color: #3a4a5c; margin: 0" data-en="We do not process any payments on this website, so we never collect card, bank or other financial details." data-hi="हम इस वेबसाइट पर कोई भुगतान संसाधित नहीं करते, इसलिए हम कभी भी कार्ड, बैंक या अन्य वित्तीय विवरण एकत्र नहीं करते।" data-gu="અમે આ વેબસાઇટ પર કોઈ ચુકવણી પ્રોસેસ કરતા નથી, તેથી અમે ક્યારેય કાર્ડ, બેંક કે અન્ય નાણાકીય વિગતો એકત્ર કરતા નથી.">We do not process any payments on this website, so we never collect card, bank or other financial details.</p>
+  <div style="background: var(--sky-card,#fff); border: 1px solid var(--sky-line,#e5ecf5); border-radius: 16px; padding: 32px; margin-bottom: 24px">
+    <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; margin: 0 0 12px; color: var(--sky-link,#0a5fd7)" data-en="1. Information We Collect" data-hi="1. जानकारी जो हम एकत्र करते हैं" data-gu="1. અમે કઈ માહિતી એકત્ર કરીએ છીએ">1. Information We Collect</h2>
+    <p style="font-size: 15px; line-height: 1.7; color: var(--sky-ink2,#3a4a5c); margin: 0 0 12px" data-en="We only collect the information you choose to share with us when you request a customized travel quote or contact us. This may include your name, phone number, email address, travel dates and destination preferences." data-hi="हम केवल वही जानकारी एकत्र करते हैं जिसे आप कस्टमाइज़्ड ट्रैवल कोटेशन का अनुरोध करते समय या हमसे संपर्क करते समय साझा करना चुनते हैं। इसमें आपका नाम, फ़ोन नंबर, ईमेल पता, यात्रा तिथियां और गंतव्य प्राथमिकताएं शामिल हो सकती हैं।" data-gu="તમે કસ્ટમાઇઝ્ડ ટ્રાવેલ ભાવપત્રકની વિનંતી કરો કે અમારો સંપર્ક કરો ત્યારે તમે જે માહિતી શેર કરવાનું પસંદ કરો છો તે જ અમે એકત્ર કરીએ છીએ. તેમાં તમારું નામ, ફોન નંબર, ઇમેઇલ સરનામું, પ્રવાસ તારીખો અને સ્થળ પસંદગીઓ શામેલ હોઈ શકે છે.">We only collect the information you choose to share with us when you request a customized travel quote or contact us. This may include your name, phone number, email address, travel dates and destination preferences.</p>
+    <p style="font-size: 15px; line-height: 1.7; color: var(--sky-ink2,#3a4a5c); margin: 0" data-en="We do not process any payments on this website, so we never collect card, bank or other financial details." data-hi="हम इस वेबसाइट पर कोई भुगतान संसाधित नहीं करते, इसलिए हम कभी भी कार्ड, बैंक या अन्य वित्तीय विवरण एकत्र नहीं करते।" data-gu="અમે આ વેબસાઇટ પર કોઈ ચુકવણી પ્રોસેસ કરતા નથી, તેથી અમે ક્યારેય કાર્ડ, બેંક કે અન્ય નાણાકીય વિગતો એકત્ર કરતા નથી.">We do not process any payments on this website, so we never collect card, bank or other financial details.</p>
   </div>
 
-  <div style="background: #fff; border: 1px solid #e5ecf5; border-radius: 16px; padding: 32px; margin-bottom: 24px">
-    <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; margin: 0 0 12px; color: #0a5fd7" data-en="2. How We Use Your Information" data-hi="2. हम आपकी जानकारी का उपयोग कैसे करते हैं" data-gu="2. અમે તમારી માહિતીનો ઉપયોગ કેવી રીતે કરીએ છીએ">2. How We Use Your Information</h2>
-    <ul style="font-size: 15px; line-height: 1.8; color: #3a4a5c; margin: 0; padding-left: 20px">
+  <div style="background: var(--sky-card,#fff); border: 1px solid var(--sky-line,#e5ecf5); border-radius: 16px; padding: 32px; margin-bottom: 24px">
+    <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; margin: 0 0 12px; color: var(--sky-link,#0a5fd7)" data-en="2. How We Use Your Information" data-hi="2. हम आपकी जानकारी का उपयोग कैसे करते हैं" data-gu="2. અમે તમારી માહિતીનો ઉપયોગ કેવી રીતે કરીએ છીએ">2. How We Use Your Information</h2>
+    <ul style="font-size: 15px; line-height: 1.8; color: var(--sky-ink2,#3a4a5c); margin: 0; padding-left: 20px">
       <li data-en="To prepare and share a customized travel itinerary and quotation." data-hi="एक कस्टमाइज़्ड यात्रा-योजना और कोटेशन तैयार करने और साझा करने के लिए।" data-gu="કસ્ટમાઇઝ્ડ પ્રવાસ યોજના અને ભાવપત્રક તૈયાર કરવા અને શેર કરવા માટે.">To prepare and share a customized travel itinerary and quotation.</li>
       <li data-en="To respond to your enquiries over WhatsApp, phone or email." data-hi="WhatsApp, फ़ोन या ईमेल के माध्यम से आपकी पूछताछ का उत्तर देने के लिए।" data-gu="WhatsApp, ફોન અથવા ઇમેઇલ દ્વારા તમારી પૂછપરછનો જવાબ આપવા માટે.">To respond to your enquiries over WhatsApp, phone or email.</li>
       <li data-en="To remember your language preference for a smoother browsing experience." data-hi="बेहतर ब्राउज़िंग अनुभव के लिए आपकी भाषा प्राथमिकता को याद रखने के लिए।" data-gu="સરળ બ્રાઉઝિંગ અનુભવ માટે તમારી ભાષા પસંદગી યાદ રાખવા માટે.">To remember your language preference for a smoother browsing experience.</li>
@@ -109,34 +112,34 @@
     </ul>
   </div>
 
-  <div id="cookies" style="background: #fff; border: 1px solid #e5ecf5; border-radius: 16px; padding: 32px; margin-bottom: 24px; scroll-margin-top: 96px">
-    <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; margin: 0 0 12px; color: #0a5fd7" data-en="3. Cookie Policy" data-hi="3. कुकी नीति" data-gu="3. કૂકી નીતિ">3. Cookie Policy</h2>
-    <p style="font-size: 15px; line-height: 1.7; color: #3a4a5c; margin: 0 0 16px" data-en="Cookies are small text files stored on your device. We use a minimal set of cookies to make the website work well for you:" data-hi="कुकीज़ आपके डिवाइस पर संग्रहीत छोटी टेक्स्ट फ़ाइलें हैं। हम वेबसाइट को आपके लिए अच्छी तरह से काम करने के लिए कुकीज़ के न्यूनतम सेट का उपयोग करते हैं:" data-gu="કૂકીઝ એ તમારા ડિવાઇસ પર સંગ્રહિત નાની ટેક્સ્ટ ફાઇલો છે. વેબસાઇટ તમારા માટે સારી રીતે કામ કરે તે માટે અમે કૂકીઝનો ન્યૂનતમ સેટ વાપરીએ છીએ:">Cookies are small text files stored on your device. We use a minimal set of cookies to make the website work well for you:</p>
+  <div id="cookies" style="background: var(--sky-card,#fff); border: 1px solid var(--sky-line,#e5ecf5); border-radius: 16px; padding: 32px; margin-bottom: 24px; scroll-margin-top: 96px">
+    <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; margin: 0 0 12px; color: var(--sky-link,#0a5fd7)" data-en="3. Cookie Policy" data-hi="3. कुकी नीति" data-gu="3. કૂકી નીતિ">3. Cookie Policy</h2>
+    <p style="font-size: 15px; line-height: 1.7; color: var(--sky-ink2,#3a4a5c); margin: 0 0 16px" data-en="Cookies are small text files stored on your device. We use a minimal set of cookies to make the website work well for you:" data-hi="कुकीज़ आपके डिवाइस पर संग्रहीत छोटी टेक्स्ट फ़ाइलें हैं। हम वेबसाइट को आपके लिए अच्छी तरह से काम करने के लिए कुकीज़ के न्यूनतम सेट का उपयोग करते हैं:" data-gu="કૂકીઝ એ તમારા ડિવાઇસ પર સંગ્રહિત નાની ટેક્સ્ટ ફાઇલો છે. વેબસાઇટ તમારા માટે સારી રીતે કામ કરે તે માટે અમે કૂકીઝનો ન્યૂનતમ સેટ વાપરીએ છીએ:">Cookies are small text files stored on your device. We use a minimal set of cookies to make the website work well for you:</p>
     <div style="display: grid; gap: 12px">
-      <div style="display: flex; gap: 14px; align-items: flex-start; padding: 16px; background: #f5f9ff; border-radius: 12px">
-        <span style="font-weight: 700; color: #0a5fd7; font-size: 14px; min-width: 120px" data-en="Essential" data-hi="आवश्यक" data-gu="આવશ્યક">Essential</span>
-        <span style="font-size: 14px; line-height: 1.6; color: #3a4a5c" data-en="Required for the website to function, including remembering your cookie consent choice." data-hi="वेबसाइट के कार्य करने के लिए आवश्यक, जिसमें आपकी कुकी सहमति पसंद को याद रखना शामिल है।" data-gu="વેબસાઇટ કાર્ય કરે તે માટે જરૂરી, જેમાં તમારી કૂકી સંમતિ પસંદગી યાદ રાખવાનો સમાવેશ થાય છે.">Required for the website to function, including remembering your cookie consent choice.</span>
+      <div style="display: flex; gap: 14px; align-items: flex-start; padding: 16px; background: var(--sky-page,#f5f9ff); border-radius: 12px">
+        <span style="font-weight: 700; color: var(--sky-link,#0a5fd7); font-size: 14px; min-width: 120px" data-en="Essential" data-hi="आवश्यक" data-gu="આવશ્યક">Essential</span>
+        <span style="font-size: 14px; line-height: 1.6; color: var(--sky-ink2,#3a4a5c)" data-en="Required for the website to function, including remembering your cookie consent choice." data-hi="वेबसाइट के कार्य करने के लिए आवश्यक, जिसमें आपकी कुकी सहमति पसंद को याद रखना शामिल है।" data-gu="વેબસાઇટ કાર્ય કરે તે માટે જરૂરી, જેમાં તમારી કૂકી સંમતિ પસંદગી યાદ રાખવાનો સમાવેશ થાય છે.">Required for the website to function, including remembering your cookie consent choice.</span>
       </div>
-      <div style="display: flex; gap: 14px; align-items: flex-start; padding: 16px; background: #f5f9ff; border-radius: 12px">
-        <span style="font-weight: 700; color: #0a5fd7; font-size: 14px; min-width: 120px" data-en="Preferences" data-hi="प्राथमिकताएं" data-gu="પસંદગીઓ">Preferences</span>
-        <span style="font-size: 14px; line-height: 1.6; color: #3a4a5c" data-en="Remember your selected language (English, Hindi or Gujarati) so you don't have to re-select it." data-hi="आपकी चुनी हुई भाषा (अंग्रेज़ी, हिंदी या गुजराती) को याद रखते हैं ताकि आपको इसे दोबारा चुनना न पड़े।" data-gu="તમે પસંદ કરેલી ભાષા (અંગ્રેજી, હિન્દી કે ગુજરાતી) યાદ રાખે છે જેથી તમારે તે ફરીથી પસંદ કરવી ન પડે.">Remember your selected language (English, Hindi or Gujarati) so you don't have to re-select it.</span>
+      <div style="display: flex; gap: 14px; align-items: flex-start; padding: 16px; background: var(--sky-page,#f5f9ff); border-radius: 12px">
+        <span style="font-weight: 700; color: var(--sky-link,#0a5fd7); font-size: 14px; min-width: 120px" data-en="Preferences" data-hi="प्राथमिकताएं" data-gu="પસંદગીઓ">Preferences</span>
+        <span style="font-size: 14px; line-height: 1.6; color: var(--sky-ink2,#3a4a5c)" data-en="Remember your selected language (English, Hindi or Gujarati) so you don't have to re-select it." data-hi="आपकी चुनी हुई भाषा (अंग्रेज़ी, हिंदी या गुजराती) को याद रखते हैं ताकि आपको इसे दोबारा चुनना न पड़े।" data-gu="તમે પસંદ કરેલી ભાષા (અંગ્રેજી, હિન્દી કે ગુજરાતી) યાદ રાખે છે જેથી તમારે તે ફરીથી પસંદ કરવી ન પડે.">Remember your selected language (English, Hindi or Gujarati) so you don't have to re-select it.</span>
       </div>
     </div>
-    <p style="font-size: 15px; line-height: 1.7; color: #3a4a5c; margin: 16px 0 0" data-en="You can accept or decline non-essential cookies using the banner shown on your first visit. You may also clear cookies at any time through your browser settings." data-hi="आप अपनी पहली विज़िट पर दिखाए गए बैनर का उपयोग करके गैर-आवश्यक कुकीज़ को स्वीकार या अस्वीकार कर सकते हैं। आप अपने ब्राउज़र सेटिंग्स के माध्यम से किसी भी समय कुकीज़ को साफ़ भी कर सकते हैं।" data-gu="તમે તમારી પ્રથમ મુલાકાત વખતે બતાવેલા બેનરનો ઉપયોગ કરીને બિન-આવશ્યક કૂકીઝ સ્વીકારી કે નકારી શકો છો. તમે તમારા બ્રાઉઝર સેટિંગ્સ દ્વારા કોઈપણ સમયે કૂકીઝ સાફ પણ કરી શકો છો.">You can accept or decline non-essential cookies using the banner shown on your first visit. You may also clear cookies at any time through your browser settings.</p>
+    <p style="font-size: 15px; line-height: 1.7; color: var(--sky-ink2,#3a4a5c); margin: 16px 0 0" data-en="You can accept or decline non-essential cookies using the banner shown on your first visit. You may also clear cookies at any time through your browser settings." data-hi="आप अपनी पहली विज़िट पर दिखाए गए बैनर का उपयोग करके गैर-आवश्यक कुकीज़ को स्वीकार या अस्वीकार कर सकते हैं। आप अपने ब्राउज़र सेटिंग्स के माध्यम से किसी भी समय कुकीज़ को साफ़ भी कर सकते हैं।" data-gu="તમે તમારી પ્રથમ મુલાકાત વખતે બતાવેલા બેનરનો ઉપયોગ કરીને બિન-આવશ્યક કૂકીઝ સ્વીકારી કે નકારી શકો છો. તમે તમારા બ્રાઉઝર સેટિંગ્સ દ્વારા કોઈપણ સમયે કૂકીઝ સાફ પણ કરી શકો છો.">You can accept or decline non-essential cookies using the banner shown on your first visit. You may also clear cookies at any time through your browser settings.</p>
   </div>
 
-  <div style="background: #fff; border: 1px solid #e5ecf5; border-radius: 16px; padding: 32px; margin-bottom: 24px">
-    <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; margin: 0 0 12px; color: #0a5fd7" data-en="4. Sharing Your Information" data-hi="4. आपकी जानकारी साझा करना" data-gu="4. તમારી માહિતી શેર કરવી">4. Sharing Your Information</h2>
-    <p style="font-size: 15px; line-height: 1.7; color: #3a4a5c; margin: 0" data-en="We never sell your personal information. We only share details with trusted travel providers (airlines, hotels, transport partners) when it is necessary to arrange the services you have requested." data-hi="हम कभी भी आपकी व्यक्तिगत जानकारी नहीं बेचते। हम केवल विश्वसनीय ट्रैवल प्रदाताओं (एयरलाइंस, होटल, परिवहन भागीदार) के साथ विवरण साझा करते हैं जब आपके द्वारा अनुरोधित सेवाओं की व्यवस्था के लिए यह आवश्यक हो।" data-gu="અમે ક્યારેય તમારી વ્યક્તિગત માહિતી વેચતા નથી. તમે વિનંતી કરેલી સેવાઓ ગોઠવવા માટે જરૂરી હોય ત્યારે જ અમે વિશ્વસનીય ટ્રાવેલ પ્રદાતાઓ (એરલાઇન્સ, હોટેલ, પરિવહન ભાગીદારો) સાથે વિગતો શેર કરીએ છીએ.">We never sell your personal information. We only share details with trusted travel providers (airlines, hotels, transport partners) when it is necessary to arrange the services you have requested.</p>
+  <div style="background: var(--sky-card,#fff); border: 1px solid var(--sky-line,#e5ecf5); border-radius: 16px; padding: 32px; margin-bottom: 24px">
+    <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; margin: 0 0 12px; color: var(--sky-link,#0a5fd7)" data-en="4. Sharing Your Information" data-hi="4. आपकी जानकारी साझा करना" data-gu="4. તમારી માહિતી શેર કરવી">4. Sharing Your Information</h2>
+    <p style="font-size: 15px; line-height: 1.7; color: var(--sky-ink2,#3a4a5c); margin: 0" data-en="We never sell your personal information. We only share details with trusted travel providers (airlines, hotels, transport partners) when it is necessary to arrange the services you have requested." data-hi="हम कभी भी आपकी व्यक्तिगत जानकारी नहीं बेचते। हम केवल विश्वसनीय ट्रैवल प्रदाताओं (एयरलाइंस, होटल, परिवहन भागीदार) के साथ विवरण साझा करते हैं जब आपके द्वारा अनुरोधित सेवाओं की व्यवस्था के लिए यह आवश्यक हो।" data-gu="અમે ક્યારેય તમારી વ્યક્તિગત માહિતી વેચતા નથી. તમે વિનંતી કરેલી સેવાઓ ગોઠવવા માટે જરૂરી હોય ત્યારે જ અમે વિશ્વસનીય ટ્રાવેલ પ્રદાતાઓ (એરલાઇન્સ, હોટેલ, પરિવહન ભાગીદારો) સાથે વિગતો શેર કરીએ છીએ.">We never sell your personal information. We only share details with trusted travel providers (airlines, hotels, transport partners) when it is necessary to arrange the services you have requested.</p>
   </div>
 
-  <div style="background: #fff; border: 1px solid #e5ecf5; border-radius: 16px; padding: 32px; margin-bottom: 24px">
-    <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; margin: 0 0 12px; color: #0a5fd7" data-en="5. Your Rights" data-hi="5. आपके अधिकार" data-gu="5. તમારા અધિકારો">5. Your Rights</h2>
-    <p style="font-size: 15px; line-height: 1.7; color: #3a4a5c; margin: 0" data-en="You can ask us to access, correct or delete the personal information we hold about you at any time. Simply contact us using the details below and we will respond promptly." data-hi="आप किसी भी समय हमसे अपने बारे में रखी गई व्यक्तिगत जानकारी तक पहुंचने, उसे सुधारने या हटाने के लिए कह सकते हैं। बस नीचे दिए गए विवरण का उपयोग करके हमसे संपर्क करें और हम शीघ्र उत्तर देंगे।" data-gu="તમે કોઈપણ સમયે અમને તમારા વિશે રાખેલી વ્યક્તિગત માહિતી ઍક્સેસ કરવા, સુધારવા કે કાઢી નાખવા માટે કહી શકો છો. ફક્ત નીચે આપેલી વિગતોનો ઉપયોગ કરીને અમારો સંપર્ક કરો અને અમે તરત જ જવાબ આપીશું.">You can ask us to access, correct or delete the personal information we hold about you at any time. Simply contact us using the details below and we will respond promptly.</p>
+  <div style="background: var(--sky-card,#fff); border: 1px solid var(--sky-line,#e5ecf5); border-radius: 16px; padding: 32px; margin-bottom: 24px">
+    <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; margin: 0 0 12px; color: var(--sky-link,#0a5fd7)" data-en="5. Your Rights" data-hi="5. आपके अधिकार" data-gu="5. તમારા અધિકારો">5. Your Rights</h2>
+    <p style="font-size: 15px; line-height: 1.7; color: var(--sky-ink2,#3a4a5c); margin: 0" data-en="You can ask us to access, correct or delete the personal information we hold about you at any time. Simply contact us using the details below and we will respond promptly." data-hi="आप किसी भी समय हमसे अपने बारे में रखी गई व्यक्तिगत जानकारी तक पहुंचने, उसे सुधारने या हटाने के लिए कह सकते हैं। बस नीचे दिए गए विवरण का उपयोग करके हमसे संपर्क करें और हम शीघ्र उत्तर देंगे।" data-gu="તમે કોઈપણ સમયે અમને તમારા વિશે રાખેલી વ્યક્તિગત માહિતી ઍક્સેસ કરવા, સુધારવા કે કાઢી નાખવા માટે કહી શકો છો. ફક્ત નીચે આપેલી વિગતોનો ઉપયોગ કરીને અમારો સંપર્ક કરો અને અમે તરત જ જવાબ આપીશું.">You can ask us to access, correct or delete the personal information we hold about you at any time. Simply contact us using the details below and we will respond promptly.</p>
   </div>
 
-  <div style="background: #1a2332; color: #fff; border-radius: 16px; padding: 32px">
-    <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; margin: 0 0 12px; color: #5fc2f0" data-en="6. Contact Us" data-hi="6. हमसे संपर्क करें" data-gu="6. અમારો સંપર્ક કરો">6. Contact Us</h2>
+  <div style="background: var(--sky-band,#1a2332); color: #fff; border-radius: 16px; padding: 32px">
+    <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; margin: 0 0 12px; color: var(--sky-link,#5fc2f0)" data-en="6. Contact Us" data-hi="6. हमसे संपर्क करें" data-gu="6. અમારો સંપર્ક કરો">6. Contact Us</h2>
     <p style="font-size: 15px; line-height: 1.7; color: rgba(255,255,255,.85); margin: 0 0 16px" data-en="If you have any questions about this Privacy & Cookie Policy, please reach out:" data-hi="यदि इस गोपनीयता और कुकी नीति के बारे में आपके कोई प्रश्न हैं, तो कृपया संपर्क करें:" data-gu="જો આ ગોપનીયતા અને કૂકી નીતિ વિશે તમને કોઈ પ્રશ્નો હોય, તો કૃપા કરીને સંપર્ક કરો:">If you have any questions about this Privacy &amp; Cookie Policy, please reach out:</p>
     <div style="display: flex; flex-direction: column; gap: 10px; font-size: 15px">
       <div style="display: flex; align-items: center; gap: 10px; color: rgba(255,255,255,.9)">
@@ -152,7 +155,7 @@
 
 </main>
 
-<footer style="background: #1a2332; color: rgba(255,255,255,.6); padding: 28px 24px; text-align: center; font-size: 13px">
+<footer style="background: var(--sky-band,#1a2332); color: rgba(255,255,255,.6); padding: 28px 24px; text-align: center; font-size: 13px">
   <p style="margin: 0" data-en="© 2026 Skyline Travel Planner. No payments are processed on this website. We connect you with official travel providers." data-hi="© 2026 Skyline Travel Planner। इस वेबसाइट पर कोई भुगतान संसाधित नहीं किया जाता। हम आपको आधिकारिक ट्रैवल प्रदाताओं से जोड़ते हैं।" data-gu="© 2026 Skyline Travel Planner. આ વેબસાઇટ પર કોઈ ચુકવણી પ્રોસેસ થતી નથી. અમે તમને અધિકૃત ટ્રાવેલ પ્રદાતાઓ સાથે જોડીએ છીએ.">© 2026 Skyline Travel Planner. No payments are processed on this website. We connect you with official travel providers.</p>
 </footer>
 
@@ -190,7 +193,7 @@ class Component extends DCLogic {
       ].map((o) => ({
         name: o.name,
         mark: this.state.lang === o.code ? '✓' : '',
-        style: this.state.lang === o.code ? { background: '#eaf3ff', color: '#0a5fd7', fontWeight: 700 } : {},
+        style: this.state.lang === o.code ? { background: 'var(--sky-tint,#eaf3ff)', color: 'var(--sky-link,#0a5fd7)', fontWeight: 700 } : {},
         pick: () => {
           try { if (document.activeElement) document.activeElement.blur(); } catch (e) {}
           try { localStorage.setItem('skyline_lang', o.code); } catch (e) {} this.setState({ lang: o.code });

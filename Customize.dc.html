@@ -16,6 +16,8 @@
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="dns-prefetch" href="https://unpkg.com">
 <link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
 <script src="fest.js"></script>
 <script src="./support.js"></script>
 </head>
@@ -27,26 +29,26 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@500;600;700&family=Noto+Sans+Gujarati:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box}
-  body{margin:0;background:linear-gradient(180deg, #e9f2fb 0%, #f5efe6 45%, #f3ede3 100%);background-attachment:fixed;color:#0B2440;font-family:'Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased}
+  body{margin:0;background:var(--sky-page,linear-gradient(180deg, #e9f2fb 0%, #f5efe6 45%, #f3ede3 100%));background-attachment:fixed;color:var(--sky-ink,#0B2440);font-family:'Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased}
   a{text-decoration:none;color:inherit}
   /* Language dropdown (opens on hover/focus; animated fade + slide) */
   .sky-langwrap{position:relative}
-  .sky-langmenu{position:absolute;top:calc(100% + 8px);right:0;z-index:3000;min-width:172px;background:#fff;border:1px solid #E4ECF3;border-radius:12px;box-shadow:0 18px 40px -16px rgba(10,95,215,.45);padding:6px;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.96);transform-origin:top right;transition:opacity .18s ease .25s,transform .18s cubic-bezier(.2,.8,.2,1) .25s,visibility 0s linear .43s}
+  .sky-langmenu{position:absolute;top:calc(100% + 8px);right:0;z-index:3000;min-width:172px;background:var(--sky-card,#fff);border:1px solid var(--sky-line,#E4ECF3);border-radius:12px;box-shadow:0 18px 40px -16px rgba(10,95,215,.45);padding:6px;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.96);transform-origin:top right;transition:opacity .18s ease .25s,transform .18s cubic-bezier(.2,.8,.2,1) .25s,visibility 0s linear .43s}
   /* invisible bridge over the button→menu gap so hover isn't lost in transit */
   .sky-langmenu::before{content:'';position:absolute;top:-12px;left:-8px;right:-8px;height:12px}
   .sky-langwrap:hover .sky-langmenu,.sky-langwrap:focus-within .sky-langmenu{opacity:1;visibility:visible;transform:translateY(0) scale(1);transition:opacity .22s ease,transform .22s cubic-bezier(.2,.8,.2,1)}
   .sky-caret{transition:transform .25s ease}
   .sky-langwrap:hover .sky-caret,.sky-langwrap:focus-within .sky-caret{transform:rotate(180deg)}
-  .sky-langitem{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:none;background:transparent;cursor:pointer;font-family:inherit;font-weight:600;font-size:13.5px;color:#0B2440;padding:9px 12px;border-radius:8px;text-align:left;transition:background .15s,color .15s}
-  .sky-langitem:hover{background:#EAF5FD;color:#0A84D6}
+  .sky-langitem{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:none;background:transparent;cursor:pointer;font-family:inherit;font-weight:600;font-size:13.5px;color:var(--sky-ink,#0B2440);padding:9px 12px;border-radius:8px;text-align:left;transition:background .15s,color .15s}
+  .sky-langitem:hover{background:var(--sky-tint,#EAF5FD);color:var(--sky-link,#0A84D6)}
   @media (prefers-reduced-motion: reduce){ .sky-langmenu,.sky-caret{transition:none} }
   .opt{transition:border-color .18s,background .18s,transform .18s}
-  .opt:hover{border-color:#9FCBEC !important}
+  .opt:hover{border-color:var(--sky-accent,#9FCBEC) !important}
   .cbtn:hover{transform:translateY(-2px)}
   .cbtn{transition:transform .2s,box-shadow .2s,background .2s}
-  input::placeholder{color:#9AB3C7}
-  .fin:focus{border-color:#0A84D6 !important}
-  .sug:hover{background:#EAF5FD !important}
+  input::placeholder{color:var(--sky-muted,#9AB3C7)}
+  .fin:focus{border-color:var(--sky-accent,#0A84D6) !important}
+  .sug:hover{background:var(--sky-tint,#EAF5FD) !important}
   .sug:last-child{border-bottom:0 !important}
     /* Phone header (2026-09-26): at phone width nothing in the header may be wider than the screen - an
        overflowing header widened the whole page, so it scrolled sideways and fixed buttons sat off-screen.
@@ -90,14 +92,15 @@
     <x-import component-from-global-scope="image-slot" from="./image-slot.js" id="__loader" hint-size="0,0"></x-import>
   </div>
 
-  <header style="background:#fff;border-bottom:1px solid #E4ECF3">
+  <header style="background:var(--sky-card,#fff);border-bottom:1px solid var(--sky-line,#E4ECF3)">
     <div class="skh-row skh-wrap" style="max-width:1080px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:20px">
       <a href="index.html" style="display:flex;align-items:center;gap:11px;flex-shrink:0">
         <img class="skh-logo" src="images/skyline-logo-gold.webp" alt="Skyline Travel Planner" style="height:48px;width:auto;display:block" />
       </a>
       <div style="margin-left:auto;display:flex;align-items:center;gap:12px">
+        <button type="button" class="sky-theme-btn" title="Theme" aria-label="Choose a colour theme" aria-haspopup="menu"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.3 0 2-.9 2-1.9 0-1.2-.9-1.6-.9-2.6 0-.9.7-1.5 1.7-1.5H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="7.8" cy="11.5" r="1.2" fill="currentColor"/><circle cx="11" cy="7.5" r="1.2" fill="currentColor"/><circle cx="15.7" cy="8.3" r="1.2" fill="currentColor"/></svg></button>
         <div class="sky-langwrap">
-          <button aria-haspopup="true" style="display:flex;align-items:center;gap:7px;border:1px solid #E4ECF3;background:#fff;cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;color:#0B2440;height:38px;padding:0 14px;border-radius:10px">
+          <button aria-haspopup="true" style="display:flex;align-items:center;gap:7px;border:1px solid var(--sky-line,#E4ECF3);background:var(--sky-card,#fff);cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;color:var(--sky-ink,#0B2440);height:38px;padding:0 14px;border-radius:10px">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z" stroke="currentColor" stroke-width="1.8"/></svg>
             {{ langLabel }}
             <svg class="sky-caret" width="12" height="12" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -111,7 +114,7 @@
             </sc-for>
           </div>
         </div>
-        <a href="index.html" style="font-size:13.5px;font-weight:600;color:#5C6F80" data-en="← Back to site" data-hi="← साइट पर वापस" data-gu="← સાઇટ પર પાછા">← Back to site</a>
+        <a class="sky-back" href="index.html" style="font-size:13.5px;font-weight:600;color:var(--sky-muted,#5C6F80)" data-en="← Back to site" data-hi="← साइट पर वापस" data-gu="← સાઇટ પર પાછા">← Back to site</a>
       </div>
     </div>
   </header>
@@ -120,7 +123,7 @@
   <sc-if value="{{ formView }}" hint-placeholder-val="{{ true }}">
 
   <!-- vibrant hero -->
-  <section class="skc-hero" style="background:linear-gradient(135deg,#0A84D6 0%,#2AA7E6 50%,#34C3F0 100%);color:#fff;padding:40px 28px 46px;position:relative;overflow:hidden">
+  <section class="skc-hero" style="background:var(--sky-panel,linear-gradient(135deg,#0A84D6 0%,#2AA7E6 50%,#34C3F0 100%));color:#fff;padding:40px 28px 46px;position:relative;overflow:hidden">
     <div style="max-width:1080px;margin:0 auto;position:relative;z-index:1">
       <span style="display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);padding:6px 14px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.03em" data-en="✨ Free custom itinerary & quote" data-hi="✨ मुफ़्त कस्टम यात्रा-योजना और कोटेशन" data-gu="✨ મફત કસ્ટમ પ્રવાસ યોજના અને ભાવપત્રક">✨ Free custom itinerary &amp; quote</span>
       <h1 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:42px;line-height:1.05;letter-spacing:-.02em;margin:16px 0 8px;text-shadow:0 2px 20px rgba(0,0,0,.15)" data-en="Build Your Trip" data-hi="अपनी यात्रा बनाएं" data-gu="તમારી સફર બનાવો">Build Your Trip</h1>
@@ -134,7 +137,7 @@
 
     <!-- step rail -->
     <aside class="skc-rail" style="position:sticky;top:24px">
-      <div style="font-size:12px;font-weight:800;color:#0A84D6;letter-spacing:.06em;text-transform:uppercase;margin-bottom:16px" data-en="Your progress" data-hi="आपकी प्रगति" data-gu="તમારી પ્રગતિ">Your progress</div>
+      <div style="font-size:12px;font-weight:800;color:var(--sky-link,#0A84D6);letter-spacing:.06em;text-transform:uppercase;margin-bottom:16px" data-en="Your progress" data-hi="आपकी प्रगति" data-gu="તમારી પ્રગતિ">Your progress</div>
       <div class="skc-steps" style="display:flex;flex-direction:column;gap:2px">
         <sc-for list="{{ nav }}" as="s" hint-placeholder-count="10">
           <button onClick="{{ s.go }}" style="display:flex;align-items:center;gap:11px;text-align:left;cursor:pointer;border:0;background:{{ s.bg }};font-family:inherit;padding:9px 12px;border-radius:11px">
@@ -146,13 +149,13 @@
     </aside>
 
     <!-- step panel -->
-    <div class="skc-panel" style="background:#fff;border:1px solid #E4ECF3;border-radius:22px;padding:30px 32px;box-shadow:0 26px 56px -40px rgba(7,59,102,.5);min-height:440px;display:flex;flex-direction:column">
+    <div class="skc-panel" style="background:var(--sky-card,#fff);border:1px solid var(--sky-line,#E4ECF3);border-radius:22px;padding:30px 32px;box-shadow:0 26px 56px -40px rgba(7,59,102,.5);min-height:440px;display:flex;flex-direction:column">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
-        <span style="font-size:12px;font-weight:800;color:#0A84D6;letter-spacing:.05em;text-transform:uppercase">{{ cur.kicker }}</span>
-        <span style="font-size:12px;font-weight:700;color:#9AB3C7">{{ cur.counter }}</span>
+        <span style="font-size:12px;font-weight:800;color:var(--sky-link,#0A84D6);letter-spacing:.05em;text-transform:uppercase">{{ cur.kicker }}</span>
+        <span style="font-size:12px;font-weight:700;color:var(--sky-muted,#9AB3C7)">{{ cur.counter }}</span>
       </div>
       <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:26px;letter-spacing:-.01em;margin:2px 0 4px">{{ cur.title }}</h2>
-      <p style="font-size:14px;color:#5C6F80;margin:0 0 22px">{{ cur.subtitle }}</p>
+      <p style="font-size:14px;color:var(--sky-muted,#5C6F80);margin:0 0 22px">{{ cur.subtitle }}</p>
 
       <div style="flex:1">
         <!-- choice chips -->
@@ -173,52 +176,52 @@
         <!-- departure -->
         <sc-if value="{{ cur.isDeparture }}" hint-placeholder-val="{{ false }}">
           <div class="skc-2col" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;max-width:520px">
-            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:#3A4D5E;grid-column:span 2;position:relative"><span data-en="Departure city" data-hi="प्रस्थान शहर" data-gu="પ્રસ્થાન શહેર">Departure city</span>
-              <input ref="{{ depCityEl }}" class="fin" data-field="depCity" onInput="{{ onInput }}" autocomplete="off" placeholder="Type a city — e.g. P for Pune, Patna…" data-en-ph="Type a city — e.g. P for Pune, Patna…" data-hi-ph="शहर टाइप करें — जैसे P से पुणे, पटना…" data-gu-ph="શહેર ટાઇપ કરો — દા.ત. P થી પુણે, પટના…" style="border:1.5px solid #E4ECF3;border-radius:11px;padding:12px 14px;font-family:inherit;font-size:14px;outline:none;font-weight:500" />
+            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:var(--sky-ink2,#3A4D5E);grid-column:span 2;position:relative"><span data-en="Departure city" data-hi="प्रस्थान शहर" data-gu="પ્રસ્થાન શહેર">Departure city</span>
+              <input ref="{{ depCityEl }}" class="fin" data-field="depCity" onInput="{{ onInput }}" autocomplete="off" placeholder="Type a city — e.g. P for Pune, Patna…" data-en-ph="Type a city — e.g. P for Pune, Patna…" data-hi-ph="शहर टाइप करें — जैसे P से पुणे, पटना…" data-gu-ph="શહેર ટાઇપ કરો — દા.ત. P થી પુણે, પટના…" style="border:1.5px solid var(--sky-line,#E4ECF3);border-radius:11px;padding:12px 14px;font-family:inherit;font-size:14px;outline:none;font-weight:500" />
               <sc-if value="{{ showDepSug }}" hint-placeholder-val="{{ false }}">
-                <div style="position:absolute;top:100%;left:0;right:0;z-index:60;background:#fff;border:1.5px solid #E4ECF3;border-radius:11px;box-shadow:0 14px 32px -10px rgba(7,59,102,.4);margin-top:5px;max-height:246px;overflow-y:auto">
+                <div style="position:absolute;top:100%;left:0;right:0;z-index:60;background:var(--sky-card,#fff);border:1.5px solid var(--sky-line,#E4ECF3);border-radius:11px;box-shadow:0 14px 32px -10px rgba(7,59,102,.4);margin-top:5px;max-height:246px;overflow-y:auto">
                   <sc-for list="{{ depSuggestions }}" as="a" hint-placeholder-count="0">
-                    <div class="sug" onClick="{{ a.pick }}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;cursor:pointer;font-size:14px;font-weight:500;color:#1B2F40;border-bottom:1px solid #F0F4F7;transition:background .12s">
-                      <span>✈️ {{ a.city }}</span><span style="color:#9AB3C7;font-weight:800;font-size:11.5px;letter-spacing:.03em">{{ a.code }}</span>
+                    <div class="sug" onClick="{{ a.pick }}" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;cursor:pointer;font-size:14px;font-weight:500;color:var(--sky-ink,#1B2F40);border-bottom:1px solid var(--sky-line,#F0F4F7);transition:background .12s">
+                      <span>✈️ {{ a.city }}</span><span style="color:var(--sky-muted,#9AB3C7);font-weight:800;font-size:11.5px;letter-spacing:.03em">{{ a.code }}</span>
                     </div>
                   </sc-for>
                 </div>
               </sc-if></label>
-            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:#3A4D5E;position:relative"><span data-en="Departure date" data-hi="प्रस्थान तिथि" data-gu="પ્રસ્થાન તારીખ">Departure date</span>
-              <div onClick="{{ openDepCal }}" style="border:1.5px solid #E4ECF3;border-radius:11px;padding:0 14px;height:45px;font-size:14px;font-weight:500;cursor:pointer;color:{{ depDateColor }};display:flex;align-items:center;justify-content:space-between;gap:8px">{{ depDateText }}<span style="font-size:15px">📅</span></div>
+            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:var(--sky-ink2,#3A4D5E);position:relative"><span data-en="Departure date" data-hi="प्रस्थान तिथि" data-gu="પ્રસ્થાન તારીખ">Departure date</span>
+              <div onClick="{{ openDepCal }}" style="border:1.5px solid var(--sky-line,#E4ECF3);border-radius:11px;padding:0 14px;height:45px;font-size:14px;font-weight:500;cursor:pointer;color:{{ depDateColor }};display:flex;align-items:center;justify-content:space-between;gap:8px">{{ depDateText }}<span style="font-size:15px">📅</span></div>
               <sc-if value="{{ showDepCal }}" hint-placeholder-val="{{ false }}">
-                <div style="position:absolute;top:100%;left:0;z-index:70;margin-top:6px;background:#fff;border:1.5px solid #E4ECF3;border-radius:14px;box-shadow:0 18px 42px -12px rgba(7,59,102,.5);padding:12px;width:290px;max-width:calc(100vw - 60px)">
+                <div style="position:absolute;top:100%;left:0;z-index:70;margin-top:6px;background:var(--sky-card,#fff);border:1.5px solid var(--sky-line,#E4ECF3);border-radius:14px;box-shadow:0 18px 42px -12px rgba(7,59,102,.5);padding:12px;width:290px;max-width:calc(100vw - 60px)">
                   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-                    <button type="button" onClick="{{ cal.prev }}" style="width:30px;height:30px;border-radius:8px;border:1.5px solid #E4ECF3;background:#fff;cursor:{{ cal.prevCursor }};color:{{ cal.prevColor }};font-size:16px;font-weight:800">‹</button>
-                    <span style="font-weight:800;font-size:14px;color:#0B2440">{{ cal.label }}</span>
-                    <button type="button" onClick="{{ cal.next }}" style="width:30px;height:30px;border-radius:8px;border:1.5px solid #E4ECF3;background:#fff;cursor:{{ cal.nextCursor }};color:{{ cal.nextColor }};font-size:16px;font-weight:800">›</button>
+                    <button type="button" onClick="{{ cal.prev }}" style="width:30px;height:30px;border-radius:8px;border:1.5px solid var(--sky-line,#E4ECF3);background:var(--sky-card,#fff);cursor:{{ cal.prevCursor }};color:{{ cal.prevColor }};font-size:16px;font-weight:800">‹</button>
+                    <span style="font-weight:800;font-size:14px;color:var(--sky-ink,#0B2440)">{{ cal.label }}</span>
+                    <button type="button" onClick="{{ cal.next }}" style="width:30px;height:30px;border-radius:8px;border:1.5px solid var(--sky-line,#E4ECF3);background:var(--sky-card,#fff);cursor:{{ cal.nextCursor }};color:{{ cal.nextColor }};font-size:16px;font-weight:800">›</button>
                   </div>
                   <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px">
-                    <sc-for list="{{ cal.dows }}" as="w" hint-placeholder-count="7"><span style="text-align:center;font-size:10.5px;font-weight:800;color:#9AB3C7">{{ w }}</span></sc-for>
+                    <sc-for list="{{ cal.dows }}" as="w" hint-placeholder-count="7"><span style="text-align:center;font-size:10.5px;font-weight:800;color:var(--sky-muted,#9AB3C7)">{{ w }}</span></sc-for>
                   </div>
                   <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">
                     <sc-for list="{{ cal.cells }}" as="c" hint-placeholder-count="35"><div onClick="{{ c.pick }}" style="height:32px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;border-radius:8px;background:{{ c.bg }};color:{{ c.color }};cursor:{{ c.cursor }}">{{ c.label }}</div></sc-for>
                   </div>
                 </div>
               </sc-if></label>
-            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:#3A4D5E;position:relative"><span data-en="Return date" data-hi="वापसी तिथि" data-gu="પરત તારીખ">Return date</span>
-              <div onClick="{{ openRetCal }}" style="border:1.5px solid #E4ECF3;border-radius:11px;padding:0 14px;height:45px;font-size:14px;font-weight:500;cursor:pointer;color:{{ retDateColor }};display:flex;align-items:center;justify-content:space-between;gap:8px">{{ retDateText }}<span style="font-size:15px">📅</span></div>
+            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:var(--sky-ink2,#3A4D5E);position:relative"><span data-en="Return date" data-hi="वापसी तिथि" data-gu="પરત તારીખ">Return date</span>
+              <div onClick="{{ openRetCal }}" style="border:1.5px solid var(--sky-line,#E4ECF3);border-radius:11px;padding:0 14px;height:45px;font-size:14px;font-weight:500;cursor:pointer;color:{{ retDateColor }};display:flex;align-items:center;justify-content:space-between;gap:8px">{{ retDateText }}<span style="font-size:15px">📅</span></div>
               <sc-if value="{{ showRetCal }}" hint-placeholder-val="{{ false }}">
-                <div style="position:absolute;top:100%;left:0;z-index:70;margin-top:6px;background:#fff;border:1.5px solid #E4ECF3;border-radius:14px;box-shadow:0 18px 42px -12px rgba(7,59,102,.5);padding:12px;width:290px;max-width:calc(100vw - 60px)">
+                <div style="position:absolute;top:100%;left:0;z-index:70;margin-top:6px;background:var(--sky-card,#fff);border:1.5px solid var(--sky-line,#E4ECF3);border-radius:14px;box-shadow:0 18px 42px -12px rgba(7,59,102,.5);padding:12px;width:290px;max-width:calc(100vw - 60px)">
                   <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
-                    <button type="button" onClick="{{ cal.prev }}" style="width:30px;height:30px;border-radius:8px;border:1.5px solid #E4ECF3;background:#fff;cursor:{{ cal.prevCursor }};color:{{ cal.prevColor }};font-size:16px;font-weight:800">‹</button>
-                    <span style="font-weight:800;font-size:14px;color:#0B2440">{{ cal.label }}</span>
-                    <button type="button" onClick="{{ cal.next }}" style="width:30px;height:30px;border-radius:8px;border:1.5px solid #E4ECF3;background:#fff;cursor:{{ cal.nextCursor }};color:{{ cal.nextColor }};font-size:16px;font-weight:800">›</button>
+                    <button type="button" onClick="{{ cal.prev }}" style="width:30px;height:30px;border-radius:8px;border:1.5px solid var(--sky-line,#E4ECF3);background:var(--sky-card,#fff);cursor:{{ cal.prevCursor }};color:{{ cal.prevColor }};font-size:16px;font-weight:800">‹</button>
+                    <span style="font-weight:800;font-size:14px;color:var(--sky-ink,#0B2440)">{{ cal.label }}</span>
+                    <button type="button" onClick="{{ cal.next }}" style="width:30px;height:30px;border-radius:8px;border:1.5px solid var(--sky-line,#E4ECF3);background:var(--sky-card,#fff);cursor:{{ cal.nextCursor }};color:{{ cal.nextColor }};font-size:16px;font-weight:800">›</button>
                   </div>
                   <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px">
-                    <sc-for list="{{ cal.dows }}" as="w" hint-placeholder-count="7"><span style="text-align:center;font-size:10.5px;font-weight:800;color:#9AB3C7">{{ w }}</span></sc-for>
+                    <sc-for list="{{ cal.dows }}" as="w" hint-placeholder-count="7"><span style="text-align:center;font-size:10.5px;font-weight:800;color:var(--sky-muted,#9AB3C7)">{{ w }}</span></sc-for>
                   </div>
                   <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px">
                     <sc-for list="{{ cal.cells }}" as="c" hint-placeholder-count="35"><div onClick="{{ c.pick }}" style="height:32px;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;border-radius:8px;background:{{ c.bg }};color:{{ c.color }};cursor:{{ c.cursor }}">{{ c.label }}</div></sc-for>
                   </div>
                 </div>
               </sc-if></label>
-            <label style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:#3A4D5E;grid-column:span 2;cursor:pointer;margin-top:2px">
+            <label style="display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--sky-ink2,#3A4D5E);grid-column:span 2;cursor:pointer;margin-top:2px">
               <input type="checkbox" data-field="flexible" onChange="{{ onCheck }}" style="width:18px;height:18px;accent-color:#0A84D6" /> <span data-en="My dates are flexible (±3 days)" data-hi="मेरी तिथियां लचीली हैं (±3 दिन)" data-gu="મારી તારીખો લવચીક છે (±3 દિવસ)">My dates are flexible (±3 days)</span></label>
           </div>
         </sc-if>
@@ -227,12 +230,12 @@
         <sc-if value="{{ cur.isTravellers }}" hint-placeholder-val="{{ false }}">
           <div class="skc-2col" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;max-width:520px">
             <sc-for list="{{ counters }}" as="c" hint-placeholder-count="4">
-              <div style="display:flex;align-items:center;justify-content:space-between;border:1.5px solid #E4ECF3;border-radius:13px;padding:12px 14px">
-                <div><div style="font-weight:700;font-size:14px">{{ c.label }}</div><div style="font-size:11.5px;color:#9AB3C7">{{ c.hint }}</div></div>
+              <div style="display:flex;align-items:center;justify-content:space-between;border:1.5px solid var(--sky-line,#E4ECF3);border-radius:13px;padding:12px 14px">
+                <div><div style="font-weight:700;font-size:14px">{{ c.label }}</div><div style="font-size:11.5px;color:var(--sky-muted,#9AB3C7)">{{ c.hint }}</div></div>
                 <div style="display:flex;align-items:center;gap:12px">
-                  <button onClick="{{ c.dec }}" style="width:30px;height:30px;border-radius:9px;border:1.5px solid #E4ECF3;background:#fff;cursor:pointer;font-size:17px;font-weight:700;color:#0A84D6">−</button>
+                  <button onClick="{{ c.dec }}" style="width:30px;height:30px;border-radius:9px;border:1.5px solid var(--sky-line,#E4ECF3);background:var(--sky-card,#fff);cursor:pointer;font-size:17px;font-weight:700;color:var(--sky-link,#0A84D6)">−</button>
                   <span style="font-weight:800;font-size:16px;width:18px;text-align:center">{{ c.value }}</span>
-                  <button onClick="{{ c.inc }}" style="width:30px;height:30px;border-radius:9px;border:1.5px solid #E4ECF3;background:#fff;cursor:pointer;font-size:17px;font-weight:700;color:#0A84D6">+</button>
+                  <button onClick="{{ c.inc }}" style="width:30px;height:30px;border-radius:9px;border:1.5px solid var(--sky-line,#E4ECF3);background:var(--sky-card,#fff);cursor:pointer;font-size:17px;font-weight:700;color:var(--sky-link,#0A84D6)">+</button>
                 </div>
               </div>
             </sc-for>
@@ -242,33 +245,33 @@
         <!-- contact -->
         <sc-if value="{{ cur.isContact }}" hint-placeholder-val="{{ false }}">
           <div class="skc-2col" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;max-width:560px">
-            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:#3A4D5E;grid-column:span 2"><span data-en="Name" data-hi="नाम" data-gu="નામ">Name</span>
-              <input class="fin" data-field="name" onInput="{{ onInput }}" placeholder="Your full name" data-en-ph="Your full name" data-hi-ph="आपका पूरा नाम" data-gu-ph="તમારું પૂરું નામ" style="border:1.5px solid #E4ECF3;border-radius:11px;padding:12px 14px;font-family:inherit;font-size:14px;outline:none;font-weight:500" /></label>
-            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:#3A4D5E"><span data-en="Mobile / WhatsApp" data-hi="मोबाइल / WhatsApp" data-gu="મોબાઇલ / WhatsApp">Mobile / WhatsApp</span>
-              <input class="fin" data-field="phone" onInput="{{ onInput }}" placeholder="+91 ..." style="border:1.5px solid #E4ECF3;border-radius:11px;padding:12px 14px;font-family:inherit;font-size:14px;outline:none;font-weight:500" /></label>
-            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:#3A4D5E"><span data-en="Email" data-hi="ईमेल" data-gu="ઇમેઇલ">Email</span>
-              <input class="fin" data-field="email" onInput="{{ onInput }}" placeholder="you@email.com" style="border:1.5px solid #E4ECF3;border-radius:11px;padding:12px 14px;font-family:inherit;font-size:14px;outline:none;font-weight:500" /></label>
-            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:#3A4D5E;grid-column:span 2"><span data-en="Anything else? (optional)" data-hi="और कुछ? (वैकल्पिक)" data-gu="બીજું કંઈ? (વૈકલ્પિક)">Anything else? (optional)</span>
-              <textarea class="fin" data-field="notes" onInput="{{ onInput }}" placeholder="Special occasions, must-see places, dietary needs…" data-en-ph="Special occasions, must-see places, dietary needs…" data-hi-ph="विशेष अवसर, ज़रूर देखने योग्य स्थान, भोजन संबंधी ज़रूरतें…" data-gu-ph="ખાસ પ્રસંગો, અવશ્ય જોવાલાયક સ્થળો, આહાર જરૂરિયાતો…" rows="3" style="border:1.5px solid #E4ECF3;border-radius:11px;padding:12px 14px;font-family:inherit;font-size:14px;outline:none;resize:vertical;font-weight:500"></textarea></label>
+            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:var(--sky-ink2,#3A4D5E);grid-column:span 2"><span data-en="Name" data-hi="नाम" data-gu="નામ">Name</span>
+              <input class="fin" data-field="name" onInput="{{ onInput }}" placeholder="Your full name" data-en-ph="Your full name" data-hi-ph="आपका पूरा नाम" data-gu-ph="તમારું પૂરું નામ" style="border:1.5px solid var(--sky-line,#E4ECF3);border-radius:11px;padding:12px 14px;font-family:inherit;font-size:14px;outline:none;font-weight:500" /></label>
+            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:var(--sky-ink2,#3A4D5E)"><span data-en="Mobile / WhatsApp" data-hi="मोबाइल / WhatsApp" data-gu="મોબાઇલ / WhatsApp">Mobile / WhatsApp</span>
+              <input class="fin" data-field="phone" onInput="{{ onInput }}" placeholder="+91 ..." style="border:1.5px solid var(--sky-line,#E4ECF3);border-radius:11px;padding:12px 14px;font-family:inherit;font-size:14px;outline:none;font-weight:500" /></label>
+            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:var(--sky-ink2,#3A4D5E)"><span data-en="Email" data-hi="ईमेल" data-gu="ઇમેઇલ">Email</span>
+              <input class="fin" data-field="email" onInput="{{ onInput }}" placeholder="you@email.com" style="border:1.5px solid var(--sky-line,#E4ECF3);border-radius:11px;padding:12px 14px;font-family:inherit;font-size:14px;outline:none;font-weight:500" /></label>
+            <label style="display:flex;flex-direction:column;gap:7px;font-size:13px;font-weight:700;color:var(--sky-ink2,#3A4D5E);grid-column:span 2"><span data-en="Anything else? (optional)" data-hi="और कुछ? (वैकल्पिक)" data-gu="બીજું કંઈ? (વૈકલ્પિક)">Anything else? (optional)</span>
+              <textarea class="fin" data-field="notes" onInput="{{ onInput }}" placeholder="Special occasions, must-see places, dietary needs…" data-en-ph="Special occasions, must-see places, dietary needs…" data-hi-ph="विशेष अवसर, ज़रूर देखने योग्य स्थान, भोजन संबंधी ज़रूरतें…" data-gu-ph="ખાસ પ્રસંગો, અવશ્ય જોવાલાયક સ્થળો, આહાર જરૂરિયાતો…" rows="3" style="border:1.5px solid var(--sky-line,#E4ECF3);border-radius:11px;padding:12px 14px;font-family:inherit;font-size:14px;outline:none;resize:vertical;font-weight:500"></textarea></label>
             <div style="grid-column:span 2;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-              <span style="font-size:13px;font-weight:700;color:#3A4D5E" data-en="Preferred contact:" data-hi="संपर्क का पसंदीदा तरीका:" data-gu="સંપર્કની પસંદગી:">Preferred contact:</span>
+              <span style="font-size:13px;font-weight:700;color:var(--sky-ink2,#3A4D5E)" data-en="Preferred contact:" data-hi="संपर्क का पसंदीदा तरीका:" data-gu="સંપર્કની પસંદગી:">Preferred contact:</span>
               <sc-for list="{{ contactPrefs }}" as="p" hint-placeholder-count="3">
                 <button class="opt" onClick="{{ p.toggle }}" style="cursor:pointer;font-family:inherit;font-weight:600;font-size:13px;color:{{ p.color }};border:1.5px solid {{ p.border }};background:{{ p.bg }};padding:9px 14px;border-radius:999px">{{ p.label }}</button>
               </sc-for>
             </div>
-            <div style="grid-column:span 2;display:flex;gap:9px;align-items:flex-start;background:#F4F8FB;border-radius:12px;padding:13px 15px;font-size:12px;color:#5C6F80;line-height:1.5">
-              <span style="color:#1DA66B;font-size:15px">🔒</span> <span data-en="We only ask for contact details. Never share card, bank, Aadhaar or passport details here. Submitting this form does not create or confirm a booking." data-hi="हम केवल संपर्क विवरण मांगते हैं। यहां कार्ड, बैंक, आधार या पासपोर्ट विवरण कभी साझा न करें। यह फ़ॉर्म भरने से कोई बुकिंग नहीं बनती और न ही उसकी पुष्टि होती है।" data-gu="અમે ફક્ત સંપર્ક વિગતો પૂછીએ છીએ. અહીં કાર્ડ, બેંક, આધાર કે પાસપોર્ટ વિગતો ક્યારેય શેર કરશો નહીં. આ ફોર્મ ભરવાથી કોઈ બુકિંગ થતી કે પુષ્ટ થતી નથી.">We only ask for contact details. Never share card, bank, Aadhaar or passport details here. Submitting this form does not create or confirm a booking.</span></div>
+            <div style="grid-column:span 2;display:flex;gap:9px;align-items:flex-start;background:var(--sky-tint,#F4F8FB);border-radius:12px;padding:13px 15px;font-size:12px;color:var(--sky-muted,#5C6F80);line-height:1.5">
+              <span style="color:var(--sky-ok,#1DA66B);font-size:15px">🔒</span> <span data-en="We only ask for contact details. Never share card, bank, Aadhaar or passport details here. Submitting this form does not create or confirm a booking." data-hi="हम केवल संपर्क विवरण मांगते हैं। यहां कार्ड, बैंक, आधार या पासपोर्ट विवरण कभी साझा न करें। यह फ़ॉर्म भरने से कोई बुकिंग नहीं बनती और न ही उसकी पुष्टि होती है।" data-gu="અમે ફક્ત સંપર્ક વિગતો પૂછીએ છીએ. અહીં કાર્ડ, બેંક, આધાર કે પાસપોર્ટ વિગતો ક્યારેય શેર કરશો નહીં. આ ફોર્મ ભરવાથી કોઈ બુકિંગ થતી કે પુષ્ટ થતી નથી.">We only ask for contact details. Never share card, bank, Aadhaar or passport details here. Submitting this form does not create or confirm a booking.</span></div>
           </div>
         </sc-if>
       </div>
 
       <!-- validation error -->
       <sc-if value="{{ hasError }}" hint-placeholder-val="{{ false }}">
-        <div style="margin-top:16px;background:#FDECEC;border:1px solid #F5C2C2;color:#B4232A;font-size:13px;font-weight:600;padding:11px 14px;border-radius:10px">{{ errorMsg }}</div>
+        <div style="margin-top:16px;background:var(--sky-bad,#FDECEC);border:1px solid var(--sky-badline,#F5C2C2);color:var(--sky-err,#B4232A);font-size:13px;font-weight:600;padding:11px 14px;border-radius:10px">{{ errorMsg }}</div>
       </sc-if>
 
       <!-- nav buttons -->
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:26px;padding-top:22px;border-top:1px solid #F0F4F7">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:26px;padding-top:22px;border-top:1px solid var(--sky-line,#F0F4F7)">
         <button onClick="{{ prev }}" style="cursor:pointer;font-family:inherit;font-weight:700;font-size:14px;color:{{ backColor }};background:transparent;border:0;padding:10px 4px" data-en="← Back" data-hi="← पीछे" data-gu="← પાછળ">← Back</button>
         <sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
           <button onClick="{{ submit }}" class="cbtn" style="cursor:pointer;font-family:inherit;font-weight:800;font-size:15px;color:#fff;background:#FF6A3D;border:0;padding:14px 28px;border-radius:13px;box-shadow:0 14px 28px -12px rgba(255,106,61,.7)" data-en="Submit enquiry" data-hi="अनुरोध भेजें" data-gu="પૂછપરછ મોકલો">Submit enquiry</button>
@@ -284,25 +287,25 @@
   <!-- CONFIRMATION -->
   <sc-if value="{{ doneView }}" hint-placeholder-val="{{ false }}">
   <section style="max-width:680px;margin:0 auto;padding:70px 28px">
-    <div style="background:#fff;border:1px solid #E4ECF3;border-radius:24px;padding:46px 40px;text-align:center;box-shadow:0 30px 60px -40px rgba(7,59,102,.5)">
-      <div style="width:74px;height:74px;border-radius:50%;background:#E7F8EF;display:flex;align-items:center;justify-content:center;margin:0 auto 22px">
+    <div style="background:var(--sky-card,#fff);border:1px solid var(--sky-line,#E4ECF3);border-radius:24px;padding:46px 40px;text-align:center;box-shadow:0 30px 60px -40px rgba(7,59,102,.5)">
+      <div style="width:74px;height:74px;border-radius:50%;background:var(--sky-good,#E7F8EF);display:flex;align-items:center;justify-content:center;margin:0 auto 22px">
         <svg width="38" height="38" viewBox="0 0 24 24" fill="none"><path d="M7 12.5l3.2 3.2L17.5 8.5" stroke="#1DA66B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
       <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:30px;letter-spacing:-.02em;margin:0" data-en="Thank you — request received!" data-hi="धन्यवाद — अनुरोध प्राप्त हुआ!" data-gu="આભાર — વિનંતી મળી ગઈ!">Thank you — request received!</h2>
-      <p style="font-size:15px;color:#46596A;line-height:1.6;margin:14px auto 0;max-width:480px" data-en="Our travel-planning team will review your requirements and contact you with a proposed itinerary. Submission of this form does not create or confirm a booking." data-hi="हमारी टीम आपकी आवश्यकताओं की समीक्षा करेगी और प्रस्तावित योजना के साथ संपर्क करेगी। यह फॉर्म कोई बुकिंग नहीं बनाता।" data-gu="અમારી પ્રવાસ-આયોજન ટીમ તમારી જરૂરિયાતોની સમીક્ષા કરશે અને સૂચિત પ્રવાસ યોજના સાથે તમારો સંપર્ક કરશે. આ ફોર્મ ભરવાથી કોઈ બુકિંગ થતી કે પુષ્ટ થતી નથી.">Our travel-planning team will review your requirements and contact you with a proposed itinerary. Submission of this form does not create or confirm a booking.</p>
-      <div style="background:#F4F8FB;border-radius:14px;padding:16px 18px;margin:24px 0;text-align:left;font-size:13px;color:#46596A;line-height:1.7">{{ summary }}</div>
+      <p style="font-size:15px;color:var(--sky-ink2,#46596A);line-height:1.6;margin:14px auto 0;max-width:480px" data-en="Our travel-planning team will review your requirements and contact you with a proposed itinerary. Submission of this form does not create or confirm a booking." data-hi="हमारी टीम आपकी आवश्यकताओं की समीक्षा करेगी और प्रस्तावित योजना के साथ संपर्क करेगी। यह फॉर्म कोई बुकिंग नहीं बनाता।" data-gu="અમારી પ્રવાસ-આયોજન ટીમ તમારી જરૂરિયાતોની સમીક્ષા કરશે અને સૂચિત પ્રવાસ યોજના સાથે તમારો સંપર્ક કરશે. આ ફોર્મ ભરવાથી કોઈ બુકિંગ થતી કે પુષ્ટ થતી નથી.">Our travel-planning team will review your requirements and contact you with a proposed itinerary. Submission of this form does not create or confirm a booking.</p>
+      <div style="background:var(--sky-tint,#F4F8FB);border-radius:14px;padding:16px 18px;margin:24px 0;text-align:left;font-size:13px;color:var(--sky-ink2,#46596A);line-height:1.7">{{ summary }}</div>
       <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
         <a class="cbtn" href="{{ waLink }}" style="display:flex;align-items:center;gap:9px;background:#25D366;color:#fff;font-weight:700;font-size:15px;padding:15px 24px;border-radius:13px">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 00-8.6 15l-1.3 4.8 4.9-1.3A10 10 0 1012 2z"/></svg>
           <span data-en="Send on WhatsApp too" data-hi="WhatsApp पर भी भेजें" data-gu="WhatsApp પર પણ મોકલો">Send on WhatsApp too</span></a>
-        <a class="cbtn" href="index.html" style="background:#0B2440;color:#fff;font-weight:700;font-size:15px;padding:15px 24px;border-radius:13px" data-en="Back to home" data-hi="होम पर वापस" data-gu="હોમ પર પાછા">Back to home</a>
+        <a class="cbtn" href="index.html" style="background:var(--sky-band,#0B2440);color:#fff;font-weight:700;font-size:15px;padding:15px 24px;border-radius:13px" data-en="Back to home" data-hi="होम पर वापस" data-gu="હોમ પર પાછા">Back to home</a>
       </div>
     </div>
   </section>
   </sc-if>
 
-  <footer style="background:#06192C;color:rgba(255,255,255,.6);padding:26px 24px;text-align:center;font-size:12.5px;line-height:1.7">
-    <div style="margin-bottom:10px"><a href="Privacy.dc.html" style="color:#5fc2f0;font-weight:600;margin:0 10px" data-en="Privacy Policy" data-hi="गोपनीयता नीति" data-gu="ગોપનીયતા નીતિ">Privacy Policy</a><a href="Privacy.dc.html#cookies" style="color:#5fc2f0;font-weight:600;margin:0 10px" data-en="Cookie Policy" data-hi="कुकी नीति" data-gu="કૂકી નીતિ">Cookie Policy</a></div>
+  <footer style="background:var(--sky-band,#06192C);color:rgba(255,255,255,.6);padding:26px 24px;text-align:center;font-size:12.5px;line-height:1.7">
+    <div style="margin-bottom:10px"><a href="Privacy.dc.html" style="color:var(--sky-link,#5fc2f0);font-weight:600;margin:0 10px" data-en="Privacy Policy" data-hi="गोपनीयता नीति" data-gu="ગોપનીયતા નીતિ">Privacy Policy</a><a href="Privacy.dc.html#cookies" style="color:var(--sky-link,#5fc2f0);font-weight:600;margin:0 10px" data-en="Cookie Policy" data-hi="कुकी नीति" data-gu="કૂકી નીતિ">Cookie Policy</a></div>
     <span data-en="© 2026 Skyline Travel Planner · No payments are processed on this website." data-hi="© 2026 Skyline Travel Planner · इस वेबसाइट पर कोई भुगतान संसाधित नहीं किया जाता।" data-gu="© 2026 Skyline Travel Planner · આ વેબસાઇટ પર કોઈ ચુકવણી પ્રોસેસ થતી નથી.">© 2026 Skyline Travel Planner · No payments are processed on this website.</span>
   </footer>
 
@@ -634,9 +637,9 @@ class Component extends DCLogic {
     const i = this.state.step;
     const cur = steps[i];
     const d = this.state.data;
-    const C = (sel) => sel ? '#fff' : '#3A4D5E';
-    const B = (sel) => sel ? 'transparent' : '#E4ECF3';
-    const BG = (sel) => sel ? 'linear-gradient(135deg,#0A84D6,#34C3F0)' : '#fff';
+    const C = (sel) => sel ? '#fff' : 'var(--sky-ink2,#3A4D5E)';
+    const B = (sel) => sel ? 'transparent' : 'var(--sky-line,#E4ECF3)';
+    const BG = (sel) => sel ? 'linear-gradient(135deg,#0A84D6,#34C3F0)' : 'var(--sky-raised,#fff)';
     const SH = (sel) => sel ? '0 10px 22px -10px rgba(10,132,214,.75)' : 'none';
 
     const t = this.T();
@@ -664,7 +667,7 @@ class Component extends DCLogic {
         const sel = multi ? d[cur.key].includes(value) : d[cur.key] === value;
         const disabled = destsFull && !sel; // at the 4-destination cap, grey out the rest
         return { icon, label: this.optLabel(value), selected: sel,
-          color: disabled ? '#AEBCC9' : C(sel), border: disabled ? '#EEF2F6' : B(sel), bg: disabled ? '#F5F8FB' : BG(sel),
+          color: disabled ? 'var(--sky-off,#AEBCC9)' : C(sel), border: disabled ? 'var(--sky-line,#EEF2F6)' : B(sel), bg: disabled ? 'var(--sky-page,#F5F8FB)' : BG(sel),
           shadow: SH(sel), cursor: disabled ? 'not-allowed' : 'pointer',
           toggle: () => (multi ? this.toggleMulti(cur.key, value) : this.setSingle(cur.key, value)) };
       });
@@ -674,7 +677,7 @@ class Component extends DCLogic {
     const destCount = d.dests.length;
     const destAtMax = destCount >= 4;
     const destNote = destAtMax ? t.d_maxmsg : (destCount + '/4 ' + t.d_selected);
-    const destNoteColor = destAtMax ? '#E8720C' : '#7B8CA0';
+    const destNoteColor = destAtMax ? 'var(--sky-amber,#E8720C)' : 'var(--sky-muted,#7B8CA0)';
 
     const counters = [
       { key: 'adults', label: t.adults, hint: t.h_adults, value: d.adults },
@@ -724,7 +727,7 @@ class Component extends DCLogic {
         const disabled = ds < minStr || ds > maxStr, selected = d[field] === ds;
         cells.push({ label: String(day),
           bg: selected ? 'linear-gradient(135deg,#0A84D6,#34C3F0)' : 'transparent',
-          color: selected ? '#fff' : (disabled ? '#CBD6E0' : '#1B2F40'),
+          color: selected ? '#fff' : (disabled ? 'var(--sky-off,#CBD6E0)' : 'var(--sky-ink,#1B2F40)'),
           cursor: disabled ? 'default' : 'pointer',
           pick: disabled ? (() => {}) : (() => this.pickDate(field, ds)) });
       }
@@ -734,9 +737,9 @@ class Component extends DCLogic {
       const nextOff = (y > maxY) || (y === maxY && m >= maxM);
       cal = { label: MON[m] + ' ' + y, cells, dows: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
         prev: prevOff ? (() => {}) : (() => this.calShift(-1)),
-        prevCursor: prevOff ? 'default' : 'pointer', prevColor: prevOff ? '#CBD6E0' : '#0A84D6',
+        prevCursor: prevOff ? 'default' : 'pointer', prevColor: prevOff ? 'var(--sky-off,#CBD6E0)' : 'var(--sky-link,#0A84D6)',
         next: nextOff ? (() => {}) : (() => this.calShift(1)),
-        nextCursor: nextOff ? 'default' : 'pointer', nextColor: nextOff ? '#CBD6E0' : '#0A84D6' };
+        nextCursor: nextOff ? 'default' : 'pointer', nextColor: nextOff ? 'var(--sky-off,#CBD6E0)' : 'var(--sky-link,#0A84D6)' };
     }
 
     const nav = steps.map((s, idx) => {
@@ -744,11 +747,11 @@ class Component extends DCLogic {
       return {
         label: s.title,
         go: () => this.go(idx),
-        bg: active ? 'linear-gradient(135deg,#EAF5FD,#F1FAFE)' : 'transparent',
-        dotBg: active ? 'linear-gradient(135deg,#0A84D6,#34C3F0)' : done ? '#CDEBFB' : '#EEF3F7',
-        dotC: active ? '#fff' : done ? '#0A84D6' : '#9AB3C7',
+        bg: active ? 'var(--sky-tint,linear-gradient(135deg,#EAF5FD,#F1FAFE))' : 'transparent',
+        dotBg: active ? 'linear-gradient(135deg,#0A84D6,#34C3F0)' : done ? 'var(--sky-line,#CDEBFB)' : 'var(--sky-tint,#EEF3F7)',
+        dotC: active ? '#fff' : done ? 'var(--sky-link,#0A84D6)' : 'var(--sky-muted,#9AB3C7)',
         mark: done ? '✓' : String(idx + 1),
-        color: active ? '#0B2440' : '#5C6F80',
+        color: active ? 'var(--sky-ink,#0B2440)' : 'var(--sky-muted,#5C6F80)',
         weight: active ? '700' : '600',
       };
     });
@@ -772,7 +775,7 @@ class Component extends DCLogic {
       ].map((o) => ({
         name: o.name,
         mark: this.state.lang === o.code ? '✓' : '',
-        style: this.state.lang === o.code ? { background: '#EAF5FD', color: '#0A84D6', fontWeight: 700 } : {},
+        style: this.state.lang === o.code ? { background: 'var(--sky-tint,#EAF5FD)', color: 'var(--sky-link,#0A84D6)', fontWeight: 700 } : {},
         pick: () => {
           try { if (document.activeElement) document.activeElement.blur(); } catch (e) {}
           try { localStorage.setItem('skyline_lang', o.code); } catch (e) {} this.setState({ lang: o.code });
@@ -796,10 +799,10 @@ class Component extends DCLogic {
       openDepCal: this.openDepCal, openRetCal: this.openRetCal,
       showDepCal: this.state.calOpen === 'depDate', showRetCal: this.state.calOpen === 'retDate', cal,
       depDateText: d.depDate ? fmtDate(d.depDate) : t.sel_date, retDateText: d.retDate ? fmtDate(d.retDate) : t.sel_date,
-      depDateColor: d.depDate ? '#1B2F40' : '#9AB3C7', retDateColor: d.retDate ? '#1B2F40' : '#9AB3C7',
+      depDateColor: d.depDate ? 'var(--sky-ink,#1B2F40)' : 'var(--sky-muted,#9AB3C7)', retDateColor: d.retDate ? 'var(--sky-ink,#1B2F40)' : 'var(--sky-muted,#9AB3C7)',
       next: this.next, prev: this.prev, submit: this.submit,
       isLast: i === steps.length - 1, isNotLast: i !== steps.length - 1,
-      backColor: i === 0 ? '#C5D2DD' : '#5C6F80',
+      backColor: i === 0 ? 'var(--sky-off,#C5D2DD)' : 'var(--sky-muted,#5C6F80)',
       nav, summary,
       hasError: !!this.state.submitError,
       errorMsg: this.state.submitError,

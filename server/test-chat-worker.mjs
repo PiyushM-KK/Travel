@@ -117,7 +117,7 @@ const NOTE_LINE_HI = '\n\n' + SITE_NOTE.hi, NOTE_LINE_GU = '\n\n' + SITE_NOTE.gu
 {
   const before = calls.length;
   const health = await (await worker.fetch(request('GET'), ENV)).json();
-  check('GET reports version anthropic-12', health.version === 'anthropic-12', JSON.stringify(health));
+  check('GET reports version anthropic-13', health.version === 'anthropic-13', JSON.stringify(health));
   check('GET reports model claude-sonnet-5-5', health.model === 'claude-sonnet-5-5', JSON.stringify(health));
   check('GET reports the key is present', health.ok === true && health.hasKey === true);
   check('GET reports a missing key', (await (await worker.fetch(request('GET'), {})).json()).hasKey === false);
@@ -195,7 +195,7 @@ check('the Diwali offer price as diwali-bali.html writes it', SYS.includes(`from
   check('every rupee figure in the prompt is a site figure (or the owner\'s Shimla figure)', stray.length === 0, stray.join(' '));
 }
 for (const c of domestic) for (const place of c.note.split(' · ')) check(`destination covered: ${place} (${c.region})`, lineStarting(`- ${c.region}: `)?.includes(place));
-for (const p of international) check(`international destination covered: ${p.slug}`, lineStarting('- International: ')?.toLowerCase().includes(p.slug));
+for (const p of international) check(`international destination covered: ${p.slug}`, lineStarting('- International: ')?.toLowerCase().replace(/ /g, '').includes(p.slug));
 for (const d of destinations) {
   check(`destination page listed with its places: ${d.name}`, SYS.includes(`${d.name}: ${d.places.map((x) => x[0]).join(', ')}`));
   check(`best time: ${d.name} ${d.bestTime}`, SYS.includes(`${d.name}: ${d.bestTime}`));
@@ -961,6 +961,17 @@ async function chatSeq(userText, answers) {
   check(`T1: ${right.length} right replies pass (a destination named in the same sentence or the sentence before; a shorter trip of the destination's own length after its package; a new paragraph or bullet line starts afresh)`, flagged.length === 0, flagged.join(' | '));
 }
 {
+  // anthropic-13: Singapore, Vietnam and Dubai have pages and no published price: another trip's figure is never theirs.
+  const passed = [], flagged = [];
+  for (const [q, t] of [['Dubai price?', 'Dubai trips start from ₹42,000 per person.'], ['Singapore?', 'Singapore City Break, 4N / 5D, is from ₹58,000 per person.'], ['Vietnam?', 'Vietnam Discovery 6N / 7D starts from ₹42,000.'],
+    ['Dubai?', 'दुबई की यात्रा ₹42,000 से शुरू है।'], ['Singapore?', 'સિંગાપોરની યાત્રા ₹58,000 થી શરૂ થાય છે.']]) if (!replaced((await chat(q, t, { at: Date.parse("2026-12-30T12:00:00+05:30") })).reply)) passed.push(t);
+  check('A13: a published figure put on Singapore, Vietnam or Dubai is replaced (English, Hindi, Gujarati)', passed.length === 0, passed.join(' | '));
+  for (const [q, t] of [['Where abroad?', 'We plan trips to Thailand, Bali, the Maldives, Singapore, Vietnam and Dubai.'], ['Dubai?', 'Dubai is best from November to April. Our team will send you a quote on WhatsApp.'],
+    ['Vietnam?', 'Vietnam Discovery, 6N / 7D, covers Hanoi, Ha Long Bay, Da Nang and Hoi An. The price is on request.']]) { const r = (await chat(q, t, { at: Date.parse("2026-12-30T12:00:00+05:30") })).reply; if (r !== t) flagged.push(t + ' => ' + r); }
+  const th = (await chat('Thailand or Dubai?', 'Dubai is priced on request. Thailand Explorer, 6N / 7D, is from ₹42,000 per person.', { at: Date.parse("2026-12-30T12:00:00+05:30") })).reply; if (replaced(th)) flagged.push(th);
+  check('A13: right replies about the three, and Thailand\'s own price beside them, pass', flagged.length === 0, flagged.join(' | '));
+}
+{
   // T2: Hindi / Gujarati. The prompt asks for package names in English, and Devanagari / Gujarati names are read too -
   // the site's own (name_hi / name_gu) and the transliterations the owner is asked to read.
   const before = await systemAt(BEFORE_DEPARTURE), after = await systemAt(AFTER_OFFER);
@@ -1275,7 +1286,7 @@ async function chatSeq(userText, answers) {
   const NOW27 = at('2026-12-30'), FEB = at('2027-02-02'), APRIL = at('2027-04-02');
   const group = lit(site('offers-data.js').slice(site('offers-data.js').indexOf("{ id: 'season-2027'")).replace(/^([\s\S]*?\n\s*\] \})[\s\S]*$/, '$1'));
   const pageOffers = Object.fromEntries(group.offers.map((o) => [o.id, o]));
-  const OURS = [['kashmir-january', 'Kashmir in January'], ['beas-kashmir', 'Beas to Kashmir'], ['beas-himachal', 'Beas to Himachal & Amritsar']];
+  const OURS = [['kashmir-january', 'Kashmir in January'], ['beas-kashmir', 'Beas to Kashmir'], ['beas-himachal', 'Beas to Himachal & Amritsar'], ['hongkong-canton-fair', 'Hong Kong & Canton Fair']];
 
   // S1: the prompt says what the page says, and only while the page says it.
   const live = await systemAt(NOW27), feb = await systemAt(FEB), april = await systemAt(APRIL), before = await systemAt(at('2026-12-28'));
@@ -1293,10 +1304,11 @@ async function chatSeq(userText, answers) {
   }
   const jan = live.split('\n').find((x) => x.startsWith('- Kashmir in January, '));
   check('S1: January: who the price is for and the GST line', norm(jan).includes(norm('per adult, for a group of 6 adults in 3 double rooms')) && jan.includes('5% GST extra where applicable'));
-  check('S1: the page has no fourth trip the assistant does not know (Shimla & Manali is the regular package at the same price)',
-    group.offers.length === 4 && pageOffers['shimla-manali'].price === '₹9,990' && live.includes('Shimla & Manali, 5N / 6D (Shimla · Kufri · Kullu · Solang · Manali): from ₹9,990'));
-  check('S1: nothing about them before 29 December, only the Beas trips in February, nothing from 1 April',
-    !before.includes('2027 OFFERS') && feb.includes('2027 OFFERS') && !feb.includes('₹11,900') && feb.includes('₹11,990') && !april.includes('2027 OFFERS') && !april.includes('₹11,990') && !/Beas/.test(april));
+  check('S1: the page has no fifth trip the assistant does not know (Shimla & Manali is the regular package at the same price)',
+    group.offers.length === 5 && pageOffers['shimla-manali'].price === '₹9,990' && live.includes('Shimla & Manali, 5N / 6D (Shimla · Kufri · Kullu · Solang · Manali): from ₹9,990'));
+  const may = await systemAt(at('2027-05-01'));
+  check('S1: nothing about them before 29 December, the Beas trips and the Canton Fair in February, only the Canton Fair from 1 April, nothing in May',
+    !before.includes('2027 OFFERS') && feb.includes('2027 OFFERS') && !feb.includes('₹11,900') && feb.includes('₹11,990') && april.includes('₹68,999') && !april.includes('₹11,990') && !april.includes('- Beas to') && !may.includes('2027 OFFERS') && !may.includes('₹68,999'));
   check('S1: the length rule is still last', live.trimEnd().endsWith('hard limit 110 words and at most two questions.'));
 
   const JAN_EN = '(Kashmir in January: ₹11,900 per adult, for a group of 6 adults in 3 double rooms. 5% GST extra where applicable.)';
@@ -1438,6 +1450,25 @@ async function chatSeq(userText, answers) {
   check('S8: "2 jan" is two people, not January', people.startsWith(HONEST) && !people.includes('₹11,900'), people);
   check('S8: the first moment of the offers, to the millisecond', !(await systemAt(Date.parse('2026-12-29T00:00:00+05:30') - 1)).includes('2027 OFFERS') && (await systemAt(Date.parse('2026-12-29T00:00:00+05:30'))).includes('2027 OFFERS'));
   check('S8: the prompt says GST is extra on Shimla & Manali, as the page does', live.includes('smaller groups pay more per person, and 5% GST is extra') && /smaller groups pay more per person\. 5% GST extra/.test(pageOffers['shimla-manali'].priceNote));
+
+  // S11: Hong Kong & the Canton Fair trip.
+  const HKQ = 'Hong Kong & Canton Fair, 5N / 6D, starting 14, 22 or 30 April 2027, is ₹68,999 per person on twin or double sharing, as a land package (no flights); 5% GST is extra.';
+  for (const [q, t, note] of [['Canton Fair?', 'Hong Kong & Canton Fair, 5N/6D, is ₹68,999 per person on twin sharing, land package only; 5% GST is extra.', NOTE_LINE],
+    ['Hong Kong price?', 'Our Hong Kong trip to the Canton Fair is ₹68,999 per person on double sharing, land package, 5% GST extra. Departures: 14 April, 22 April and 30 April.', NOTE_LINE],
+    ['Hongkong in May?', 'The Phase 3 trip (fair 1–5 May 2027) is ₹68,999 per person, 5% GST extra. It covers the Canton Fair from Hongkong.', NOTE_LINE],
+    ['Hong Kong & Canton Fair?', 'The Canton Fair trip includes Indian breakfast and dinner. Flights, lunch and insurance are extra. It is ₹68,999 per person.', NOTE_LINE],
+    ['कैंटन फ़ेयर?', 'हांगकांग और कैंटन फ़ेयर, 5 रातें / 6 दिन, ₹68,999 प्रति व्यक्ति है। 5% GST अलग से है।', NOTE_LINE_HI],
+    ['કેન્ટન ફેર?', 'હોંગકોંગ અને કેન્ટન ફેર, 5 રાત / 6 દિવસ, ₹68,999 પ્રતિ વ્યક્તિ છે. 5% GST અલગથી.', NOTE_LINE_GU]])
+    { const r = (await chat(q, t, { at: NOW27 })).reply; check('S11 stays: ' + t.slice(0, 60), r === t + note, r); }
+  for (const [q, t] of [['Hong Kong?', 'Hong Kong trips start from ₹42,000 per person.'], ['Canton Fair?', 'The Canton Fair trip is ₹58,000 per person.'], ['Canton Fair?', 'Hong Kong & Canton Fair is ₹68,999 per person, GST included.'],
+    ['Canton Fair for two?', 'Hong Kong & Canton Fair is ₹68,999 per couple.'], ['हांगकांग?', 'हांगकांग की यात्रा ₹42,000 से शुरू है।'], ['હોંગકોંગ?', 'હોંગકોંગની યાત્રા ₹58,000 થી શરૂ થાય છે.']])
+    { const r = (await chat(q, t, { at: NOW27 })).reply; check('S11 replaced: ' + t.slice(0, 60), r.startsWith(HONEST + ' ' + HKQ), r); }
+  for (const [q, t] of [['Singapore?', 'Singapore is ₹68,999 per person.'], ['Bali?', 'Bali trips start from ₹68,999 per person.']])
+    { const r = (await chat(q, t, { at: NOW27 })).reply; check('S11 not another trip\'s price: ' + t, r.startsWith(HONEST) && !r.includes('₹68,999'), r); }
+  for (const t of ['The Canton Fair trip includes return flights.', 'Hong Kong & Canton Fair includes lunch and dinner.'])
+    { const r = (await chat('Included?', t, { at: NOW27 })).reply; check('S11 corrected: ' + t, r.includes(EXTRA), r); }
+  const hkLate = (await chat('Canton Fair?', 'Hong Kong & Canton Fair is ₹68,999 per person.', { at: at('2027-05-01') })).reply;
+  check('S11 ended: no price for it after the last departure', hkLate.startsWith(HONEST) && !hkLate.includes('₹68,999'), hkLate);
 
   // S6: after an offer ends its price is gone for good; regular prices stay.
   for (const [when, q, t] of [[FEB, 'Kashmir in January?', 'Kashmir in January is ₹11,900 per adult for a group of 6 adults, GST extra.'], [APRIL, 'Beas to Kashmir?', 'Beas to Kashmir is ₹12,500 per person.'], [APRIL, 'Beas to Himachal?', 'Beas to Himachal & Amritsar is ₹11,990 per person.']])

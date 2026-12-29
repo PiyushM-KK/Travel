@@ -5,7 +5,7 @@
    a picture that is not named here is used as it is. The big pictures stay in images/ for the page headers. */
 (function () {
   'use strict';
-  var HAS = ' himachal-4k himachal kashmir kerala goa lakshadweep ooty agra sikkim sikkim-tsomgo darjeeling meghalaya assam arunachal nagaland manipur mizoram thailand bali maldives t-kaus ';
+  var HAS = ' rajasthan-4k rajasthan-dunes-4k mysuru-4k singapore-4k vietnam-4k dubai-4k hongkong-4k himachal-4k himachal kashmir kerala goa lakshadweep ooty agra sikkim sikkim-tsomgo darjeeling meghalaya assam arunachal nagaland manipur mizoram thailand bali maldives t-kaus ';
   var SAME = { 't-arun': 'arunachal', 't-assam': 'assam', 't-mani': 'manipur', 't-megh': 'meghalaya', 't-mizo': 'mizoram', 't-naga': 'nagaland' };
   var sets = !!(window.CSS && CSS.supports && CSS.supports('background-image', 'image-set(url("a.webp") 1x)'));
   function name(path) {

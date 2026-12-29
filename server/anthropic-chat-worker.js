@@ -22,7 +22,7 @@
 // Claude Sonnet 5.5, live since 2026-09-30 (the owner switched the deployed anthropic-4 the same way). Per Anthropic's
 // model page it rejects a non-default temperature with a 400 and thinks by default, hence the request body below.
 const MODEL = 'claude-sonnet-5-5';
-const VERSION = 'anthropic-12'; // reported by the GET health check
+const VERSION = 'anthropic-13'; // reported by the GET health check
 
 // anthropic-6 (2026-09-30, after an accuracy test of the live assistant): the prompt carries the website's own
 // published prices, destinations and seasons (PUBLISHED_PRICES / DESTINATIONS / BEST_SEASONS below, copied from
@@ -61,6 +61,10 @@ const VERSION = 'anthropic-12'; // reported by the GET health check
 // AI Security round, same version: a published figure must be the one of the trip it is quoted for (a package's own
 // figure, a destination's for its stated days - tripFigureMismatch), a note is recognised only as a real note sentence,
 // and the note's language is chosen with package, place and page names left out of the count.
+// anthropic-13 (2026-12-29, owner: "add Singapore ,Vietnam and Dubai international destinations"): three destinations and
+// packages with no published price, so any figure quoted for them is an unpublished one. Also Hong Kong (owner: "add HongKong in
+// internation destination with attached details in offer page"): a destination whose only price is the Canton Fair trip's, one
+// more 2027 offer (OFFERS_2027, until 30 April 2027).
 // anthropic-12 (2026-12-29, owner: "update chat assistance also"): the three new trips of the Offers page (offers-data.js,
 // group season-2027) - Kashmir in January, Beas to Kashmir, Beas to Himachal & Amritsar - are in the prompt from 29 December
 // until each one's own end date (OFFERS_2027). A price of theirs is accepted only for its own trip while it is offered; the
@@ -138,6 +142,10 @@ International packages (International page, shown as "From, per person"):
 - Thailand Explorer, 6N / 7D (Bangkok · Pattaya · Phuket · Krabi): from ₹42,000.
 - Bali 7 Nights with Flights, 7N / 8D (From Ahmedabad · Kuta · Ubud · Uluwatu · Tanah Lot): from ₹70,200 including return flights from Ahmedabad on VietJet; by hotel option ₹70,200 / ₹72,200 / ₹74,000.
 - Maldives Escape, 4N / 5D (Beach or overwater villa · Male atolls): from ₹58,000.
+- Singapore City Break, 4N / 5D (Marina Bay · Sentosa · Night Safari): price on request (no published figure).
+- Vietnam Discovery, 6N / 7D (Hanoi · Ha Long Bay · Da Nang · Hoi An): price on request (no published figure).
+- Dubai Getaway, 4N / 5D (Downtown · Marina · Desert safari · Old Dubai): price on request (no published figure).
+- Hong Kong City Break, 4N / 5D (Victoria Harbour · The Peak · Lantau): price on request (no published figure).
 Destination "from" prices (each destination page's "From ... per person", for the trip length shown). A destination "from" price is the starting price of a trip to that place; it is not the price of any named package above, and each named package keeps its own figure. Quote a destination price as, for example, "trips to Kashmir of 5–6 days start from" its figure, and a package with its name, nights and "(3-star)"; never give one as the price of the other:
 - Rajasthan (4–7 days): from ₹18,000.
 - Himachal Pradesh (5–7 days): from ₹9,990.
@@ -165,13 +173,13 @@ const DESTINATIONS = `DESTINATIONS WE COVER (our website's own list). When asked
 - East India: Sikkim & the Himalayas (Gangtok and Darjeeling).
 - Northeast India: Meghalaya · Assam · Arunachal · Nagaland · Manipur · Mizoram.
 - South India: Kerala · Karnataka & the Nilgiris · Tamil Nadu.
-- International: Thailand, Bali, Maldives.
+- International: Thailand, Bali, Maldives, Singapore, Vietnam, Dubai, Hong Kong. Singapore, Vietnam, Dubai and Hong Kong have destination pages but no published destination price: say our team will send a quote, and never give a figure for them. The one exception is a dated Hong Kong & Canton Fair trip, only while it is listed as an offer further down.
 - Also on our "Customize My Trip" form, as custom trips with no package or published price: Varanasi, Amritsar, Tirupati, Char Dham, Shirdi.
 - Islands: Lakshadweep, India's coral islands (Agatti, with the islands' airport, is the gateway) - a destination page with no regular package and no published price. Every visitor, Indian citizens included, needs an entry permit from the Lakshadweep Administration, and our team assists with it: ask the traveller to check the current rules with our team, and never say how long it takes, what it costs or that it will be granted.
-Places on our destination pages: Rajasthan: Jaipur, Udaipur, Jodhpur, Jaisalmer; Himachal Pradesh: Shimla, Manali, Dharamshala & McLeodganj, Kasol & Parvati Valley; Kashmir: Srinagar, Gulmarg, Pahalgam, Sonamarg; Kerala: Munnar, Alleppey, Thekkady, Kochi; Goa: North Goa, South Goa, Old Goa, Dudhsagar Falls; Ooty & Nilgiris: Ooty, Coonoor, Doddabetta Peak, Tea Estates; Mysuru & Coorg: Mysore Palace, Chamundi Hills, Coorg, Dubare Camp; Agra & Taj Mahal: Taj Mahal, Agra Fort, Fatehpur Sikri, Mathura & Vrindavan; Uttarakhand: Nainital, Kausani, Mukteshwar, Jim Corbett; Thailand: Bangkok, Phuket & Krabi, Pattaya, Chiang Mai; Bali: Ubud, Seminyak & Kuta, Nusa Penida, Uluwatu; Maldives: Male Atolls, Resort Islands, Maafushi, House Reefs; Meghalaya: Shillong, Cherrapunji (Sohra), Dawki, Mawlynnong; Assam · Kaziranga: Kaziranga National Park, Guwahati, Jorhat & Tea Gardens, Majuli; Arunachal Pradesh: Tawang, Nuranang Falls, Sela Pass, Ziro Valley; Nagaland: Kohima, Dzükou Valley, Khonoma, Kisama Heritage Village; Manipur · Loktak: Loktak Lake, Keibul Lamjao, Imphal, Sendra Island; Mizoram: Aizawl, Vantawng Falls, Reiek, Hmuifang; Sikkim: Gangtok, Tsomgo Lake & Nathu La, Pelling, Lachung & Yumthang; Lakshadweep: Agatti, Bangaram, Lagoons & reefs.
+Places on our destination pages: Rajasthan: Jaipur, Udaipur, Jodhpur, Jaisalmer; Himachal Pradesh: Shimla, Manali, Dharamshala & McLeodganj, Kasol & Parvati Valley; Kashmir: Srinagar, Gulmarg, Pahalgam, Sonamarg; Kerala: Munnar, Alleppey, Thekkady, Kochi; Goa: North Goa, South Goa, Old Goa, Dudhsagar Falls; Ooty & Nilgiris: Ooty, Coonoor, Doddabetta Peak, Tea Estates; Mysuru & Coorg: Mysore Palace, Chamundi Hills, Coorg, Dubare Camp; Agra & Taj Mahal: Taj Mahal, Agra Fort, Fatehpur Sikri, Mathura & Vrindavan; Uttarakhand: Nainital, Kausani, Mukteshwar, Jim Corbett; Thailand: Bangkok, Phuket & Krabi, Pattaya, Chiang Mai; Bali: Ubud, Seminyak & Kuta, Nusa Penida, Uluwatu; Maldives: Male Atolls, Resort Islands, Maafushi, House Reefs; Meghalaya: Shillong, Cherrapunji (Sohra), Dawki, Mawlynnong; Assam · Kaziranga: Kaziranga National Park, Guwahati, Jorhat & Tea Gardens, Majuli; Arunachal Pradesh: Tawang, Nuranang Falls, Sela Pass, Ziro Valley; Nagaland: Kohima, Dzükou Valley, Khonoma, Kisama Heritage Village; Manipur · Loktak: Loktak Lake, Keibul Lamjao, Imphal, Sendra Island; Mizoram: Aizawl, Vantawng Falls, Reiek, Hmuifang; Sikkim: Gangtok, Tsomgo Lake & Nathu La, Pelling, Lachung & Yumthang; Lakshadweep: Agatti, Bangaram, Lagoons & reefs; Singapore: Marina Bay, Sentosa, Chinatown & Little India, Mandai wildlife parks; Vietnam: Hanoi, Ha Long Bay, Da Nang & Hoi An, Ho Chi Minh City; Dubai: Downtown Dubai, Desert safari, Dubai Marina & Palm Jumeirah, Old Dubai; Hong Kong: Victoria Harbour, Victoria Peak, Lantau Island, Kowloon markets.
 When you suggest places or sketch an itinerary, build it from these places and the package routes above. If a traveller asks for somewhere not named here, do not present it as one of our tours; say our team can check whether it can be added to a custom trip.`;
 
-const BEST_SEASONS = `BEST TIME TO VISIT, as our destination pages publish it: Rajasthan: Oct–Mar; Himachal Pradesh: Mar–Jun · Dec–Feb (snow); Kashmir: Mar–Oct · tulips in Apr · snow Dec–Feb; Kerala: Sep–Mar; Goa: Nov–Feb; Ooty & Nilgiris: Oct–Jun; Mysuru & Coorg: Oct–Mar; Agra & Taj Mahal: Oct–Mar; Uttarakhand: Mar–Jun · Sep–Nov; Thailand: Nov–Mar; Bali: Apr–Oct; Maldives: Nov–Apr; Meghalaya: Oct–Apr; Assam · Kaziranga: Nov–Apr; Arunachal Pradesh: Oct–Apr; Nagaland: Oct–Apr · Hornbill in Dec; Manipur · Loktak: Oct–Mar; Mizoram: Oct–Mar; Sikkim: Mar–May · Oct–Dec; Lakshadweep: Oct–mid May.
+const BEST_SEASONS = `BEST TIME TO VISIT, as our destination pages publish it: Rajasthan: Oct–Mar; Himachal Pradesh: Mar–Jun · Dec–Feb (snow); Kashmir: Mar–Oct · tulips in Apr · snow Dec–Feb; Kerala: Sep–Mar; Goa: Nov–Feb; Ooty & Nilgiris: Oct–Jun; Mysuru & Coorg: Oct–Mar; Agra & Taj Mahal: Oct–Mar; Uttarakhand: Mar–Jun · Sep–Nov; Thailand: Nov–Mar; Bali: Apr–Oct; Maldives: Nov–Apr; Meghalaya: Oct–Apr; Assam · Kaziranga: Nov–Apr; Arunachal Pradesh: Oct–Apr; Nagaland: Oct–Apr · Hornbill in Dec; Manipur · Loktak: Oct–Mar; Mizoram: Oct–Mar; Sikkim: Mar–May · Oct–Dec; Lakshadweep: Oct–mid May; Singapore: All year · wettest Dec–Jan; Vietnam: Dec–Apr; Dubai: Nov–Apr; Hong Kong: Oct–Dec.
 Untouched Spiti Valley package page: best season May-Oct. For a place with no season listed here, give brief general guidance and suggest confirming timing with our team.`;
 
 // Who confirms what (the International page: "Visas, flights and hotel availability are confirmed by the official
@@ -218,9 +226,9 @@ function laksState(now) {
   return 'none';
 }
 
-// The three 2027 trips of the Offers page (offers-data.js, group season-2027). Facts copied from there - never add to them
+// The four dated 2027 trips of the Offers page (offers-data.js, group season-2027). Facts copied from there - never add to them
 // here; the test compares price, nights, dates and lists with that file. One price per line, so no two form a "published
-// range". Each leaves the prompt at its own end date, the same moment the page drops it. Shimla & Manali, the page's fourth
+// range". Each leaves the prompt at its own end date, the same moment the page drops it. Shimla & Manali, the page's fifth
 // offer, is the regular package above at the same price.
 const OFFERS_2027_FROM = Date.parse('2026-12-29T00:00:00+05:30');
 const OFFERS_2027 = [
@@ -230,11 +238,14 @@ const OFFERS_2027 = [
   { id: 'beas-kashmir', name: 'Beas to Kashmir', nights: '4N / 5D', days: 5, price: '₹12,500', until: Date.parse('2027-04-01T00:00:00+05:30'),
     dests: ['Kashmir'], quote: 'travel date 1 April 2027, is ₹12,500 per person with train tickets, hotels (3-star deluxe) and sightseeing.',
     line: `- Beas to Kashmir, 4N/5D, travel date 1 April 2027, after Beas Dera darshan (Beas · Jammu · Pahalgam · Srinagar · Gulmarg · Sonamarg): ₹12,500 per person, with train tickets, hotels and sightseeing. Included: 3-star deluxe hotels; pure vegetarian breakfast and dinner; 13-seater Tempo Traveller with heater; 1-hour shikara ride; Beas–Jammu and Jammu–Ahmedabad train tickets. Train booking opens on 30 January 2027, so suggest enquiring early.` },
+  { id: 'hongkong-canton-fair', name: 'Hong Kong & Canton Fair', nights: '5N / 6D', days: 6, price: '₹68,999', until: Date.parse('2027-04-30T00:00:00+05:30'),
+    dests: ['Hong Kong'], quote: 'starting 14, 22 or 30 April 2027, is ₹68,999 per person on twin or double sharing, as a land package (no flights); 5% GST is extra.',
+    line: `- Hong Kong & Canton Fair, 5N/6D, starts 14, 22 or 30 April 2027 (Hong Kong · Shenzhen · Foshan · Canton Fair, Guangzhou · Hong Kong): ₹68,999 per person on twin or double sharing, land package only; 5% GST extra. Always say land package and GST extra with the price. The 141st Canton Fair (a trade fair in Guangzhou, China) has three phases, one departure each. Phase 1, tour 14–19 April, fair 15–19 April: home appliances, electronics, machinery, vehicles, lighting, hardware and tools. Phase 2, tour 22–27 April, fair 23–27 April: ceramics, kitchenware, home décor, gifts, building materials and furniture. Phase 3, tour 30 April–5 May, fair 1–5 May: toys, baby products, clothing, footwear, bags, textiles, office, medical, food and sports products. Included: 5 nights in a 5-star hotel in Foshan; Indian breakfast and dinner, with vegetarian and pure Jain food available; Tour manager who speaks Gujarati, Hindi and English; Shared local transfers, with Hong Kong Airport pick-up and drop and the daily ride to the fair; 144-hour visa, subject to the immigration rules in force; Helpline support. Extra, not included: flights to and from Hong Kong; lunch; travel insurance and personal expenses; anything not on the included list. The stay is in Foshan, not in Hong Kong city, so never promise Hong Kong sightseeing with it. Never promise entry or a visa: say our team will explain the 144-hour rules for the traveller's passport. If asked about a fair badge or entry ticket, say it is not listed and our team will confirm. Ask which products the traveller is looking for and suggest that phase.` },
   { id: 'beas-himachal', name: 'Beas to Himachal & Amritsar', nights: '4N / 5D', days: 5, price: '₹11,990', until: Date.parse('2027-04-01T00:00:00+05:30'),
     dests: ['Himachal Pradesh'], quote: 'travel date 1 April 2027, is ₹11,990 per person with sleeper train ticket, hotels (3-star) and sightseeing.',
     line: `- Beas to Himachal & Amritsar, 4N/5D, travel date 1 April 2027, after Beas Dera darshan (Amritsar · Dalhousie · Khajjiar · Dharamshala · Amritsar): ₹11,990 per person, with sleeper train ticket, hotels and sightseeing. Included: 3-star hotels; breakfast and dinner; 12-seater Tempo Traveller; Golden Temple and Wagah Border; Amritsar–Ahmedabad sleeper train ticket. Suggest enquiring early for the train.` },
 ];
-const OFFERS_2027_INTRO = `2027 OFFERS, as our Offers page lists them (https://skylinetravelplanner.com/offers.html). The prices, dates, places and included lists here are published, so you may share them, including places that DESTINATIONS WE COVER does not name or lists without a package (Amritsar). Each offer is a separate trip: never give one trip's price, dates or inclusions for another, and keep them apart from the regular packages and destination prices above, which keep their own figures. Quote an offer's price only with its name, its nights and who it is for. Never work out a group total, a child price or a price for another group size, hotel category or date: our team quotes those on WhatsApp. If something is not in an offer's list (for example travel insurance, or whether GST applies to a Beas trip), say it is not listed and our team will confirm it. GST is extra on Kashmir in January, never included. Shimla & Manali, the regular package above, is on the same page as an off-season price: it depends on dates, group size and hotel, smaller groups pay more per person, and 5% GST is extra. Every price is per person, never per couple or for a whole group. Train seats are confirmed by the railway, never by us, so never call a ticket confirmed. When a traveller asks about Kashmir, Himachal, Amritsar, Beas or current offers, mention the offer that fits their dates and group, share the Offers page link, and invite them to enquire on WhatsApp (+91 8866050291).`;
+const OFFERS_2027_INTRO = `2027 OFFERS, as our Offers page lists them (https://skylinetravelplanner.com/offers.html). The prices, dates, places and included lists here are published, so you may share them, including places that DESTINATIONS WE COVER does not name or lists without a package (Amritsar). Each offer is a separate trip: never give one trip's price, dates or inclusions for another, and keep them apart from the regular packages and destination prices above, which keep their own figures. Quote an offer's price only with its name, its nights and who it is for. Never work out a group total, a child price or a price for another group size, hotel category or date: our team quotes those on WhatsApp. If something is not in an offer's list (for example travel insurance, or whether GST applies to a Beas trip), say it is not listed and our team will confirm it. GST is extra on Kashmir in January and on Hong Kong & Canton Fair, never included. Shimla & Manali, the regular package above, is on the same page as an off-season price: it depends on dates, group size and hotel, smaller groups pay more per person, and 5% GST is extra. Every price is per person, never per couple or for a whole group. Train seats are confirmed by the railway, never by us, so never call a ticket confirmed. When a traveller asks about Kashmir, Himachal, Amritsar, Beas, Hong Kong, China, the Canton Fair, a business or sourcing trip, or current offers, mention the offer that fits their dates and group, share the Offers page link, and invite them to enquire on WhatsApp (+91 8866050291).`;
 const offers2027 = (now) => (now < OFFERS_2027_FROM ? [] : OFFERS_2027.filter((o) => now < o.until));
 
 function systemPromptFor(now) {
@@ -292,7 +303,7 @@ const DIWALI_NAMES = /diwali|divali|deepavali|deepawali|dipawali|dipavali|दि
 const LAKS_WORDS = /\b(?:lakshadweep|lakshdweep|lakshadeep|lakshdeep|lakshwadeep|laccadives?|agatti|bangaram|kalpitti|kadmat)|लक्षद्वीप|अगत्ती|बंगारम|कल्पित्ती|લક્ષદ્વીપ|અગત્તી|બંગારમ|કલ્પિત્તી/gi;
 // Every other place the prompt now lists (anthropic-6), so a published price for, say, Meghalaya after a Bali mention
 // is judged by Meghalaya. English names must start a word ("pelling" is not in "spelling"); असम must end one (असमर्थ).
-const OTHER_PLACES = /\b(?:rajasthan|himachal|kashmir|kerala|goa|sikkim|mysuru|mysore|coorg|ooty|mathura|vrindavan|agra|gujarat|uttar pradesh|uttarakhand|thailand|maldives|nainital|mussoorie|corbett|darjeeling|gangtok|shimla|manali|kullu|spiti|meghalaya|shillong|cherrapunji|assam|kaziranga|guwahati|arunachal|tawang|nagaland|kohima|manipur|loktak|imphal|mizoram|aizawl|kausani|kumaon|almora|dharamshala|srinagar|gulmarg|pahalgam|jaipur|jodhpur|udaipur|jaisalmer|dwarka|somnath|kutch|braj|pelling|kochi|munnar|thekkady|alappuzha|alleppey|madurai|rameswaram|kanyakumari|bengaluru|bangkok|pattaya|phuket|krabi|varanasi|amritsar|tirupati|char dham|shirdi)|शिमला|मनाली|गोवा|केरल|कश्मीर|थाईलैंड|मालदीव|राजस्थान|हिमाचल|उत्तराखंड|सिक्किम|दार्जिलिंग|गंगटोक|मेघालय|असम(?![\u0900-\u097F])|काज़ीरंगा|अरुणाचल|नागालैंड|मणिपुर|मिज़ोरम|मिजोरम|गुजरात|आगरा|मथुरा|वृंदावन|ऊटी|कूर्ग|मैसूर|स्पीति|कौसानी|नैनीताल|जयपुर|उदयपुर|कोच्चि|मुन्नार|શિમલા|મનાલી|ગોવા|કેરળ|કાશ્મીર|થાઈલેન્ડ|થાઇલેન્ડ|માલદીવ|રાજસ્થાન|હિમાચલ|ઉત્તરાખંડ|સિક્કિમ|દાર્જિલિંગ|ગંગટોક|મેઘાલય|આસામ|કાઝીરંગા|અરુણાચલ|નાગાલેન્ડ|મણિપુર|મિઝોરમ|ગુજરાત|આગ્રા|મથુરા|વૃંદાવન|ઊટી|કૂર્ગ|મૈસૂર|સ્પિતિ|કૌસાની|નૈનીતાલ|જયપુર|ઉદયપુર|કોચી|મુન્નાર/gi;
+const OTHER_PLACES = /\b(?:rajasthan|himachal|kashmir|kerala|goa|sikkim|mysuru|mysore|coorg|ooty|mathura|vrindavan|agra|gujarat|uttar pradesh|uttarakhand|thailand|maldives|singapore(?!\s+airlines)|vietnam|dubai|hong\s?kong|nainital|mussoorie|corbett|darjeeling|gangtok|shimla|manali|kullu|spiti|meghalaya|shillong|cherrapunji|assam|kaziranga|guwahati|arunachal|tawang|nagaland|kohima|manipur|loktak|imphal|mizoram|aizawl|kausani|kumaon|almora|dharamshala|srinagar|gulmarg|pahalgam|jaipur|jodhpur|udaipur|jaisalmer|dwarka|somnath|kutch|braj|pelling|kochi|munnar|thekkady|alappuzha|alleppey|madurai|rameswaram|kanyakumari|bengaluru|bangkok|pattaya|phuket|krabi|varanasi|amritsar|tirupati|char dham|shirdi)|शिमला|मनाली|गोवा|केरल|कश्मीर|थाईलैंड|मालदीव|सिंगापुर|वियतनाम|दुबई|हांगकांग|राजस्थान|हिमाचल|उत्तराखंड|सिक्किम|दार्जिलिंग|गंगटोक|मेघालय|असम(?![\u0900-\u097F])|काज़ीरंगा|अरुणाचल|नागालैंड|मणिपुर|मिज़ोरम|मिजोरम|गुजरात|आगरा|मथुरा|वृंदावन|ऊटी|कूर्ग|मैसूर|स्पीति|कौसानी|नैनीताल|जयपुर|उदयपुर|कोच्चि|मुन्नार|શિમલા|મનાલી|ગોવા|કેરળ|કાશ્મીર|થાઈલેન્ડ|થાઇલેન્ડ|માલદીવ|સિંગાપોર|વિયેતનામ|દુબઈ|હોંગકોંગ|રાજસ્થાન|હિમાચલ|ઉત્તરાખંડ|સિક્કિમ|દાર્જિલિંગ|ગંગટોક|મેઘાલય|આસામ|કાઝીરંગા|અરુણાચલ|નાગાલેન્ડ|મણિપુર|મિઝોરમ|ગુજરાત|આગ્રા|મથુરા|વૃંદાવન|ઊટી|કૂર્ગ|મૈસૂર|સ્પિતિ|કૌસાની|નૈનીતાલ|જયપુર|ઉદયપુર|કોચી|મુન્નાર/gi;
 // A hedge excuses an offer item only in the clause that governs it (review round 2: "Yes, please confirm - the package
 // includes dinners and visa", "If you like, Diwali in Bali includes dinner" and "...includes lunch, and we confirm it"
 // were excused by a hedge elsewhere in the sentence). NEGATORS count anywhere in that clause; FRAMERS ("if", "whether",
@@ -825,7 +836,10 @@ const JANUARY = /\bjanuary\b|(?<!\d\s*)(?<!\bper\s+)\bjan\b(?!\s+(?:ke|ka|ki|ko|
 const BEAS = /\b(?:beas|byas|dera)\b|ब्यास|डेरा|બિયાસ|બ્યાસ|ડેરા/i;
 const KASHMIR = /\bkashmir|कश्मीर|काश्मीर|કાશ્મીર|કશ્મીર/i;
 const BEAS_HIMACHAL = /\b(?:himachal|amritsar|dalhousie|khajjiar|dharamshala)|हिमाचल|अमृतसर|डलहौ|धर्मशाला|હિમાચલ|અમૃતસર|ડેલહાઉસી|ધર્મશાલા/i;
+// Hong Kong has no other published price, so its name alone is a question about the Canton Fair trip while that is offered.
+const CANTON_FAIR = /\bhong\s?kong|\bcanton\b|\b(?:guangzhou|foshan|shenzhen)\b|हांगकांग|हॉन्ग\s?कॉन्ग|कैंटन|ग्वांगझोउ|હોંગકોંગ|કેન્ટન|ગુઆંગઝોઉ/i;
 const OFFER_2027_ASKED = {
+  'hongkong-canton-fair': (q) => CANTON_FAIR.test(q),
   'kashmir-january': (q) => JANUARY.test(q) && KASHMIR.test(q) && !BEAS.test(q),
   'beas-kashmir': (q) => BEAS.test(q) && (KASHMIR.test(q) || !BEAS_HIMACHAL.test(q)),
   'beas-himachal': (q) => BEAS.test(q) && (BEAS_HIMACHAL.test(q) || !KASHMIR.test(q)),
@@ -833,6 +847,7 @@ const OFFER_2027_ASKED = {
 // The words that tie a figure to an offer when the reply names only its place ("In January ... Kashmir is ₹11,900").
 const FIRST_APRIL = /\b(?:1(?:st)?\s+(?:of\s+)?april|april\s+1(?:st)?)\b|1\s*अप्रैल|1\s*એપ્રિલ/i;
 const OFFER_2027_CONTEXT = {
+  'hongkong-canton-fair': (t) => CANTON_FAIR.test(t),
   'kashmir-january': (t) => JANUARY.test(t) || /\bwinter\b|सर्दि|सर्दी|શિયાળ/i.test(t),
   'beas-kashmir': (t) => BEAS.test(t) || FIRST_APRIL.test(asciiDigits(t)),
   'beas-himachal': (t) => BEAS.test(t) || FIRST_APRIL.test(asciiDigits(t)) || /\bhimachal\b[^.!?\n]{0,14}\bamritsar\b|हिमाचल\s+और\s+अमृतसर|હિમાચલ\s+અને\s+અમૃતસર/i.test(t),
@@ -840,7 +855,7 @@ const OFFER_2027_CONTEXT = {
 // The live offers the conversation is about: the visitor's latest message that names an offer or a place decides. An
 // offer's place on its own ("and the Himachal one?") counts when the chat has already spoken of Beas or January; a named
 // regular package never does. When the visitor named nothing ("price?"), the offers the chat has shown.
-const OFFER_2027_PLACE = { 'kashmir-january': KASHMIR, 'beas-kashmir': KASHMIR, 'beas-himachal': BEAS_HIMACHAL };
+const OFFER_2027_PLACE = { 'kashmir-january': KASHMIR, 'beas-kashmir': KASHMIR, 'beas-himachal': BEAS_HIMACHAL, 'hongkong-canton-fair': CANTON_FAIR };
 function askedOffers2027(convo, now) {
   const live = offers2027(now);
   if (!live.length) return live;
@@ -902,6 +917,8 @@ if (DIWALI_PACKAGE) {
 // 3N / 4D trip with its two prices; a figure quoted for Lakshadweep or one of its islands must be one of those two. After
 // the offer the two are no longer in the prompt, so any figure for Lakshadweep is an unpublished one.
 TRIPS.destinations.push({ name: 'Lakshadweep', lo: 3, hi: 4, figures: [], keys: keysOf('Lakshadweep') });
+// anthropic-13: the same for the three destinations without a published price (trip lengths as their pages give them).
+for (const [name, lo, hi] of [['Singapore', 4, 5], ['Vietnam', 6, 8], ['Dubai', 4, 6], ['Hong Kong', 4, 5]]) TRIPS.destinations.push({ name, lo, hi, figures: [], keys: keysOf(name) });
 if (LAKS_PACKAGE) TRIPS.packages.push({ name: 'Lakshadweep Escape', lo: 4, hi: 4, figures: LAKS_PRICES.flatMap((p) => moneyFigures(p).map((f) => f.n)), keys: LAKS_PACKAGE.keys, words: ['Lakshadweep Escape', 'Agatti', 'Bangaram'] });
 // Each destination's places, from DESTINATIONS ("Places on our destination pages: Rajasthan: Jaipur, ...; ..."): a
 // package belongs to a destination when it names it or visits one of its named places (Kausani & Kumaon - Uttarakhand);
@@ -925,6 +942,7 @@ for (const o of OFFERS_2027) {
 const offer2027 = (id) => { const o = OFFERS_2027.find((x) => x.id === id); return { offer: o, owners: o.places.flatMap((d) => d.owners) }; };
 const BEAS_TO = 'Beas(?:\\s+Dera)?\\s*(?:to|–|—|-|→)\\s*';
 const OFFER_2027_MENTIONS = [
+  { src: '(?:Hong\\s?Kong\\s*(?:&|and|,|–|-|·|with|plus)\\s*(?:the\\s+)?)?(?:141st\\s+)?Canton\\s+Fair', ...offer2027('hongkong-canton-fair') },
   { src: 'Kashmir\\s+(?:(?:trip|tour|offer|package|special)\\s+)?(?:in\\s+|for\\s+|-\\s*|–\\s*)?January|January\\s+(?:20\\d\\d\\s+)?(?:in\\s+)?Kashmir', ...offer2027('kashmir-january') },
   { src: `${BEAS_TO}Kashmir`, ...offer2027('beas-kashmir') },
   { src: `${BEAS_TO}(?:Himachal(?:\\s+Pradesh)?(?:\\s*(?:&|and|,|–|-|·)\\s*Amritsar)?|Amritsar(?:\\s*(?:&|and|,|–|-|·)\\s*Himachal(?:\\s+Pradesh)?)?)`, ...offer2027('beas-himachal') },
@@ -933,8 +951,8 @@ const MENTIONS = [
   ...OFFER_2027_MENTIONS,
   ...TRIPS.destinations.filter((d) => d.name.includes('·')).map((d) => ({ src: namePattern(d.name, '\\s*·\\s*'), owners: d.owners })),
   ...[...TRIPS.packages].sort((a, b) => b.name.length - a.name.length).map((p) => ({ src: namePattern(p.name, ANY_SEP), owners: [p], pkg: p })),
-  ...TRIPS.destinations.flatMap((d) => [...d.name.split(/\s*(?:&|·)\s*/), ...(d.keys.has('mysuru') ? ['Mysore'] : []), ...(d.name === 'Lakshadweep' ? ['Agatti', 'Bangaram', 'Kalpitti'] : [])]
-    .map((part) => ({ src: /^\S+ Pradesh$/.test(part) ? `${escapeRe(part.split(' ')[0])}(?:\\s+Pradesh)?` : namePattern(part, '\\s+'), owners: d.owners, len: part.length })))
+  ...TRIPS.destinations.flatMap((d) => [...d.name.split(/\s*(?:&|·)\s*/), ...(d.keys.has('mysuru') ? ['Mysore'] : []), ...(d.name === 'Hong Kong' ? ['Hongkong'] : []), ...(d.name === 'Lakshadweep' ? ['Agatti', 'Bangaram', 'Kalpitti'] : [])]
+    .map((part) => ({ src: /^\S+ Pradesh$/.test(part) ? `${escapeRe(part.split(' ')[0])}(?:\\s+Pradesh)?` : namePattern(part, '\\s+') + (part === 'Singapore' ? '(?!\\s+Airlines)' : ''), owners: d.owners, len: part.length })))
     .sort((a, b) => b.len - a.len),
 ].map((m) => ({ src: m.src, owners: m.owners, pkg: m.pkg, offer: m.offer, re: new RegExp(`^(?:${m.src})$`, 'i') }));
 const TRIP_MENTION = new RegExp(`\\b(?:${MENTIONS.map((m) => m.src).join('|')})\\b`, 'gi');
@@ -969,6 +987,10 @@ const INDIC_SITE_NAMES = {
   "Thailand Explorer": ["थाईलैंड एक्सप्लोरर", "થાઇલેન્ડ એક્સપ્લોરર"],
   "Bali 7 Nights with Flights": ["बाली 7 रातें, फ़्लाइट सहित", "બાલી 7 રાત, ફ્લાઇટ સાથે"],
   "Maldives Escape": ["मालदीव एस्केप", "માલદીવ્સ એસ્કેપ"],
+  "Singapore City Break": ["सिंगापुर सिटी ब्रेक", "સિંગાપોર સિટી બ્રેક"],
+  "Vietnam Discovery": ["वियतनाम डिस्कवरी", "વિયેતનામ ડિસ્કવરી"],
+  "Dubai Getaway": ["दुबई गेटअवे", "દુબઈ ગેટઅવે"],
+  "Hong Kong City Break": ["हांगकांग सिटी ब्रेक", "હોંગકોંગ સિટી બ્રેક"],
   "Rajasthan": ["राजस्थान", "રાજસ્થાન"],
   "Himachal Pradesh": ["हिमाचल प्रदेश", "હિમાચલ પ્રદેશ"],
   "Kashmir": ["कश्मीर", "કાશ્મીર"],
@@ -981,6 +1003,10 @@ const INDIC_SITE_NAMES = {
   "Thailand": ["थाईलैंड", "થાઇલેન્ડ"],
   "Bali": ["बाली", "બાલી"],
   "Maldives": ["मालदीव", "માલદીવ્સ"],
+  "Singapore": ["सिंगापुर", "સિંગાપોર"],
+  "Vietnam": ["वियतनाम", "વિયેતનામ"],
+  "Dubai": ["दुबई", "દુબઈ"],
+  "Hong Kong": ["हांगकांग", "હોંગકોંગ"],
   "Meghalaya": ["मेघालय", "મેઘાલય"],
   "Assam · Kaziranga": ["असम · काज़ीरंगा", "આસામ · કાઝીરંગા"],
   "Arunachal Pradesh": ["अरुणाचल प्रदेश", "અરુણાચલ પ્રદેશ"],
@@ -1059,6 +1085,7 @@ const indicPattern = (alias, sep) => {
 const indicAliases = (name) => [...(INDIC_SITE_NAMES[name] || []), ...(INDIC_TRANSLITERATIONS[name] || []), ...(INDIC_PLACE_ALIASES[name] || [])];
 // The offers' Hindi and Gujarati names, from offers-data.js (title_hi / title_gu), and the same words the other way round.
 const INDIC_OFFER_2027_NAMES = {
+  'hongkong-canton-fair': ['हांगकांग और कैंटन फ़ेयर', 'कैंटन फ़ेयर', 'હોંગકોંગ અને કેન્ટન ફેર', 'કેન્ટન ફેર'],
   'kashmir-january': ['जनवरी में कश्मीर', 'जनवरी में काश्मीर', 'कश्मीर जनवरी', 'जनवरी कश्मीर', 'જાન્યુઆરીમાં કાશ્મીર', 'કાશ્મીર જાન્યુઆરી', 'જાન્યુઆરી કાશ્મીર'],
   'beas-kashmir': ['ब्यास से कश्मीर', 'ब्यास से काश्मीर', 'બિયાસથી કાશ્મીર', 'બ્યાસથી કાશ્મીર'],
   'beas-himachal': ['ब्यास से हिमाचल और अमृतसर', 'ब्यास से हिमाचल', 'ब्यास से अमृतसर', 'બિયાસથી હિમાચલ અને અમૃતસર', 'બિયાસથી હિમાચલ', 'બિયાસથી અમૃતસર'],
@@ -1201,11 +1228,12 @@ function misreadUnit(text, f, isJanuary) {
 // Another month than the offer's, and the offer's own month nowhere in the reply: "Winter Kashmir in December is ₹11,900".
 const OTHER_MONTH = /\b(?:february|march|june|july|august|september|october|november|december)\b|\b(?:in|\d{1,2}(?:st|nd|rd|th)?)\s+may\b|\bmay\s+20\d\d\b|फ\u093C?रवरी|मार्च|जून|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर|ફેબ્રુઆરી|માર્ચ|જૂન|જુલાઈ|ઓગસ્ટ|સપ્ટેમ્બર|ઓક્ટોબર|નવેમ્બર|ડિસેમ્બર/i;
 const APRIL = /\bapril\b|अप्रैल|એપ્રિલ/i;
-const ownMonth = (o, t) => (o.id === 'kashmir-january' ? JANUARY : APRIL).test(t);
+const MAY = /\bmay\b|मई|મે(?![\u0A80-\u0AFF])/i;
+const ownMonth = (o, t) => (o.id === 'kashmir-january' ? JANUARY : APRIL).test(t) || (o.id === 'hongkong-canton-fair' && MAY.test(t));
 const FOR_ALL = /\b(?:whole|entire|full|complete)\s+(?:group|family|party)\b|\b(?:in|the)\s+total\b|\btotal\s+(?:of|for|price|cost)\b|\bfor\s+(?:all|both)\b|कुल|पूरे\s*(?:समूह|ग्रुप|परिवार)|કુલ|આખા\s*(?:ગ્રુપ|પરિવાર)/i;
 const PER_PERSON = /\b(?:per|each)\s+(?:adult|person|head)\b|\beach\b|\bpp\b|प्रति\s*(?:वयस्क|व्यक्ति)|પ્રતિ\s*(?:વયસ્ક|વ્યક્તિ)|(?:વ્યક્તિ|વયસ્ક)\s*દીઠ/i;
 const CONFIRMED_TICKET = /(?<!\b(?:for|get|getting|no|not|cannot|promise|guarantee|about|secure)\s+(?:a\s+|your\s+|any\s+)?)\bconfirmed\s+(?:(?:train|rail|railway|sleeper)\s+)*(?:tickets?|seats?|berths?)\b(?!\s+(?:only|subject|depend\w*|on\s+availability|are\s+not|cannot))/i;
-// Well-known places we do not list: an offer's price beside one of them is not that offer's ("Our Dubai trip is ₹11,990").
+// Places with no published price of ours (most we do not list; Singapore, Vietnam and Dubai we do): an offer's price beside one of them is not that offer's ("Our Dubai trip is ₹11,990").
 const UNLISTED_PLACE = /\b(?:dubai|abu\s+dhabi|europe|switzerland|paris|london|turkey|singapore|malaysia|vietnam|japan|sri\s+lanka|nepal|kathmandu|bhutan|mauritius|egypt|australia|america|canada|ladakh|leh|andamans?|varanasi|kashi|tirupati|char\s+dham|kedarnath|badrinath|shirdi|vaishno\s+devi|ayodhya|hampi|puri|mahabaleshwar|lonavala)\b|दुबई|यूरोप|सिंगापुर|लद्दाख|लेह|अंडमान|वाराणसी|तिरुपति|चार\s*धाम|शिरडी|नेपाल|દુબઈ|યુરોપ|સિંગાપોર|લદ્દાખ|આંદામાન|વારાણસી|તિરુપતિ|ચાર\s*ધામ|શિરડી|નેપાળ/i;
 // About a tailored trip, not the offer: "Your custom package can be planned with flights".
 const TAILORED = /\b(?:custom\w*|tailor\w*|quote[sd]?|can\s+(?:also\s+)?(?:help|include|add|arrange|plan)|on\s+request|usually)\b/i;

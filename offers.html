@@ -90,6 +90,12 @@ p{margin:0}
 .lists ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5;color:var(--ink-1)}
 .lists li+li{margin-top:4px}
 .lists.one{grid-template-columns:1fr}
+.more{border-top:1px solid var(--line);padding-top:12px}
+.more summary{cursor:pointer;font:700 14px/1.4 var(--body);color:var(--acc);padding:4px 0}
+.more summary:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+.more ul{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.55;color:var(--ink-1)}
+.more li+li{margin-top:8px}
+.more li b{color:var(--ink)}
 @media (max-width:1040px){.lists{grid-template-columns:1fr}}
 @media (max-width:820px){.card{grid-template-columns:1fr}.card .ph{min-height:0;aspect-ratio:16/10}}
 .empty{border:1px dashed var(--line);border-radius:26px;padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;gap:14px;align-items:flex-start}
@@ -175,7 +181,7 @@ html[lang=hi] .tab b,html[lang=gu] .tab b{line-height:1.3}
 /* ---------- language: EN / हिं / ગુ on the site's skyline_lang key (LANG-FIX-SPEC.md). Static copy is swapped from each
    element's data-en/data-hi/data-gu; the festival cards read the _hi/_gu fields in offers-data.js; I18N holds the rest. ---------- */
 var LANGS=['en','hi','gu'];
-var I18N={"en":{"Illustrative":"Illustrative · AI-generated","Illustrative photo":"Illustrative · stock photo","Offer message":"Hi Skyline, I'd like to know more about this offer: "},"hi":{"Illustrative":"AI से बना चित्र","Illustrative photo":"सांकेतिक चित्र","See the trip →":"यात्रा देखें →","from":"शुरुआती कीमत","Included":"क्या शामिल है","Extra":"क्या अलग से है","Ask on WhatsApp":"WhatsApp पर पूछें","Offer message":"नमस्ते Skyline, मुझे इस ऑफ़र के बारे में जानना है: ","Hi Skyline, I'd like to plan a trip around a festival.":"नमस्ते Skyline, मुझे किसी त्योहार के समय एक यात्रा प्लान करनी है।"},"gu":{"Illustrative":"AI ચિત્ર","Illustrative photo":"પ્રતીકાત્મક ચિત્ર","See the trip →":"યાત્રા જુઓ →","from":"શરૂઆતની કિંમત","Included":"શું સામેલ છે","Extra":"શું અલગથી છે","Ask on WhatsApp":"WhatsApp પર પૂછો","Offer message":"નમસ્તે Skyline, મારે આ ઓફર વિશે જાણવું છે: ","Hi Skyline, I'd like to plan a trip around a festival.":"નમસ્તે Skyline, મારે કોઈ તહેવારના સમયે યાત્રા પ્લાન કરવી છે."}};
+var I18N={"en":{"Illustrative":"Illustrative · AI-generated","Illustrative photo":"Illustrative · stock photo","Offer message":"Hi Skyline, I'd like to know more about this offer: "},"hi":{"Illustrative":"AI से बना चित्र","Illustrative photo":"सांकेतिक चित्र","See the trip →":"यात्रा देखें →","from":"शुरुआती कीमत","Included":"क्या शामिल है","Departures":"यात्रा की तारीख़ें","Extra":"क्या अलग से है","Ask on WhatsApp":"WhatsApp पर पूछें","Offer message":"नमस्ते Skyline, मुझे इस ऑफ़र के बारे में जानना है: ","Hi Skyline, I'd like to plan a trip around a festival.":"नमस्ते Skyline, मुझे किसी त्योहार के समय एक यात्रा प्लान करनी है।"},"gu":{"Illustrative":"AI ચિત્ર","Departures":"પ્રવાસની તારીખો","Illustrative photo":"પ્રતીકાત્મક ચિત્ર","See the trip →":"યાત્રા જુઓ →","from":"શરૂઆતની કિંમત","Included":"શું સામેલ છે","Extra":"શું અલગથી છે","Ask on WhatsApp":"WhatsApp પર પૂછો","Offer message":"નમસ્તે Skyline, મારે આ ઓફર વિશે જાણવું છે: ","Hi Skyline, I'd like to plan a trip around a festival.":"નમસ્તે Skyline, મારે કોઈ તહેવારના સમયે યાત્રા પ્લાન કરવી છે."}};
 var lang=(function(){ var q=(location.search.match(/[?&]lang=(en|hi|gu)(?:&|$)/)||[])[1];
   if(q){ try{ localStorage.setItem('skyline_lang',q); }catch(e){} return q; }
   try{ var v=localStorage.getItem('skyline_lang'); return LANGS.indexOf(v)>=0?v:'en'; }catch(e){ return 'en'; } })();
@@ -214,13 +220,15 @@ function tr(o,k){ return (o && (o[k+'_'+lang] || o[k])) || ''; }
 function list(o,k,head){ var a=tr(o,k); return a&&a.length?'<div><h4>'+esc(i18n(head))+'</h4><ul>'+a.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul></div>':''; }
 function chip(o){ return o.illustrative?'<span class="chip">'+esc(i18n('Illustrative'))+'</span>':o.stock?'<span class="chip">'+esc(i18n('Illustrative photo'))+'</span>':''; }
 function full(x,o){
-  var inc=list(o,'inc','Included'), exc=list(o,'exc','Extra');
+  var dates=list(o,'dates','Departures'), inc=list(o,'inc','Included'), exc=list(o,'exc','Extra');
   var wa='https://wa.me/'+WA+'?text='+encodeURIComponent(i18n('Offer message')+tr(o,'title')+' ('+tr(o,'tag')+', '+o.price+')');
   return '<article class="card full sky-glass pcard" id="'+esc(o.id)+'">'
     +'<div class="ph"><img src="'+esc(o.img)+'" alt="'+esc(tr(o,'alt'))+'" loading="lazy"'+(o.pos?' style="object-position:'+esc(o.pos)+'"':'')+'>'+chip(o)+'</div>'
     +'<div class="txt"><span class="mono accent">'+esc(tr(o,'tag'))+'</span><h3>'+esc(tr(o,'title'))+'</h3><p class="muted">'+esc(tr(o,'meta'))+'</p><p class="route">'+esc(tr(o,'route'))+'</p>'
     +'<p class="price"><b>'+(o.from?'<small>'+esc(i18n('from'))+'</small>':'')+esc(o.price)+'</b><span>'+esc(tr(o,'priceNote'))+'</span></p>'
+    +(dates?'<div class="lists one">'+dates+'</div>':'')
     +(inc||exc?'<div class="lists'+(inc&&exc?'':' one')+'">'+inc+exc+'</div>':'')
+    +(o.more||[]).map(function(m){ return '<details class="more"><summary>'+esc(tr(m,'title'))+'</summary><ul>'+tr(m,'items').map(function(t){ var i=t.indexOf(': '); return '<li><b>'+esc(t.slice(0,i+1))+'</b>'+esc(t.slice(i+1))+'</li>'; }).join('')+'</ul></details>'; }).join('')
     +(o.note?'<p><b>'+esc(tr(o,'note'))+'</b></p>':'')
     +'<a class="btn btn-accent go" href="'+esc(wa)+'" target="_blank" rel="noopener">'+esc(i18n('Ask on WhatsApp'))+'</a></div></article>';
 }

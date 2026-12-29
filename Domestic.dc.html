@@ -21,7 +21,7 @@
 <script src="glass.js?v=1"></script>
 <script src="theme.js?v=3"></script>
 <script src="offers-data.js"></script>
-<script src="card-pictures.js?v=1"></script>
+<script src="card-pictures.js?v=2"></script>
 <script src="fest.js"></script>
 <script src="./support.js"></script>
 </head>
@@ -132,6 +132,7 @@
             <a href="Package.dc.html?pkg={{ p.slug }}" class="tcard sky-glass" style="display:block;border:1px solid var(--sky-line,#EAEFF3);border-radius:20px;overflow:hidden;background:var(--sky-card,#fff);box-shadow:0 12px 28px -22px rgba(7,59,102,.5)">
               <div style="position:relative;height:188px">
                 <image-slot id="{{ p.id }}" src="{{ p.img }}" style="position:absolute;inset:0;width:100%;height:100%;display:block" shape="rect" placeholder="{{ p.name }}"></image-slot>
+                <sc-if value="{{ p.ai }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;bottom:12px;right:12px;font-size:11px;font-weight:600;line-height:1;padding:6px 10px;border-radius:999px;color:#fff;background:rgba(10,14,22,.66)">{{ p.ai }}</span></sc-if>
                 <span style="position:absolute;top:12px;left:12px;background:var(--sky-glass,rgba(255,255,255,.92));backdrop-filter:blur(4px);color:var(--sky-link,#0A6FB8);font-weight:700;font-size:11.5px;padding:5px 11px;border-radius:999px">{{ p.duration }}</span>
                 <span style="position:absolute;top:12px;right:12px;background:rgba(11,36,64,.78);color:#fff;font-weight:700;font-size:11px;padding:5px 10px;border-radius:999px">{{ p.tag }}</span>
               </div>
@@ -218,7 +219,7 @@ class Component extends DCLogic {
     ];
     const collections = [
       { key: 'north', region: 'North India', region_hi: 'उत्तर भारत', region_gu: 'ઉત્તર ભારત', accent: '#0A84D6', note: 'Rajasthan · Himachal · Uttarakhand · Kashmir · Uttar Pradesh', note_hi: 'राजस्थान · हिमाचल · उत्तराखंड · कश्मीर · उत्तर प्रदेश', note_gu: 'રાજસ્થાન · હિમાચલ · ઉત્તરાખંડ · કાશ્મીર · ઉત્તર પ્રદેશ', packages: [
-        { id: 't-raj', slug: 'rajasthan', img: 'images/dest-rajasthan.jpg', name: 'Royal Rajasthan', name_hi: 'शाही राजस्थान', name_gu: 'શાહી રાજસ્થાન', route: 'Jaipur · Jodhpur · Udaipur · Jaisalmer', route_hi: 'जयपुर · जोधपुर · उदयपुर · जैसलमेर', route_gu: 'જયપુર · જોધપુર · ઉદયપુર · જેસલમેર', duration: '7N / 8D', tag: 'Heritage', tag_hi: 'विरासत', tag_gu: 'વારસો', price: '₹24,900' },
+        { id: 't-raj', slug: 'rajasthan', ai: true, img: 'images/dest-rajasthan-4k.webp', name: 'Royal Rajasthan', name_hi: 'शाही राजस्थान', name_gu: 'શાહી રાજસ્થાન', route: 'Jaipur · Jodhpur · Udaipur · Jaisalmer', route_hi: 'जयपुर · जोधपुर · उदयपुर · जैसलमेर', route_gu: 'જયપુર · જોધપુર · ઉદયપુર · જેસલમેર', duration: '7N / 8D', tag: 'Heritage', tag_hi: 'विरासत', tag_gu: 'વારસો', price: '₹24,900' },
         { id: 't-him', slug: 'himachal', img: 'images/dest-himachal.jpg', name: 'Himachal Hills', name_hi: 'हिमाचल की पहाड़ियाँ', name_gu: 'હિમાચલની ટેકરીઓ', route: 'Shimla · Manali · Dharamshala', route_hi: 'शिमला · मनाली · धर्मशाला', route_gu: 'શિમલા · મનાલી · ધર્મશાલા', duration: '6N / 7D', tag: 'Family', tag_hi: 'परिवार', tag_gu: 'કુટુંબ', price: '₹21,500' },
         { id: 't-kash', slug: 'kashmir', img: 'images/dest-kashmir.webp', name: 'Kashmir Valley', name_hi: 'कश्मीर घाटी', name_gu: 'કાશ્મીર ખીણ', route: 'Srinagar · Gulmarg · Pahalgam · Sonamarg', route_hi: 'श्रीनगर · गुलमर्ग · पहलगाम · सोनमर्ग', route_gu: 'શ્રીનગર · ગુલમર્ગ · પહલગામ · સોનમર્ગ', duration: '5N / 6D', tag: 'Honeymoon', tag_hi: 'हनीमून', tag_gu: 'હનીમૂન', price: '₹27,800' },
         { id: 't-kaus', slug: 'kausani', img: 'images/t-kaus.png', name: 'Kausani & Kumaon', name_hi: 'कौसानी और कुमाऊँ', name_gu: 'કૌસાની અને કુમાઉં', route: 'Kausani · Baijnath · Almora · Bageshwar', route_hi: 'कौसानी · बैजनाथ · अल्मोड़ा · बागेश्वर', route_gu: 'કૌસાની · બૈજનાથ · અલ્મોડા · બાગેશ્વર', duration: '5N / 6D', tag: 'Off-beat', tag_hi: 'अनोखा', tag_gu: 'અનોખું', price: '₹19,700' },
@@ -247,9 +248,9 @@ class Component extends DCLogic {
       ]},
       { key: 'south', region: 'South India', region_hi: 'दक्षिण भारत', region_gu: 'દક્ષિણ ભારત', accent: '#7C5CFF', note: 'Kerala · Karnataka & the Nilgiris · Tamil Nadu', note_hi: 'केरल · कर्नाटक और नीलगिरि · तमिलनाडु', note_gu: 'કેરળ · કર્ણાટક અને નીલગિરિ · તમિલનાડુ', packages: [
         { id: 't-ker', slug: 'kerala', img: 'images/dest-kerala.webp', name: 'Kerala Backwaters', name_hi: 'केरल बैकवाटर्स', name_gu: 'કેરળ બેકવોટર્સ', route: 'Kochi · Munnar · Thekkady · Alappuzha', route_hi: 'कोच्चि · मुन्नार · थेक्कडी · अलाप्पुझा', route_gu: 'કોચી · મુન્નાર · થેક્કડી · અલપ્પુઝા', duration: '6N / 7D', tag: 'Family', tag_hi: 'परिवार', tag_gu: 'કુટુંબ', price: '₹23,900' },
-        { id: 't-mys', slug: 'mysuru', img: 'images/dest-mysuru.jpg', name: 'Mysuru–Coorg–Ooty', name_hi: 'मैसूर–कूर्ग–ऊटी', name_gu: 'મૈસૂર–કૂર્ગ–ઊટી', route: 'Bengaluru · Mysuru · Coorg · Ooty', route_hi: 'बेंगलुरु · मैसूर · कूर्ग · ऊटी', route_gu: 'બેંગલુરુ · મૈસૂર · કૂર્ગ · ઊટી', duration: '6N / 7D', tag: 'Hill stations', tag_hi: 'हिल स्टेशन', tag_gu: 'હિલ સ્ટેશન', price: '₹20,800' },
+        { id: 't-mys', slug: 'mysuru', ai: true, img: 'images/dest-mysuru-4k.webp', name: 'Mysuru–Coorg–Ooty', name_hi: 'मैसूर–कूर्ग–ऊटी', name_gu: 'મૈસૂર–કૂર્ગ–ઊટી', route: 'Bengaluru · Mysuru · Coorg · Ooty', route_hi: 'बेंगलुरु · मैसूर · कूर्ग · ऊटी', route_gu: 'બેંગલુરુ · મૈસૂર · કૂર્ગ · ઊટી', duration: '6N / 7D', tag: 'Hill stations', tag_hi: 'हिल स्टेशन', tag_gu: 'હિલ સ્ટેશન', price: '₹20,800' },
         { id: 't-temple', slug: 'south-temple', img: 'images/dest-ooty.webp', name: 'South Temple Trail', name_hi: 'दक्षिण मंदिर यात्रा', name_gu: 'દક્ષિણ મંદિર માર્ગ', route: 'Madurai · Rameswaram · Kanyakumari', route_hi: 'मदुरै · रामेश्वरम · कन्याकुमारी', route_gu: 'મદુરાઈ · રામેશ્વરમ · કન્યાકુમારી', duration: '5N / 6D', tag: 'Religious', tag_hi: 'धार्मिक', tag_gu: 'ધાર્મિક', price: '₹19,400' },
-        { id: 't-ocm', slug: 'ooty-coorg-mysore', img: 'images/dest-mysuru.jpg', name: 'Ooty · Coorg · Mysore', name_hi: 'ऊटी · कूर्ग · मैसूर', name_gu: 'ઊટી · કૂર્ગ · મૈસૂર', route: 'Mysore · Coorg · Ooty · Coonoor', route_hi: 'मैसूर · कूर्ग · ऊटी · कुन्नूर', route_gu: 'મૈસૂર · કૂર્ગ · ઊટી · કુન્નૂર', duration: '5N / 6D', tag: 'Hill stations', tag_hi: 'हिल स्टेशन', tag_gu: 'હિલ સ્ટેશન', price: 'On request' },
+        { id: 't-ocm', slug: 'ooty-coorg-mysore', img: 'images/dest-ooty.webp', name: 'Ooty · Coorg · Mysore', name_hi: 'ऊटी · कूर्ग · मैसूर', name_gu: 'ઊટી · કૂર્ગ · મૈસૂર', route: 'Mysore · Coorg · Ooty · Coonoor', route_hi: 'मैसूर · कूर्ग · ऊटी · कुन्नूर', route_gu: 'મૈસૂર · કૂર્ગ · ઊટી · કુન્નૂર', duration: '5N / 6D', tag: 'Hill stations', tag_hi: 'हिल स्टेशन', tag_gu: 'હિલ સ્ટેશન', price: 'On request' },
       ]},
     ];
     collections.forEach((c) => { c.setRef = (el) => { if (el) this.colRefs[c.key] = el; }; });
@@ -278,7 +279,7 @@ class Component extends DCLogic {
       })),
       collections: collections.map((c) => ({ ...c,
         region: this.tr(c, 'region'), note: this.tr(c, 'note'),
-        packages: c.packages.map((p) => ({ ...p, img: window.SkyCards ? window.SkyCards.src(p.img) : p.img, name: this.tr(p, 'name'), route: this.tr(p, 'route'), tag: this.tr(p, 'tag'), price4: p.price4 || '', price5: p.price5 || '', hasTiers: !!(p.price4 || p.price5), hasPrice4: !!p.price4, hasPrice5: !!p.price5, hasBoth: !!(p.price4 && p.price5) })) })),
+        packages: c.packages.map((p) => ({ ...p, ai: p.ai ? this.tr({ l: 'Illustrative · AI-generated', l_hi: 'AI से बना चित्र', l_gu: 'AI ચિત્ર' }, 'l') : '', img: window.SkyCards ? window.SkyCards.src(p.img) : p.img, name: this.tr(p, 'name'), route: this.tr(p, 'route'), tag: this.tr(p, 'tag'), price4: p.price4 || '', price5: p.price5 || '', hasTiers: !!(p.price4 || p.price5), hasPrice4: !!p.price4, hasPrice5: !!p.price5, hasBoth: !!(p.price4 && p.price5) })) })),
     };
   }
 }

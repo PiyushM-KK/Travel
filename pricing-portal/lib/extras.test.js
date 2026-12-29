@@ -71,7 +71,7 @@ ok(!replaceTextInSource("hello", { find: "zzz", replace: "y" }).ok, "text not fo
   const bad = applyActions(sources, [{ type: "replace_text", file: "secrets.env", find: "a", replace: "b" }]);
   ok(!bad.ok && /can't edit/.test(bad.results[0].error), "replace_text refuses a non-editable file");
   const breakIt = applyActions(sources, [{ type: "replace_text", file: "Flights.dc.html", find: "return 2; }", replace: "return 2; " }]);
-  ok(!breakIt.ok && /break the page/.test(breakIt.results[0].error), "replace_text refuses a change that would break the page");
+  ok(!breakIt.ok && /part of the page's code|break the page/.test(breakIt.results[0].error), "replace_text refuses a change that would break the page");
 }
 
 console.log(`\nEXTRAS PASS: destination fromPrice, set_place_price (package+home+destination in sync), replace_text (typo fix, allow-list + break-guard). (${pass} checks)`);

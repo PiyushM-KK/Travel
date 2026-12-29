@@ -56,6 +56,7 @@ jobs:
         if: steps.peek.outputs.waiting == '1'
         env:
           SOCIAL_CLIENT: skyline
+          FFMPEG_PATH: ffmpeg   # the one apt installs: with --ignore-scripts the npm copy is never made runnable
           HF_CREDENTIALS: ${{ secrets.HF_CREDENTIALS }}
           HF_API_KEY_ID: ${{ secrets.HF_API_KEY_ID }}
           HF_API_KEY_SECRET: ${{ secrets.HF_API_KEY_SECRET }}

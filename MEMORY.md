@@ -5,7 +5,7 @@ _Running record of state, decisions, and pending work. See `HANDOVER.md` for ful
 ## Snapshot (as of 2026-07-08)
 - **Live & launch-ready:** https://piyushm-kk.github.io/Travel/
 - **Repo:** `PiyushM-KK/Travel` (public) · **Host:** GitHub Pages (`main`, root, `.nojekyll`) · entry `index.html`
-- **Owner:** Piyush Mehta (piyushkmehta@yahoo.com) · **Business WhatsApp:** +91 88660 50291
+- **Owner:** Piyush Mehta ((address kept out of this public file)) · **Business WhatsApp:** +91 88660 50291
 
 ## Everything done this project
 1. **Fixed broken navigation** — Home nav/footer pointed to non-existent `Domestic.dc.html` / `International.dc.html`.

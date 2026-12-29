@@ -14,6 +14,7 @@
  */
 
 const { normalizePrice, PRICE_OK } = require("./apply-prices");
+const { unsafeFields } = require("./safe-value");
 
 // A field value on an object line: `key: 'value'` (single or double quoted). Escape-aware, so a value
 // containing an escaped quote (e.g. name: 'O\'Brien') reads back intact rather than truncating at \'.
@@ -91,6 +92,8 @@ function addHotelInSource(src, h = {}) {
   const price = normalizePrice(h.price);
   if (!PRICE_OK.test(price)) return { ok: false, error: `invalid price "${h.price}" — use a ₹ figure (e.g. ₹12,000) or "On request"` };
 
+  const unsafe = unsafeFields(h, ["id", "city", "city_hi", "city_gu", "name", "afterId"]);
+  if (unsafe) return { ok: false, error: unsafe };
   const lines = src.split(/\r?\n/);
   const cat = findCatalog(lines);
   if (!cat) return { ok: false, error: "could not find `const hotelCatalog = [` in the source" };
@@ -107,7 +110,7 @@ function addHotelInSource(src, h = {}) {
     // treated as replacement-pattern references.
     const expanded = `[\n${elemIndent}${obj},\n${cat.indent}]`;
     lines[cat.declLine] = lines[cat.declLine].replace(/\[\s*\]/, () => expanded);
-    return { ok: true, src: lines.join("\n"), id, line: cat.declLine + 2 };
+    return { ok: true, src: lines.join("\n"), id, line: cat.declLine + 2, written: obj };
   }
   // Multi-line array: insert after `afterId`'s line if given, else right after the `[` opening line.
   let at = cat.declLine + 1;
@@ -116,7 +119,7 @@ function addHotelInSource(src, h = {}) {
     if (idx !== -1) at = idx + 1;
   }
   lines.splice(at, 0, `${elemIndent}${obj},`);
-  return { ok: true, src: lines.join("\n"), id, line: at + 1 };
+  return { ok: true, src: lines.join("\n"), id, line: at + 1, written: obj };
 }
 
 /** Remove the hotel whose id matches. @returns {{ok, src?, removed?, error?}} */

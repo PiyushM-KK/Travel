@@ -26,7 +26,7 @@ function line(s) { console.log(s); }
   line("— Gmail intake check —");
   line(`AUTH MODE             : ${mode}${process.env.GMAIL_AUTH_MODE ? " (forced by GMAIL_AUTH_MODE)" : " (auto-detected)"}`);
   line(`GMAIL_USER            : ${user || "(missing)"}`);
-  line(`GMAIL_ALLOWED_SENDERS : ${process.env.GMAIL_ALLOWED_SENDERS || "(missing — every sender would be allowed)"}`);
+  line(`GMAIL_ALLOWED_SENDERS : ${process.env.GMAIL_ALLOWED_SENDERS || "(missing — every email is refused until it is set)"}`);
 
   let auth;
   if (mode === "oauth") {

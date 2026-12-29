@@ -64,7 +64,7 @@ function applyOne(work, a) {
       const r = pkg.addPackageInSource(work[f], { afterId: a.afterId, obj: a.obj });
       if (!r.ok) return { error: r.error };
       work[f] = r.src;
-      return { file: f, diff: `+ package ${a.obj.id} (${a.obj.name}) — ${prices.normalizePrice(a.obj.price)}` };
+      return { file: f, diff: `+ package ${a.obj.id} (${a.obj.name}) — ${prices.normalizePrice(a.obj.price)}. Everything it writes: ${r.written}` };
     }
     case "remove_package": {
       const f = findPkgFile(work, a);
@@ -78,7 +78,7 @@ function applyOne(work, a) {
       const r = hotel.addHotelInSource(work[HOTEL_FILE], { city: a.city, city_hi: a.city_hi, city_gu: a.city_gu, name: a.name, stars: a.stars, price: a.price, afterId: a.afterId });
       if (!r.ok) return { error: r.error };
       work[HOTEL_FILE] = r.src;
-      return { file: HOTEL_FILE, diff: `+ hotel ${a.name} (${a.city}, ${a.stars}★) — from ${prices.normalizePrice(a.price)}/night`, id: r.id };
+      return { file: HOTEL_FILE, diff: `+ hotel ${a.name} (${a.city}, ${a.stars}★) — from ${prices.normalizePrice(a.price)}/night. Everything it writes: ${r.written}`, id: r.id };
     }
     case "remove_hotel": {
       const r = hotel.removeHotelInSource(work[HOTEL_FILE], { id: a.id });
@@ -154,6 +154,11 @@ function applyActions(sources, actions) {
   const work = Object.assign({}, sources);
   const results = [];
   for (const a of actions || []) results.push(Object.assign({ action: a }, applyOne(work, a)));
+  // Every page an action touched must still parse, whichever writer changed it.
+  for (const r of results) {
+    const touched = r.error ? [] : r.file === "multiple" ? Object.keys(work).filter((f) => work[f] !== sources[f]) : [r.file];
+    for (const f of touched) { const broke = validateSiteFile(f, work[f]); if (broke && !r.error) r.error = `that change would break ${f} (${broke}) — not applied`; }
+  }
   const ok = results.length > 0 && results.every((r) => !r.error);
   const changed = {};
   if (ok) for (const f of Object.keys(work)) if (work[f] !== sources[f]) changed[f] = work[f];

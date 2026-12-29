@@ -1208,8 +1208,8 @@ is a real pending_approval, so the owner's A/B/both reply flows through the DEPL
    route destinations + mood + invitation, no invented sights/activities/hotels/meals. Now passes SMM.
 
 ⚠️ DEPLOYED cron-email LIMITATION (follow-up): the reader only picks up emails with image ATTACHMENTS.
-The current B2B vendor senders (ops11.h2h@gmail.com, holidays.atozholidays.in@proddy.in,
-reservation@resortdecoracao.com, noreply@thesamsaraholidays.in) embed the poster as an INLINE HTML
+The current B2B vendor senders ((address kept out of this public file), (address kept out of this public file),
+(address kept out of this public file), noreply@thesamsaraholidays.in) embed the poster as an INLINE HTML
 image, so /api/cron-email returns considered:0 (nothing to process). THAT is why the live demo was run
 locally (real services) instead of via the deployed trigger. FOLLOW-UP: extend gmail-reader to also
 accept the first substantial INLINE image (skip logos/tracking pixels) so the deployed cron works with

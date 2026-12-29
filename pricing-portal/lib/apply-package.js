@@ -11,6 +11,7 @@
  */
 
 const { normalizePrice, PRICE_OK } = require("./apply-prices");
+const { unsafeFields } = require("./safe-value");
 
 // Escape-aware field read (a value like name: 'O\'Brien' reads back intact, not truncated at \').
 function field(line, key) {
@@ -109,6 +110,8 @@ function addPackageInSource(src, { afterId, obj } = {}) {
   if (!obj.id || !obj.name) return { ok: false, error: "a package needs at least an id and a name" };
   const price = normalizePrice(obj.price);
   if (!PRICE_OK.test(price)) return { ok: false, error: `invalid price "${obj.price}" — use a ₹ figure or "On request"` };
+  const unsafe = unsafeFields(obj, PKG_KEYS);
+  if (unsafe) return { ok: false, error: unsafe };
   const lines = src.split(/\r?\n/);
   if (matchLine(lines, { id: obj.id }).length) return { ok: false, error: `a package with id '${obj.id}' already exists` };
 
@@ -124,7 +127,7 @@ function addPackageInSource(src, { afterId, obj } = {}) {
   // Ensure trailing comma continuity: the anchor line should end with a comma; add one if missing.
   if (!/,\s*$/.test(lines[anchor])) lines[anchor] = lines[anchor].replace(/\s*$/, ",");
   lines.splice(anchor + 1, 0, `${indent}${serializePackage(rec)},`);
-  return { ok: true, src: lines.join("\n"), id: obj.id, line: anchor + 2 };
+  return { ok: true, src: lines.join("\n"), id: obj.id, line: anchor + 2, written: serializePackage(rec) };
 }
 
 module.exports = {

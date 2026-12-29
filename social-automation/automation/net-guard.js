@@ -13,7 +13,7 @@
  *
  * Residual risk (documented): DNS rebinding — we resolve-then-check but don't pin the IP for
  * the actual connection. This path is reachable by an emailer, and GMAIL_ALLOWED_SENDERS
- * defaults to ANY sender when unset — so **set GMAIL_ALLOWED_SENDERS in production** and,
+ * refuses every sender when unset (since 2026-12-30) — so **set GMAIL_ALLOWED_SENDERS in production** and,
  * if the threat model grows, pin the resolved IP for the connection (custom lookup/agent).
  * Redirects ARE re-validated per hop (see safeFetchBytes) so a 302→internal is blocked.
  */

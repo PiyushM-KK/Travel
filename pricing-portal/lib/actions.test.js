@@ -97,4 +97,47 @@ ok(!applyActions(SOURCES(), []).ok, "empty action list is not a valid change");
   ok(r.ok && /Welcome/.test(r.changed["Domestic.dc.html"]), "replace_text allows a text fix within existing markup");
 }
 
+// security review 2026-12-30: script in a field of a new package or hotel, and code edits dressed as text fixes
+{
+  const base = { id: "t-x", name: "Goa Deluxe", route: "Goa", price: "1000" };
+  const add = (over) => applyActions(SOURCES(), [{ type: "add_package", afterId: "t-goa", obj: { ...base, ...over } }]);
+  const EVIL = "</script><script src=//evil.example/x.js></script>";
+  for (const k of ["name", "name_hi", "route", "route_gu", "tag", "tag_hi", "duration"]) ok(!add({ [k]: EVIL }).ok, `add_package refuses markup in ${k}`);
+  ok(!add({ route: "Goa\n}]; fetch(1); [{" }).ok && !add({ route: "a\u2028b" }).ok, "add_package refuses line breaks");
+  ok(!add({ img: "https://evil.example/a.png" }).ok && !add({ img: "images/../../x.png" }).ok && add({ img: "images/dest-goa.jpg" }).ok, "add_package takes only the site's own pictures");
+  ok(!add({ id: "t-x', evil: '" }).ok && !add({ slug: "a b" }).ok, "add_package refuses an id that isn't an id");
+  const good = add({ route: "Panjim · O'Coqueiro", tag_hi: "नया" });
+  ok(good.ok && ["O\\'Coqueiro", "नया"].every((x) => good.results[0].diff.includes(x)), "the approval shows every field it writes");
+  const hotel = (over) => applyActions(SOURCES(), [{ type: "add_hotel", city: "Goa", name: "Sea View", stars: 4, price: "9000", ...over }]);
+  for (const k of ["name", "city", "city_hi", "city_gu"]) ok(!hotel({ [k]: EVIL }).ok, `add_hotel refuses markup in ${k}`);
+  ok(hotel({ city_hi: "गोवा" }).results[0].diff.includes("गोवा"), "the hotel approval shows the Hindi city too");
+}
+{
+  const page = [
+    '<script src="fest.js"></script><style>.a{color:red}</style>',
+    '<a href="https://wa.me/918866050291" title="Chat now">Chat on WhatsApp</a>',
+    '<h1 data-en="Welcom to Goa" data-hi="गोवा">Welcom to Goa</h1><p>{{ name }} 5 < 6 days</p>',
+    '<script>', "  const a = { price: '₹24,900', route: 'North Goa', link: 'https://wa.me/918866050291', img: 'images/goa.jpg', alt: \"Goa's beach\" };", "  const n = 2; // a note", '</script>',
+  ].join("\n");
+  const fix = (find, replace, all) => applyActions({ "Domestic.dc.html": page }, [{ type: "replace_text", file: "Domestic.dc.html", find, replace, all }]);
+  for (const [find, replace, why] of [
+    ["price: '₹24,900'", "price: (console.log(document.cookie),'₹24,900')", "code before a value"],
+    ["'North Goa'", "'North Goa'+alert(1)+''", "code after a value"],
+    ["North Goa", "North'+alert(1)+'Goa", "a quote that ends the string"],
+    ["North Goa", "North Goa\\", "a backslash that swallows the closing quote"],
+    ["const n = 2", "const n = 3", "a number in code"], ["a note", "a note.", "a code comment"],
+    ['src="fest.js"', 'src="https://evil.example/x.js"', "a script address"], ["fest.js", "evil.js", "a script file name"],
+    ["wa.me/918866050291\" title", "wa.me/10000000000\" title", "the WhatsApp link in a tag"], ["link: 'https://wa.me/918866050291'", "link: 'https://wa.me/10000000000'", "the WhatsApp link in the data"],
+    ["images/goa.jpg", "https://evil.example/a.jpg", "a picture address"],
+    ["color:red", "color:blue", "a style"], ["{{ name }}", "{{ other }}", "a page variable"], ["Chat now", 'Chat" href="x', "a quote that ends an attribute"],
+  ]) ok(!fix(find, replace).ok, "replace_text refuses " + why);
+  ok(!fix("North Goa", "https://evil.example").ok, "replace_text refuses text that becomes an address");
+  for (const [find, replace, why, all] of [
+    ["Welcom to Goa", "Welcome to Goa", "a heading and its translation attribute together", true], ["Chat on WhatsApp", "Chat with us (free)", "the text of a link"],
+    ["Chat now", "Message us", "a title"], ["North Goa", "North Goa (Baga) & Panjim", "text inside the page data"], ["₹24,900", "₹25,900", "a price inside the page data"], ["Goa's beach", "Goa's best beach", "text in a double-quoted value"],
+    ["6 days", "7 days", "text after a loose < sign"],
+  ]) ok(fix(find, replace, all).ok, "replace_text still allows " + why);
+  ok(fix("Chat on WhatsApp", "Pay $& now").changed["Domestic.dc.html"].includes("Pay $& now"), "a $ sign in the new text stays as typed");
+}
+
 console.log(`\nACTIONS PASS: typed proposals routed to the right file + writer, bounded diffs, all-or-nothing batches, text-only edit guard. (${pass} checks)`);

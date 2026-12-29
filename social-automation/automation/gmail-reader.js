@@ -55,21 +55,91 @@ function allowedImageHost(urlStr) {
 
 /** Pull the bare email address out of a "Name <a@b.com>" From header. */
 function emailOf(from) {
-  const m = String(from || "").match(/<([^>]+)>/);
+  // The LAST <...>: a display name can hold one of its own ("deals@vendor.com <deals@vendor.com>" <x@evil.example>).
+  const m = [...String(from || "").matchAll(/<([^<>]+)>/g)].pop();
   return (m ? m[1] : String(from || "")).trim().toLowerCase();
 }
 
 /**
- * Only draft posts from TRUSTED senders. If GMAIL_ALLOWED_SENDERS is set
- * (comma-separated addresses), an email counts only if its From matches one —
- * so a random inbound email can't be turned into a post. Unset -> any sender
- * (not recommended once the inbox is public-facing).
+ * Only draft posts from TRUSTED senders. GMAIL_ALLOWED_SENDERS is a comma-separated
+ * list of addresses; an email counts only if its From matches one. The list is now
+ * REQUIRED: when it is unset the inbox is treated as untrusted and every message is
+ * rejected (fail closed), because an un-gated public inbox that feeds an LLM is exactly
+ * the indirect-prompt-injection path we want to close. Set GMAIL_ALLOWED_SENDERS in the
+ * environment before relying on Gmail intake.
  */
+let warnedNoSenderList = false;
 function allowedSender(from) {
   const list = String(process.env.GMAIL_ALLOWED_SENDERS || "").split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
-  if (!list.length) return true;
+  if (!list.length) {
+    if (!warnedNoSenderList) { warnedNoSenderList = true; console.error("[gmail] GMAIL_ALLOWED_SENDERS is unset — rejecting all inbound mail (set it to enable intake)"); }
+    return false;
+  }
   const addr = emailOf(from);
   return !!addr && list.includes(addr);
+}
+
+/** The bare domain of a "Name <a@b.com>" From header, lower-cased. */
+function domainOf(from) {
+  const addr = emailOf(from);
+  const i = addr.lastIndexOf("@");
+  return i < 0 ? "" : addr.slice(i + 1);
+}
+
+/**
+ * Parse the TOP `Authentication-Results:` header out of the raw MIME. Relays can stack
+ * several; the first one is the verdict our own receiving server (mx.google.com) added,
+ * and the only one a sender can't forge — lines below it are attacker-reachable. Header
+ * values fold across continuation lines (leading whitespace), so join those first.
+ * Returns the verdicts, or null when there is no A-R header to trust.
+ */
+const TRUSTED_AUTHSERV = "mx.google.com";
+function authResults(source) {
+  const headerBlock = String(source || "").split(/\r?\n\r?\n/, 1)[0];
+  const blocks = [];
+  let cur = null;
+  for (const ln of headerBlock.split(/\r?\n/)) {
+    if (/^authentication-results:/i.test(ln)) { if (cur !== null) blocks.push(cur); cur = ln.replace(/^authentication-results:/i, ""); }
+    else if (cur !== null && /^\s/.test(ln)) { cur += " " + ln.trim(); }
+    else if (cur !== null) { blocks.push(cur); cur = null; }
+  }
+  if (cur !== null) blocks.push(cur);
+  if (!blocks.length) return null;
+  // Clause by clause, never "contains": Gmail repeats sender-chosen text in this header (smtp.mailfrom=dmarc=pass@evil.example),
+  // so a search anywhere in it can be forged. Quoted strings and (comments) go first; a header left unbalanced is not trusted.
+  let ar = blocks[0].toLowerCase().replace(/"(?:\\.|[^"\\])*"/g, " ");
+  for (let was = ""; was !== ar;) { was = ar; ar = ar.replace(/\([^()]*\)/g, " "); }
+  if (/["()]/.test(ar)) return null;
+  const [server, ...clauses] = ar.split(";").map((c) => c.trim());
+  if (server.split(/\s+/)[0] !== TRUSTED_AUTHSERV) return null; // only our own receiving server's verdict
+  const of = (method) => clauses.filter((c) => c.startsWith(method + "="));
+  const prop = (c, name) => (new RegExp("(?:^|\\s)" + name + "=@?(?:[^\\s@]*@)?([a-z0-9.-]+)(?=\\s|$)").exec(c) || [])[1] || null;
+  const dmarc = of("dmarc"), dkim = of("dkim").filter((c) => /^dkim=pass(?:\s|$)/.test(c));
+  return {
+    dmarc: dmarc.length === 1 && /^dmarc=pass(?:\s|$)/.test(dmarc[0]),
+    dmarcFrom: dmarc.length === 1 ? prop(dmarc[0], "header\\.from") : null,
+    dmarcFailed: dmarc.some((c) => !/^dmarc=(?:pass|none|bestguesspass)(?:\s|$)/.test(c)),
+    dkimPass: dkim.length > 0,
+    dkimDomains: dkim.map((c) => prop(c, "header\\.d") || prop(c, "header\\.i")).filter(Boolean),
+  };
+}
+
+/**
+ * A message is sender-authenticated if the receiving server recorded a DMARC pass
+ * (DMARC already requires SPF or DKIM alignment to the From domain), or a DKIM pass
+ * whose signing domain is aligned with the From domain (equal, or either a subdomain of
+ * the other). No trustworthy A-R header -> not authenticated (fail closed). This stops a
+ * spoofed From that merely matches the allow-list string.
+ */
+function senderAuthenticated(from, source) {
+  const ar = authResults(source);
+  if (!ar) return false;
+  const fd = domainOf(from);
+  if (!fd || ar.dmarcFailed) return false;
+  // The pass must be about THIS From domain (or the organisation's domain above it).
+  const aligned = (d) => !!d && d.includes(".") && (d === fd || d.endsWith("." + fd) || fd.endsWith("." + d));
+  if (ar.dmarc) return aligned(ar.dmarcFrom);
+  return ar.dkimDomains.some(aligned);
 }
 
 /** Is this parsed attachment a hostable image (a supported type with real bytes)? */
@@ -112,8 +182,12 @@ function makeGmailReader(opts = {}) {
       // Trusted senders first, THEN cap — so a flood of stranger mail can't starve real
       // emails out of the per-run budget.
       const raw = (await imap.unseen()) || [];
-      const msgs = raw.filter((m) => allowedSender(m.from)).slice(0, MAX_EMAILS_PER_RUN);
-      dbg(`unseen search returned ${raw.length}; after allowedSender filter ${msgs.length}`);
+      // A message must be from an allow-listed sender AND pass sender authentication
+      // (DMARC/aligned-DKIM in the server's Authentication-Results), so a spoofed From
+      // that only matches the allow-list string can't reach the model. A message with no
+      // raw source can't be verified, so it's rejected too.
+      const msgs = raw.filter((m) => allowedSender(m.from) && senderAuthenticated(m.from, m.source)).slice(0, MAX_EMAILS_PER_RUN);
+      dbg(`unseen search returned ${raw.length}; after allowedSender+auth filter ${msgs.length}`);
       const out = [];
       for (const m of msgs) {
         // A huge raw message would fully-buffer on parse -> skip it (and mark it seen so
@@ -340,4 +414,4 @@ function realImap(opts = {}) {
   };
 }
 
-module.exports = { makeGmailReader, extractImageUrl, allowedImageHost, allowedSender, emailOf, realImap, realParseEmail, isHostableImageAttachment, pickBestImage };
+module.exports = { makeGmailReader, extractImageUrl, allowedImageHost, allowedSender, senderAuthenticated, authResults, emailOf, realImap, realParseEmail, isHostableImageAttachment, pickBestImage };

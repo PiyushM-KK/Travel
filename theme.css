@@ -28,29 +28,29 @@ html[data-sky-theme="black"]:not([data-fest]) {
   --sky-wa-me: #123f33; --sky-gold-deep: #5b4718;
   --sky-hero-veil: linear-gradient(180deg, rgba(0,0,0,.5) 0%, rgba(0,0,0,.42) 45%, rgba(0,0,0,.62) 100%); --sky-hero-sub: #fff;
 }
-/* Peacock: deep teal and gold, taken from the plate the Skyline logo was drawn on */
+/* Peacock (since the Skyline-Landmarks logo): that logo's deep plum, its cream lettering, and a breath of its violet */
 html[data-sky-theme="peacock"]:not([data-fest]) {
   color-scheme: dark;
-  background: #04211f;
-  --sky-page: #04211f;
-  --sky-card: #0a302d;
-  --sky-raised: #113d39;
-  --sky-chip: #04211f;
-  --sky-tint: #1b4a40;
-  --sky-line: #28574f;
-  --sky-band: #021614;
-  --sky-head: linear-gradient(90deg, #021614, #06302c);
-  --sky-glass: rgba(3,24,22,.94);
-  --sky-veil: rgba(2,24,22,.86);
-  --sky-panel: radial-gradient(90% 160% at 85% 0%, #0f6f66 0%, #0a413c 48%, #052825 100%);
-  --sky-good: #12432c; --sky-bad: #47211f; --sky-warm: #3b3216; --sky-warm2: #4d411c;
-  --sky-ink: #f7f3e6; --sky-ink2: #dbe3d8; --sky-muted: #aac2b9; --sky-off: #6f8f87;
-  --sky-link: #f0cd82;
-  --sky-accent: #f0cd82;
-  --sky-ok: #7fe3a6; --sky-err: #ffa198; --sky-amber: #ffcb7a; --sky-violet: #c3c8ff;
-  --sky-warmline: #7a6228; --sky-badline: #7d3c39;
-  --sky-wa-me: #14594b; --sky-gold-deep: #6d5720;
-  --sky-hero-veil: linear-gradient(180deg, rgba(2,24,22,.52) 0%, rgba(2,24,22,.42) 45%, rgba(2,24,22,.66) 100%); --sky-hero-sub: #fff;
+  background: #1e1129;
+  --sky-page: #1e1129;
+  --sky-card: #2b1a3b;
+  --sky-raised: #37234a;
+  --sky-chip: #1e1129;
+  --sky-tint: #3d2951;
+  --sky-line: #4a355e;
+  --sky-band: #160b1f;
+  --sky-head: linear-gradient(90deg, #1b0f26, #2e1a3c);
+  --sky-glass: rgba(27,15,38,.94);
+  --sky-veil: rgba(24,12,34,.86);
+  --sky-panel: radial-gradient(90% 160% at 85% 0%, #553a70 0%, #35204a 48%, #211230 100%);
+  --sky-good: #1d3b33; --sky-bad: #4a2030; --sky-warm: #3b2838; --sky-warm2: #4d3546;
+  --sky-ink: #faf2e8; --sky-ink2: #e2d7da; --sky-muted: #bcaebf; --sky-off: #85748c;
+  --sky-link: #f1dfd0;
+  --sky-accent: #d9c4e0;
+  --sky-ok: #8fdcb4; --sky-err: #ffa3a8; --sky-amber: #f3cf9f; --sky-violet: #cfc0ff;
+  --sky-warmline: #6e5268; --sky-badline: #7d3c50;
+  --sky-wa-me: #1f4f47; --sky-gold-deep: #654a7e;
+  --sky-hero-veil: linear-gradient(180deg, rgba(24,12,34,.52) 0%, rgba(24,12,34,.4) 45%, rgba(24,12,34,.66) 100%); --sky-hero-sub: #fff;
 }
 html[data-sky-theme]:not([data-fest]) ::selection { background: var(--sky-gold-deep); color: #fff }
 /* the OpenStreetMap tiles on the Cabs page are light pictures: turn them dark, keep the route and pins as they are */
@@ -58,7 +58,7 @@ html[data-sky-theme]:not([data-fest]) .leaflet-tile-pane { filter: invert(1) hue
 html[data-sky-theme]:not([data-fest]) .leaflet-overlay-pane path { stroke: #6cb0ff }
 html[data-sky-theme]:not([data-fest]) .leaflet-container { background: var(--sky-raised) }
 html[data-sky-theme]:not([data-fest]) .leaflet-container :is(.leaflet-bar a, .leaflet-control-attribution) { background: var(--sky-raised); color: var(--sky-ink); border-color: var(--sky-line) }
-html[data-sky-theme]:not([data-fest]) .leaflet-control-attribution a { color: #edc77a }
+html[data-sky-theme]:not([data-fest]) .leaflet-control-attribution a { color: var(--sky-link) }
 
 /* spots the names above cannot reach: boxes with no colour of their own, the picked trip type on Flights, and the one button
    on a big panel (gold, so it still looks like a button), and the line under the home headline, over bright photos */
@@ -66,6 +66,7 @@ html[data-sky-theme]:not([data-fest]) .sky-hero p { text-shadow: 0 1px 14px rgba
 :where(html[data-sky-theme]:not([data-fest])) :where(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { background-color: var(--sky-raised) }
 html[data-sky-theme]:not([data-fest]) .fh-ttb.active { background: #f5f2ea; color: #14120d }
 html[data-sky-theme]:not([data-fest]) :is(.sky-sec--cta, .sky-cta) { --sky-card: #edc77a; --sky-link: #14120d }
+html[data-sky-theme="peacock"]:not([data-fest]) :is(.sky-sec--cta, .sky-cta) { --sky-card: #f7ebdf; --sky-link: #2e1a3c }
 
 /* the theme button in each page's header, and its menu (theme.js draws the menu) */
 .sky-theme-btn { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 38px; width: 38px; height: 38px; padding: 0; border: 1px solid var(--sky-line,#e4ecf3); border-radius: 10px; background: var(--sky-raised,#fff); color: var(--sky-link,#0b2440); cursor: pointer; transition: border-color .2s }

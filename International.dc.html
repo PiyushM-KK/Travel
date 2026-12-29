@@ -16,8 +16,10 @@
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="dns-prefetch" href="https://unpkg.com">
 <link rel="icon" type="image/png" href="images/favicon.png">
-<link rel="stylesheet" href="theme.css?v=3">
-<script src="theme.js?v=2"></script>
+<link rel="stylesheet" href="theme.css?v=4">
+<link rel="stylesheet" href="glass.css?v=1">
+<script src="glass.js?v=1"></script>
+<script src="theme.js?v=3"></script>
 <script src="offers-data.js"></script>
 <script src="fest.js"></script>
 <script src="./support.js"></script>
@@ -120,7 +122,7 @@
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px">
       <sc-for list="{{ packages }}" as="p" hint-placeholder-count="3">
-        <a href="{{ p.href }}" class="tcard" style="display:block;border:1px solid var(--sky-line,#EAEFF3);border-radius:20px;overflow:hidden;background:var(--sky-card,#fff);box-shadow:0 12px 28px -22px rgba(7,59,102,.5)">
+        <a href="{{ p.href }}" class="tcard sky-glass" style="display:block;border:1px solid var(--sky-line,#EAEFF3);border-radius:20px;overflow:hidden;background:var(--sky-card,#fff);box-shadow:0 12px 28px -22px rgba(7,59,102,.5)">
           <div style="position:relative;height:200px">
             <div style="{{ p.bg }}"></div>
             <span style="position:absolute;top:12px;left:12px;background:var(--sky-glass,rgba(255,255,255,.92));backdrop-filter:blur(4px);color:var(--sky-link,#0A6FB8);font-weight:700;font-size:11.5px;padding:5px 11px;border-radius:999px">{{ p.duration }}</span>
@@ -150,7 +152,7 @@
 
     <div style="margin-top:34px;background:var(--sky-tint,#F4F8FB);border:1px solid var(--sky-line,#E4ECF3);border-radius:16px;padding:16px 18px;font-size:12.5px;color:var(--sky-muted,#5C6F80);line-height:1.6" data-en="Prices are indicative, per-person starting-from estimates for guidance only — not guaranteed. Visas, flights and hotel availability are confirmed by the official provider, never on this website." data-hi="मूल्य केवल मार्गदर्शन के लिए अनुमानित 'से शुरू' राशि हैं — गारंटीड नहीं। वीज़ा, उड़ानें और होटल उपलब्धता आधिकारिक प्रदाता द्वारा पुष्टि की जाती है, इस वेबसाइट पर नहीं।" data-gu="કિંમતો ફક્ત માર્ગદર્શન માટે અંદાજિત 'થી શરૂ' રકમ છે — ગેરંટીકૃત નથી. વિઝા, ફ્લાઇટ્સ અને હોટેલ ઉપલબ્ધતા સત્તાવાર પ્રદાતા દ્વારા પુષ્ટિ કરવામાં આવે છે, આ વેબસાઇટ પર નહીં.">Prices are indicative, per-person starting-from estimates for guidance only — not guaranteed. Visas, flights and hotel availability are confirmed by the official provider, never on this website.</div>
 
-    <div style="margin-top:20px;background:var(--sky-band,#0B2440);border-radius:24px;padding:40px 44px;display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap">
+    <div class="sky-glass sky-glass--panel" style="margin-top:20px;background:var(--sky-band,#0B2440);border-radius:24px;padding:40px 44px;display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap">
       <div style="color:#fff;max-width:560px">
         <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:28px;letter-spacing:-.01em;margin:0" data-en="Dreaming of somewhere else?" data-hi="कहीं और जाना चाहते हैं?" data-gu="બીજે ક્યાંક જવાનું સ્વપ્ન છે?">Dreaming of somewhere else?</h3>
         <p style="font-size:15px;color:rgba(255,255,255,.72);margin:10px 0 0" data-en="Tell us your destination, dates and budget — we'll build a fully customized international itinerary and quote." data-hi="हमें अपना गंतव्य, तारीखें और बजट बताएं — हम पूरी तरह अनुकूलित अंतरराष्ट्रीय योजना और कोटेशन बनाएंगे।" data-gu="અમને તમારું ગંતવ્ય, તારીખો અને બજેટ જણાવો — અમે સંપૂર્ણ કસ્ટમાઇઝ્ડ આંતરરાષ્ટ્રીય યોજના અને કોટેશન બનાવીશું.">Tell us your destination, dates and budget — we'll build a fully customized international itinerary and quote.</p>

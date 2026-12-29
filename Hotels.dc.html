@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="theme.css?v=3">
-<script src="theme.js?v=2"></script>
+<link rel="stylesheet" href="theme.css?v=4">
+<link rel="stylesheet" href="glass.css?v=1">
+<script src="glass.js?v=1"></script>
+<script src="theme.js?v=3"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -160,7 +162,7 @@
     
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px">
       <sc-for list="{{ categories }}" as="cat" hint-placeholder-count="3">
-        <div style="background: var(--sky-card,#fff); border-radius: 16px; overflow: hidden; border: 1.5px solid var(--sky-line,#e5ecf5); transition: all .3s" style-hover="border-color: var(--sky-accent,#0a5fd7); box-shadow: 0 8px 24px rgba(10,95,215,.1); transform: translateY(-4px)">
+        <div class="sky-glass" style="background: var(--sky-card,#fff); border-radius: 16px; overflow: hidden; border: 1.5px solid var(--sky-line,#e5ecf5); transition: all .3s" style-hover="border-color: var(--sky-accent,#0a5fd7); box-shadow: 0 8px 24px rgba(10,95,215,.1); transform: translateY(-4px)">
           <!-- Category Header -->
           <div style="background: linear-gradient(135deg, {{ cat.gradStart }}, {{ cat.gradEnd }}); padding: 24px; color: #fff">
             <div style="font-weight: 800; font-size: 20px; margin-bottom: 4px">{{ cat.stars }} <span data-en="Star Hotels" data-hi="स्टार होटल" data-gu="સ્ટાર હોટેલ">Star Hotels</span></div>
@@ -196,7 +198,7 @@
 
     <!-- Empty state: shown when the catalog has no hotels yet -->
     <sc-if value="{{ noHotels }}" hint-placeholder-val="{{ false }}">
-      <div style="background: var(--sky-card,#fff); border-radius: 16px; padding: 24px; border-left: 4px solid var(--sky-accent,#0a5fd7)">
+      <div class="sky-glass sky-glass--still" style="background: var(--sky-card,#fff); border-radius: 16px; padding: 24px; border-left: 4px solid var(--sky-accent,#0a5fd7)">
         <p style="margin: 0; font-size: 15px; color: var(--sky-muted,#5c6f80)" data-en="Hotel rates are being updated — message us on WhatsApp for current rates." data-hi="होटल दरें अभी अपडेट की जा रही हैं — मौजूदा दरों के लिए हमें WhatsApp पर संदेश भेजें।" data-gu="હોટેલ દરો હાલ અપડેટ થઈ રહી છે — વર્તમાન દરો માટે અમને WhatsApp પર સંદેશ મોકલો.">Hotel rates are being updated — message us on WhatsApp for current rates.</p>
       </div>
     </sc-if>
@@ -207,7 +209,7 @@
         <h3 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; font-size: 22px; margin: 0 0 16px; color: var(--sky-ink,#0b2440)">{{ hc.city }}</h3>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px">
           <sc-for list="{{ hc.hotels }}" as="ht" hint-placeholder-count="3">
-            <div style="background: var(--sky-card,#fff); border-radius: 16px; padding: 20px 22px; border: 1.5px solid var(--sky-line,#e5ecf5); display: flex; flex-direction: column; gap: 10px; transition: all .3s" style-hover="border-color: var(--sky-accent,#0a5fd7); box-shadow: 0 8px 24px rgba(10,95,215,.1); transform: translateY(-3px)">
+            <div class="sky-glass" style="background: var(--sky-card,#fff); border-radius: 16px; padding: 20px 22px; border: 1.5px solid var(--sky-line,#e5ecf5); display: flex; flex-direction: column; gap: 10px; transition: all .3s" style-hover="border-color: var(--sky-accent,#0a5fd7); box-shadow: 0 8px 24px rgba(10,95,215,.1); transform: translateY(-3px)">
               <div style="font-weight: 800; font-size: 17px; color: var(--sky-ink,#1a2332); line-height: 1.3">{{ ht.name }}</div>
               <div style="align-self: flex-start; background: var(--sky-warm,#fff7e6); color: var(--sky-amber,#d98c0a); font-weight: 700; font-size: 13px; letter-spacing: 3px; padding: 3px 11px; border-radius: 999px">{{ ht.starsLabel }}</div>
               <div style="font-size: 15px; color: var(--sky-ink,#0b2440)"><span data-en="from" data-hi="से शुरू" data-gu="થી શરૂ">from</span> <strong style="color: var(--sky-link,#0a5fd7); font-size: 17px">{{ ht.price }}</strong> <span data-en="/ night" data-hi="/ रात" data-gu="/ રાત">/ night</span></div>
@@ -219,7 +221,7 @@
   </div>
 
   <!-- Additional Info -->
-  <div style="background: var(--sky-card,#fff); border-radius: 16px; padding: 24px; border-left: 4px solid var(--sky-accent,#0a5fd7); margin-top: 48px">
+  <div class="sky-glass sky-glass--still" style="background: var(--sky-card,#fff); border-radius: 16px; padding: 24px; border-left: 4px solid var(--sky-accent,#0a5fd7); margin-top: 48px">
     <p style="margin: 0; font-size: 14px; color: var(--sky-muted,#5c6f80)"><strong data-en="Note:" data-hi="ध्यान दें:" data-gu="નોંધ:">Note:</strong> <span data-en="Hotel availability and pricing depend on your travel dates. Properties are subject to availability. Skyline Travel Planner does not process hotel payments directly — you will complete bookings with official hotel partners." data-hi="होटल की उपलब्धता और कीमतें आपकी यात्रा तिथियों पर निर्भर करती हैं। संपत्तियां उपलब्धता के अधीन हैं। Skyline Travel Planner सीधे होटल भुगतान संसाधित नहीं करता — आप आधिकारिक होटल भागीदारों के साथ बुकिंग पूरी करेंगे।" data-gu="હોટેલની ઉપલબ્ધતા અને કિંમતો તમારી પ્રવાસ તારીખો પર આધાર રાખે છે. મિલકતો ઉપલબ્ધતાને આધીન છે. Skyline Travel Planner સીધા હોટેલ ચુકવણી પ્રોસેસ કરતું નથી — તમે અધિકૃત હોટેલ ભાગીદારો સાથે બુકિંગ પૂર્ણ કરશો.">Hotel availability and pricing depend on your travel dates. Properties are subject to availability. Skyline Travel Planner does not process hotel payments directly — you will complete bookings with official hotel partners.</span></p>
   </div>
   <p style="font-size: 11px; color: var(--sky-muted,#8094a4); margin-top: 28px" data-en="Hero photos (Wikimedia Commons): Debapriya Hore (CC BY-SA 4.0), McKay Savage (CC BY 2.0), Timothy A. Gonsalves (CC BY-SA 4.0)" data-hi="हीरो तस्वीरें (Wikimedia Commons): Debapriya Hore (CC BY-SA 4.0), McKay Savage (CC BY 2.0), Timothy A. Gonsalves (CC BY-SA 4.0)" data-gu="હીરો ફોટા (Wikimedia Commons): Debapriya Hore (CC BY-SA 4.0), McKay Savage (CC BY 2.0), Timothy A. Gonsalves (CC BY-SA 4.0)">Hero photos (Wikimedia Commons): Debapriya Hore (CC BY-SA 4.0), McKay Savage (CC BY 2.0), Timothy A. Gonsalves (CC BY-SA 4.0)</p>

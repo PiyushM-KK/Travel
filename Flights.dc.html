@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="theme.css?v=3">
-<script src="theme.js?v=2"></script>
+<link rel="stylesheet" href="theme.css?v=4">
+<link rel="stylesheet" href="glass.css?v=1">
+<script src="glass.js?v=1"></script>
+<script src="theme.js?v=3"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -110,7 +112,7 @@
       <button type="button" id="searchFlightsBtn" class="fh-go">Search</button>
     </div>
     <div id="multiLegs" style="display:none"></div>
-    <div id="groupPanel" style="display:none;background:var(--sky-card,#fff);border-radius:16px;padding:16px 18px;margin-top:10px;box-shadow:0 24px 55px -22px rgba(0,0,0,.55)">
+    <div class="sky-glass sky-glass--still" id="groupPanel" style="display:none;background:var(--sky-card,#fff);border-radius:16px;padding:16px 18px;margin-top:10px;box-shadow:0 24px 55px -22px rgba(0,0,0,.55)">
       <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
         <div>
           <label style="display:block;font-size:11px;font-weight:700;color:var(--sky-muted,#8094a4);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px" data-en="Group size" data-hi="ग्रुप का आकार" data-gu="ગ્રુપનું કદ">Group size</label>
@@ -133,7 +135,7 @@
     <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 32px; margin: 0 0 24px" data-en="Official Airline Partners" data-hi="आधिकारिक एयरलाइन साझेदार" data-gu="અધિકૃત એરલાઇન ભાગીદારો">Official Airline Partners</h2>
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px">
       <sc-for list="{{ airlines }}" as="a" hint-placeholder-count="6">
-        <div style="background: var(--sky-card,#fff); padding: 24px; border-radius: 14px; border: 1.5px solid var(--sky-line,#e5ecf5); text-align: center">
+        <div class="sky-glass" style="background: var(--sky-card,#fff); padding: 24px; border-radius: 14px; border: 1.5px solid var(--sky-line,#e5ecf5); text-align: center">
           <div style="font-weight: 700; font-size: 16px; margin-bottom: 8px">{{ a.name }}</div>
           <div style="font-size: 13px; color: var(--sky-muted,#5c6f80); margin-bottom: 16px">{{ a.coverage }}</div>
           <a href="{{ a.link }}" target="_blank" style="display: inline-block; background: #0a5fd7; color: #fff; font-weight: 700; font-size: 13px; padding: 10px 16px; border-radius: 6px" data-en="Check Flights" data-hi="उड़ानें देखें" data-gu="ફ્લાઇટ્સ જુઓ">Check Flights</a>
@@ -523,7 +525,7 @@ class Component extends DCLogic {
     var gf='https://www.google.com/travel/flights?q='+encodeURIComponent('flights from '+from+' to '+to+' on '+dep+(ret?' returning '+ret:''));
     if(stt) stt.textContent='';
     res.innerHTML='<div class="fh-summary"><h2 class="fh-h2">'+esc(from)+' → '+esc(to)+'</h2><div class="sub">'+esc(dep)+(ret?' – '+esc(ret):'')+' · '+pax+' traveller'+(pax!==1?'s':'')+' · '+esc(CABIN)+'</div></div>'
-      +'<div style="background:var(--sky-tint,#f4f8ff);border:1px solid var(--sky-line,#dbe7fb);border-radius:14px;padding:18px;margin:14px 0">'
+      +'<div class="sky-glass sky-glass--still" style="background:var(--sky-tint,#f4f8ff);border:1px solid var(--sky-line,#dbe7fb);border-radius:14px;padding:18px;margin:14px 0">'
         +'<div style="font-weight:800;font-size:16px;color:var(--sky-ink,#0a2540);margin-bottom:6px">Get the best fare for this route ✈️</div>'
         +'<div style="color:var(--sky-ink2,#41546b);font-size:14px;line-height:1.6;margin-bottom:14px">We hand-pick flights and handle the booking, often at better-than-online fares. Share your plan and our team will send options quickly.</div>'
         +'<div style="display:flex;flex-wrap:wrap;gap:10px">'
@@ -638,7 +640,7 @@ class Component extends DCLogic {
     var wa='https://wa.me/918866050291?text='+encodeURIComponent(wamsg);
     if(stt) stt.textContent='';
     if(res) res.innerHTML='<div class="fh-summary"><h2 class="fh-h2">Multi-city trip</h2><div class="sub">'+legs.length+' flights · '+esc(CABIN)+'</div></div>'
-      +'<div style="background:var(--sky-tint,#f4f8ff);border:1px solid var(--sky-line,#dbe7fb);border-radius:14px;padding:18px;margin:14px 0">'
+      +'<div class="sky-glass sky-glass--still" style="background:var(--sky-tint,#f4f8ff);border:1px solid var(--sky-line,#dbe7fb);border-radius:14px;padding:18px;margin:14px 0">'
         +legs.map(function(L,i){return '<div style="font-weight:600;color:var(--sky-ink,#0a2540);margin-bottom:4px">'+(i+1)+'. '+esc(L.from)+' → '+esc(L.to)+' <span style="color:var(--sky-muted,#5c6f80);font-weight:400">· '+esc(L.date)+'</span></div>';}).join('')
         +'<div style="color:var(--sky-ink2,#41546b);font-size:14px;line-height:1.6;margin:12px 0">Multi-city itineraries are best priced by our team — we\'ll build the cheapest routing for you.</div>'
         +'<div style="display:flex;flex-wrap:wrap;gap:10px">'
@@ -658,7 +660,7 @@ class Component extends DCLogic {
     var wa='https://wa.me/918866050291?text='+encodeURIComponent(wamsg);
     if(stt) stt.textContent='';
     if(res) res.innerHTML='<div class="fh-summary"><h2 class="fh-h2">Best-value dates: '+esc(from)+' → '+esc(to)+'</h2><div class="sub">flexible on when you fly?</div></div>'
-      +'<div style="background:var(--sky-tint,#f4f8ff);border:1px solid var(--sky-line,#dbe7fb);border-radius:14px;padding:18px;margin:14px 0">'
+      +'<div class="sky-glass sky-glass--still" style="background:var(--sky-tint,#f4f8ff);border:1px solid var(--sky-line,#dbe7fb);border-radius:14px;padding:18px;margin:14px 0">'
         +'<div style="color:var(--sky-ink2,#41546b);font-size:14px;line-height:1.6;margin-bottom:14px">Tell us your travel window and we\'ll find the cheapest days to fly and quote you.</div>'
         +'<div style="display:flex;flex-wrap:wrap;gap:10px">'
           +'<a class="fh-book" style="background:#25D366" href="'+esc(wa)+'" target="_blank" rel="noopener">💬 Ask on WhatsApp</a>'

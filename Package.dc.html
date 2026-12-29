@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="theme.css?v=3">
-<script src="theme.js?v=2"></script>
+<link rel="stylesheet" href="theme.css?v=4">
+<link rel="stylesheet" href="glass.css?v=1">
+<script src="glass.js?v=1"></script>
+<script src="theme.js?v=3"></script>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -82,13 +84,13 @@
     <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 32px; margin: 0 0 24px"><span data-en="Photos of" data-hi="तस्वीरें:" data-gu="ફોટા:">Photos of</span> {{ packageName }}</h2>
     <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 18px">
       <sc-for list="{{ photoSlots }}" as="slot" hint-placeholder-count="6">
-        <img src="{{ slot.src }}" alt="{{ slot.alt }}" loading="{{ slot.loading }}" fetchpriority="{{ slot.priority }}" decoding="async" width="800" height="533" style="width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; border-radius: 14px; display: block; background: var(--sky-line,#EAEFF3)">
+        <div class="sky-glass sky-glass--photo" style="border-radius: 14px; overflow: hidden"><img src="{{ slot.src }}" alt="{{ slot.alt }}" loading="{{ slot.loading }}" fetchpriority="{{ slot.priority }}" decoding="async" width="800" height="533" style="width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; border-radius: 14px; display: block; background: var(--sky-line,#EAEFF3)"></div>
       </sc-for>
     </div>
   </div>
 
   <!-- Package Details -->
-  <div style="background: var(--sky-card,#fff); border-radius: 16px; padding: 32px; margin-bottom: 32px">
+  <div class="sky-glass sky-glass--still" style="background: var(--sky-card,#fff); border-radius: 16px; padding: 32px; margin-bottom: 32px">
     <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 28px; margin: 0 0 24px" data-en="About This Package" data-hi="इस पैकेज के बारे में" data-gu="આ પેકેજ વિશે">About This Package</h2>
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; margin-bottom: 32px">
@@ -119,7 +121,7 @@
   <!-- Day-by-day itinerary, hotel options with prices and inclusions: only for a package that carries them (Bali,
        from the owner's flyer 2026-10-05). The generic hotel categories show for every other package. -->
   <sc-if value="{{ hasItinerary }}" hint-placeholder-val="{{ false }}">
-  <div style="background: var(--sky-card,#fff); border-radius: 16px; padding: 32px; margin-bottom: 32px">
+  <div class="sky-glass sky-glass--still" style="background: var(--sky-card,#fff); border-radius: 16px; padding: 32px; margin-bottom: 32px">
     <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 28px; margin: 0 0 24px" data-en="Day-by-day itinerary" data-hi="दिनवार यात्रा-कार्यक्रम" data-gu="દિવસવાર પ્રવાસ-કાર્યક્રમ">Day-by-day itinerary</h2>
     <div style="display: grid; gap: 12px">
       <sc-for list="{{ itinerary }}" as="d" hint-placeholder-count="8">
@@ -137,7 +139,7 @@
     <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 28px; margin: 0 0 24px" data-en="Hotel options and prices" data-hi="होटल विकल्प और कीमतें" data-gu="હોટેલ વિકલ્પો અને કિંમતો">Hotel options and prices</h2>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 16px">
       <sc-for list="{{ hotelOptions }}" as="o" hint-placeholder-count="3">
-        <div style="background: var(--sky-card,#fff); border-radius: 14px; padding: 20px; border: 1.5px solid var(--sky-accent,#0a5fd7)">
+        <div class="sky-glass" style="background: var(--sky-card,#fff); border-radius: 14px; padding: 20px; border: 1.5px solid var(--sky-accent,#0a5fd7)">
           <div style="font-weight: 700; font-size: 16px; margin-bottom: 6px">{{ o.label }}</div>
           <div style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 24px; color: var(--sky-link,#0a5fd7); margin-bottom: 12px">{{ o.price }}</div>
           <div style="font-size: 14px; color: var(--sky-ink2,#38495a); line-height: 1.6; margin-bottom: 6px">{{ o.stay1 }}</div>
@@ -150,7 +152,7 @@
   </sc-if>
 
   <sc-if value="{{ hasInclusions }}" hint-placeholder-val="{{ false }}">
-  <div style="background: var(--sky-card,#fff); border-radius: 16px; padding: 32px; margin-bottom: 32px">
+  <div class="sky-glass sky-glass--still" style="background: var(--sky-card,#fff); border-radius: 16px; padding: 32px; margin-bottom: 32px">
     <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 28px; margin: 0 0 24px" data-en="What's included" data-hi="क्या शामिल है" data-gu="શું સામેલ છે">What's included</h2>
     <ul style="margin: 0; padding-left: 18px; color: var(--sky-ink2,#38495a); line-height: 1.8">
       <sc-for list="{{ inclusions }}" as="i" hint-placeholder-count="6">
@@ -166,19 +168,19 @@
     <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 28px; margin: 0 0 24px" data-en="Choose Your Hotel" data-hi="अपना होटल चुनें" data-gu="તમારી હોટેલ પસંદ કરો">Choose Your Hotel</h2>
 
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px">
-      <div style="background: var(--sky-card,#fff); border-radius: 14px; padding: 20px; border: 1.5px solid #667eea">
+      <div class="sky-glass" style="background: var(--sky-card,#fff); border-radius: 14px; padding: 20px; border: 1.5px solid #667eea">
         <div style="font-weight: 700; font-size: 16px; margin-bottom: 8px" data-en="3-Star Value" data-hi="3-स्टार वैल्यू" data-gu="3-સ્ટાર વેલ્યૂ">3-Star Value</div>
         <div style="font-size: 13px; color: var(--sky-muted,#5c6f80); margin-bottom: 12px" data-en="Clean, practical, budget-friendly" data-hi="साफ़, व्यावहारिक, बजट-अनुकूल" data-gu="સ્વચ્છ, વ્યવહારુ, બજેટ-ફ્રેન્ડલી">Clean, practical, budget-friendly</div>
         <a href="Hotels.dc.html" style="display: inline-block; background: #667eea; color: #fff; font-weight: 700; font-size: 13px; padding: 8px 14px; border-radius: 6px"><span data-en="View Options" data-hi="विकल्प देखें" data-gu="વિકલ્પો જુઓ">View Options</span></a>
       </div>
       
-      <div style="background: var(--sky-card,#fff); border-radius: 14px; padding: 20px; border: 1.5px solid #f5576c">
+      <div class="sky-glass" style="background: var(--sky-card,#fff); border-radius: 14px; padding: 20px; border: 1.5px solid #f5576c">
         <div style="font-weight: 700; font-size: 16px; margin-bottom: 8px" data-en="4-Star Comfort" data-hi="4-स्टार कम्फर्ट" data-gu="4-સ્ટાર કમ્ફર્ટ">4-Star Comfort</div>
         <div style="font-size: 13px; color: var(--sky-muted,#5c6f80); margin-bottom: 12px" data-en="Premium rooms, great amenities" data-hi="प्रीमियम कमरे, बेहतरीन सुविधाएं" data-gu="પ્રીમિયમ રૂમ, શ્રેષ્ઠ સુવિધાઓ">Premium rooms, great amenities</div>
         <a href="Hotels.dc.html" style="display: inline-block; background: #f5576c; color: #fff; font-weight: 700; font-size: 13px; padding: 8px 14px; border-radius: 6px"><span data-en="View Options" data-hi="विकल्प देखें" data-gu="વિકલ્પો જુઓ">View Options</span></a>
       </div>
       
-      <div style="background: var(--sky-card,#fff); border-radius: 14px; padding: 20px; border: 1.5px solid #fa709a">
+      <div class="sky-glass" style="background: var(--sky-card,#fff); border-radius: 14px; padding: 20px; border: 1.5px solid #fa709a">
         <div style="font-weight: 700; font-size: 16px; margin-bottom: 8px" data-en="5-Star Luxury" data-hi="5-स्टार लक्ज़री" data-gu="5-સ્ટાર લક્ઝરી">5-Star Luxury</div>
         <div style="font-size: 13px; color: var(--sky-muted,#5c6f80); margin-bottom: 12px" data-en="Premium experience, finest service" data-hi="प्रीमियम अनुभव, बेहतरीन सेवा" data-gu="પ્રીમિયમ અનુભવ, શ્રેષ્ઠ સેવા">Premium experience, finest service</div>
         <a href="Hotels.dc.html" style="display: inline-block; background: #fa709a; color: #fff; font-weight: 700; font-size: 13px; padding: 8px 14px; border-radius: 6px"><span data-en="View Options" data-hi="विकल्प देखें" data-gu="વિકલ્પો જુઓ">View Options</span></a>
@@ -188,7 +190,7 @@
   </sc-if>
 
   <!-- CTA -->
-  <div class="sky-cta" style="background: var(--sky-panel,linear-gradient(135deg, #0a5fd7, #0d7ae8)); color: #fff; border-radius: 16px; padding: 40px; text-align: center">
+  <div class="sky-cta sky-glass sky-glass--panel" style="background: var(--sky-panel,linear-gradient(135deg, #0a5fd7, #0d7ae8)); color: #fff; border-radius: 16px; padding: 40px; text-align: center">
     <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 32px; margin: 0 0 12px" data-en="Ready to Plan Your Trip?" data-hi="अपनी यात्रा की योजना बनाने के लिए तैयार?" data-gu="તમારી સફરનું આયોજન કરવા તૈયાર?">Ready to Plan Your Trip?</h2>
     <p style="font-size: 16px; margin: 0 0 24px; opacity: .9" data-en="Get a customized itinerary and quotation tailored to your preferences" data-hi="अपनी पसंद के अनुसार एक कस्टमाइज़्ड यात्रा-योजना और कोटेशन पाएं" data-gu="તમારી પસંદ મુજબ કસ્ટમાઇઝ્ડ પ્રવાસ યોજના અને ભાવપત્રક મેળવો">Get a customized itinerary and quotation tailored to your preferences</p>
     <a href="Customize.dc.html" style="display: inline-block; background: var(--sky-card,#fff); color: var(--sky-link,#0a5fd7); font-weight: 700; padding: 14px 28px; border-radius: 8px" data-en="Request a Custom Package" data-hi="कस्टम पैकेज का अनुरोध करें" data-gu="કસ્ટમ પેકેજની વિનંતી કરો">Request a Custom Package</a>

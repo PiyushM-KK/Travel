@@ -1,0 +1,204 @@
+/* Fine cards: pearl glass on Classic, liquid chrome on Black, plum glass on Peacock. One rule for all three: neutral materials, a
+   hairline edge and one soft reflection, so the photos are the most colourful thing on the page.
+   A card says class="sky-glass"; kinds: --photo (a picture tile: only its edge changes), --clear (sits on a photo), --panel (the
+   call-to-action band), --bar (search bars), --still (big text panels: no movement), --bit (small tiles). Cards the scripts draw
+   are named below by their own classes. Light on phones: the textures are small pictures (steel, nacre and chrome.webp, 4 to
+   10 KB, one per theme), and the backdrop one more; only what sits on a photo is blurred (six tiles and one search bar at most). glass.js moves the light, for a mouse only.
+   Festival days step aside, as with themes. On while <html> has data-sky-glass. */
+@property --sky-turn { syntax: '<angle>'; inherits: true; initial-value: 215deg }
+
+/* ---- materials ---- */
+/* Classic: mother-of-pearl. White glass with ice blue in its hollows, a champagne light on its edge, and deep navy */
+html[data-sky-glass]:not([data-fest]) {
+  --m-fill: linear-gradient(164deg, #fff, #fcfdff 46%, #f1f5fb);
+  --m-bar: rgba(251,252,255,.88);
+  --m-rim: conic-gradient(from var(--sky-turn), #b59a6a 0, #dccdaf 6%, #f3ecdf 15%, #cfdaea 30%, #a3b6d2 42%, #c7ad7f 48%, #eadfc8 55%, #dbe4f0 68%, #b9c8de 82%, #cdb78f 93%, #b59a6a 100%);
+  --m-tex: url(images/nacre.webp); --m-size: cover; --m-texop: 1;
+  --m-cut: radial-gradient(82% 105% at 100% 0, #000, rgba(0,0,0,.45) 48%, transparent 80%);
+  --m-light: #fff;
+  --m-shadow: 0 1px 2px rgba(28,48,86,.08), 0 24px 44px -22px rgba(30,54,98,.46); --m-lift: 0 2px 4px rgba(28,48,86,.07), 0 34px 56px -24px rgba(30,54,98,.52);
+  --m-photo: conic-gradient(from var(--sky-turn), rgba(255,246,226,.95) 0, rgba(222,200,158,.7) 8%, rgba(255,255,255,.4) 24%, rgba(255,250,238,.85) 46%, rgba(255,255,255,.35) 62%, rgba(214,226,244,.7) 84%, rgba(255,246,226,.95) 100%);
+  --m-btn: linear-gradient(180deg, #2a4470, #18294a 60%, #1d3158); --m-btn-hover: linear-gradient(180deg, #355589, #20365f 60%, #274070); --m-btn-ink: #fff; --m-btn-edge: inset 0 1px 0 rgba(255,238,205,.42);
+  --m-tier1: linear-gradient(rgba(78,100,136,.86), rgba(78,100,136,.86)), url(images/steel.webp) 30% 40%/150% auto; --m-tier2: linear-gradient(rgba(46,70,110,.84), rgba(46,70,110,.84)), url(images/steel.webp) 55% 62%/150% auto; --m-tier3: linear-gradient(rgba(20,36,66,.8), rgba(20,36,66,.8)), url(images/steel.webp) 70% 30%/150% auto;
+  --m-panel: linear-gradient(120deg, #14233f, #1f3560 60%, #2b4678); --m-mark: linear-gradient(180deg, #d9bf8d, #a88a55); --m-soft: #fff; --m-soft-ink: #1f3560; --m-soft-line: #c3cfe2;
+}
+html[data-sky-glass]:not([data-sky-theme]):not([data-fest]) {
+  --sky-link: #1f3c6e; --sky-accent: #28477c; --sky-tint: #e4ebf6; --sky-line: #d5deeb; --sky-muted: #455469; --sky-off: #586882;
+  --sky-head: linear-gradient(90deg, #111f3a, #1c3157); --sky-panel: linear-gradient(rgba(18,33,62,.86), rgba(26,45,82,.82)), url(images/steel.webp) 60% 40%/cover;
+  --sky-page: #e6edf6; --sky-band: #12203b;
+}
+/* The two dark themes share this; each then sets its own metal below */
+html[data-sky-glass][data-sky-theme]:not([data-fest]) {
+  --m-fill: linear-gradient(164deg, #1f2023, #131416 44%, #18191c);
+  --m-bar: rgba(17,18,20,.8);
+  --m-rim: conic-gradient(from var(--sky-turn), #fff 0, #b4b7be 5%, #55585e 12%, #34363a 24%, #6b6e74 35%, #eceef1 45%, #a0a3aa 49%, #3f4146 60%, #34363a 76%, #85888f 90%, #fff 100%);
+  --m-tex: url(images/chrome.webp); --m-size: cover; --m-texop: .5;
+  --m-cut: radial-gradient(75% 95% at 100% 0, rgba(0,0,0,.95), rgba(0,0,0,.25) 45%, transparent 72%);
+  --m-light: rgba(255,255,255,.1); --m-edge: 1.25px;
+  --m-shadow: 0 1px 0 rgba(0,0,0,.6), 0 22px 40px -26px #000; --m-lift: 0 1px 0 rgba(0,0,0,.6), 0 30px 50px -26px rgba(205,210,220,.3);
+  --m-photo: conic-gradient(from var(--sky-turn), rgba(250,251,253,.95) 0, rgba(190,194,202,.6) 7%, rgba(130,134,142,.3) 20%, rgba(210,214,220,.5) 45%, rgba(120,124,132,.3) 60%, rgba(150,154,162,.35) 85%, rgba(250,251,253,.95) 100%);
+  --m-btn: linear-gradient(180deg, #eef0f2, #c6cad0 52%, #b9bdc4 54%, #d9dce0); --m-btn-hover: linear-gradient(180deg, #fff, #d8dbe0 52%, #cbced4 54%, #eceef0); --m-btn-ink: #131417; --m-btn-edge: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.22);
+  --m-tier1: linear-gradient(rgba(34,36,40,.8), rgba(34,36,40,.8)), url(images/chrome.webp) 30% 40%/150% auto; --m-tier2: linear-gradient(rgba(62,65,71,.76), rgba(62,65,71,.76)), url(images/chrome.webp) 55% 62%/150% auto; --m-tier3: linear-gradient(rgba(96,100,108,.74), rgba(96,100,108,.74)), url(images/chrome.webp) 70% 30%/150% auto;
+  --m-panel: linear-gradient(118deg, #101113, #1d1e21 55%, #2b2d31); --m-mark: linear-gradient(180deg, #f3f4f6, #8d9097 55%, #d5d8dd); --m-soft: #26282c; --m-soft-ink: #eceae4; --m-soft-line: rgba(255,255,255,.2);
+}
+html[data-sky-glass][data-sky-theme="black"]:not([data-fest]) {
+  --sky-link: #f0e4cd; --sky-accent: #dccba9; --sky-tint: #1f242d; --sky-line: #323842; --sky-muted: #b6bbc4; --sky-gold-deep: #4d5461;
+  --sky-warm: #191d24; --sky-warm2: #222833; --sky-warmline: #48505f; --sky-page: #0b0d11; --sky-card: #161a21; --sky-head: linear-gradient(90deg, #0a0d13, #141922);
+  --sky-panel: linear-gradient(100deg, rgba(10,14,21,.9), rgba(20,28,42,.72)), url(images/steel.webp) 60% 45%/cover;
+  /* steel-blue glass; its edge and its reflection run from cool steel to a thin champagne light, as polished chrome does */
+  --m-fill: linear-gradient(164deg, #252b35, #151920 46%, #1a202b); --m-bar: rgba(15,20,29,.82); --m-tex: url(images/steel.webp); --m-texop: .6;
+  --m-rim: conic-gradient(from var(--sky-turn), #fff4dc 0, #d3c4a4 5%, #6f747f 13%, #353c48 26%, #737d8d 37%, #f3e6cb 46%, #a99f8b 51%, #4a5262 62%, #353c48 78%, #99a0ac 91%, #fff4dc 100%);
+  --m-light: rgba(214,226,246,.13); --m-shadow: 0 1px 0 rgba(0,0,0,.6), 0 24px 44px -24px #000; --m-lift: 0 1px 0 rgba(0,0,0,.6), 0 30px 54px -26px rgba(150,176,220,.42);
+  --m-photo: conic-gradient(from var(--sky-turn), rgba(255,244,220,.95) 0, rgba(214,200,172,.6) 7%, rgba(110,126,154,.4) 20%, rgba(240,226,198,.55) 45%, rgba(104,120,148,.36) 60%, rgba(140,154,180,.4) 85%, rgba(255,244,220,.95) 100%);
+  --m-btn: linear-gradient(180deg, #fbf3e3, #e4d6ba 52%, #dac9a8 54%, #efe3cb); --m-btn-hover: linear-gradient(180deg, #fffaf0, #efe2c8 52%, #e6d7b9 54%, #f8efdc); --m-btn-ink: #171a1f; --m-btn-edge: inset 0 1px 0 #fffdf6, inset 0 -1px 0 rgba(70,52,18,.25);
+  --m-tier1: linear-gradient(rgba(29,34,44,.82), rgba(29,34,44,.82)), url(images/steel.webp) 30% 40%/150% auto; --m-tier2: linear-gradient(rgba(52,60,76,.8), rgba(52,60,76,.8)), url(images/steel.webp) 55% 62%/150% auto; --m-tier3: linear-gradient(rgba(80,90,109,.8), rgba(80,90,109,.8)), url(images/steel.webp) 70% 30%/150% auto;
+  --m-panel: linear-gradient(118deg, #0f1319, #1d232e 55%, #2d3647); --m-mark: linear-gradient(180deg, #fff1d6, #a8977a 55%, #e9dabb); --m-soft: #262c37; --m-soft-ink: #f3ead8; --m-soft-line: rgba(214,226,246,.22);
+}
+/* Peacock: plum glass from the new logo's ground, cream words, and only a breath of its violet and pink on the edge */
+html[data-sky-glass][data-sky-theme="peacock"]:not([data-fest]) {
+  --m-fill: linear-gradient(164deg, #35214a, #291938 46%, #2e1c3f);
+  --m-bar: rgba(38,23,53,.84);
+  --m-rim: conic-gradient(from var(--sky-turn), #f3e7e6 0, #b9a3c4 6%, #5d4672 16%, #46315a 32%, #6f5684 42%, #cbb3cf 48%, #7d6391 54%, #46315a 66%, #46315a 80%, #8d749c 92%, #f3e7e6 100%);
+  --m-texop: .3; --m-light: rgba(255,240,250,.1);
+  --m-shadow: 0 1px 0 rgba(12,5,20,.5), 0 22px 40px -26px rgba(8,2,14,.95); --m-lift: 0 1px 0 rgba(12,5,20,.5), 0 30px 50px -26px rgba(196,166,220,.34);
+  --m-photo: conic-gradient(from var(--sky-turn), rgba(255,246,240,.92) 0, rgba(214,190,220,.55) 7%, rgba(150,124,170,.32) 20%, rgba(224,204,224,.5) 45%, rgba(140,114,160,.32) 60%, rgba(160,136,176,.36) 85%, rgba(255,246,240,.92) 100%);
+  --m-btn: linear-gradient(180deg, #fbf1e6, #ead8ca); --m-btn-hover: linear-gradient(180deg, #fffaf4, #f5e6da); --m-btn-ink: #2e1a3c; --m-btn-edge: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(70,40,60,.18);
+  --m-tier1: linear-gradient(115deg, #3f2a55, #4d3666); --m-tier2: linear-gradient(115deg, #523b6b, #64497e); --m-tier3: linear-gradient(115deg, #6a5083, #7e6297);
+  --m-panel: linear-gradient(118deg, #24142f, #38234b 55%, #4a3062); --m-mark: #d8c3d9; --m-soft: #3d2951; --m-soft-ink: #faf2e8; --m-soft-line: rgba(255,240,250,.22);
+}
+
+/* ---- the page behind the cards ---- */
+/* One still backdrop per theme: wide folds of the same material as the cards, a soft light from above, and a fine grain so the
+   shades never show steps. It is one fixed layer of its own (not background-attachment: fixed, which repaints on every scroll and
+   which iPhones ignore), so the page glides over it. The pictures are 7 to 10 KB each; grain.png 11 KB. */
+html[data-sky-glass]:not([data-fest]) { background: var(--p-base) }
+html[data-sky-glass]:not([data-fest]) body { background: transparent !important }
+html[data-sky-glass]:not([data-fest]) body::before {
+  content: ''; position: fixed; z-index: -1; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh; pointer-events: none;
+  background: url(images/grain.png), var(--p-light), var(--p-img) 50% 40%/cover no-repeat, var(--p-base);
+}
+html[data-sky-glass]:not([data-fest]) { --p-base: #e0e8f3; --p-img: url(images/stage-nacre.webp); --p-light: radial-gradient(70% 42% at 50% 0, rgba(255,255,255,.55), transparent) }
+html[data-sky-glass][data-sky-theme="black"]:not([data-fest]) { --p-base: #0a0d13; --p-img: url(images/stage-steel.webp); --p-light: radial-gradient(80% 50% at 50% -6%, rgba(120,150,205,.17), transparent) }
+html[data-sky-glass][data-sky-theme="peacock"]:not([data-fest]) { --p-base: #1c0f27; --p-img: url(images/stage-plum.webp); --p-light: radial-gradient(80% 50% at 50% -6%, rgba(205,170,225,.14), transparent) }
+/* bands and footers let the backdrop through instead of cutting it into blocks */
+html[data-sky-glass][data-sky-theme="black"]:not([data-fest]) { --sky-band: rgba(5,8,13,.55) }
+html[data-sky-glass][data-sky-theme="peacock"]:not([data-fest]) { --sky-band: rgba(15,7,22,.55) }
+html[data-sky-glass]:not([data-sky-theme]):not([data-fest]) .sky-sec--styles { background: transparent !important }
+html[data-sky-glass][data-sky-theme]:not([data-fest]) .sky-sec--styles { background: transparent !important }
+
+/* ---- the card ---- */
+html[data-sky-glass]:not([data-fest]) :is(.sky-glass, .fh-bar, .fh-side, .fh-row, .fh-ft, .train-card, .bus-bar, .cab-bar, .htl-bar, .trn-bar) {
+  isolation: isolate; border-color: transparent !important; background: var(--m-fill) !important; box-shadow: inset 0 1px 0 var(--m-light), var(--m-shadow) !important;
+}
+html[data-sky-glass]:not([data-fest]) :is(.sky-glass, .fh-bar, .fh-row, .fh-ft, .train-card, .bus-bar, .cab-bar, .htl-bar, .trn-bar):not([style*="position"]) { position: relative }
+html[data-sky-glass]:not([data-fest]) :is(.sky-glass, .fh-bar, .fh-side, .fh-row, .fh-ft, .train-card, .bus-bar, .cab-bar, .htl-bar, .trn-bar)::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; opacity: var(--m-texop);
+  background: var(--m-tex) var(--sky-px, 60%) var(--sky-py, 30%)/var(--m-size); -webkit-mask: var(--m-cut); mask: var(--m-cut);
+}
+/* the edge: one fine line that catches the light */
+html[data-sky-glass]:not([data-fest]) :is(.sky-glass, .fh-bar, .fh-side, .fh-row, .fh-ft, .train-card, .bus-bar, .cab-bar, .htl-bar, .trn-bar)::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; padding: var(--m-edge, 1px); background: var(--m-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* picture tiles: the picture, a fine edge, nothing over it */
+html[data-sky-glass]:not([data-fest]) .sky-glass--photo::before { display: none }
+html[data-sky-glass]:not([data-fest]) .sky-glass--photo::after { background: var(--m-photo) }
+/* on a photo: frosted, blurred behind (the photo shows through as soft light) */
+html[data-sky-glass]:not([data-fest]) .sky-glass--clear {
+  background: linear-gradient(168deg, rgba(255,255,255,.2), rgba(255,255,255,.07) 60%), rgba(18,24,34,.44) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 16px 34px -24px rgba(0,0,0,.6) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(.75) !important; backdrop-filter: blur(12px) saturate(.75) !important;
+}
+html[data-sky-glass]:not([data-fest]) .sky-glass--clear::before { display: none }
+html[data-sky-glass]:not([data-fest]) .sky-glass--clear::after { background: var(--m-photo) }
+html[data-sky-glass]:not([data-fest]) :is(.fh-bar, .bus-bar, .cab-bar, .htl-bar, .trn-bar) { background: var(--m-bar) !important; -webkit-backdrop-filter: blur(16px) saturate(.8); backdrop-filter: blur(16px) saturate(.8) }
+html[data-sky-glass][data-sky-theme]:not([data-fest]) :is(.fh-bar, .bus-bar, .cab-bar, .htl-bar, .trn-bar, .sky-glass--still)::before { opacity: calc(var(--m-texop) * .55) }
+html[data-sky-glass]:not([data-fest]) .sky-glass--panel { --m-fill: var(--m-panel); --m-light: rgba(255,255,255,.12) }
+html[data-sky-glass]:not([data-sky-theme]):not([data-fest]) .sky-glass--still { --m-rim: linear-gradient(168deg, #eadfc8, #c3d0e3 45%, #dbe4f0) }
+html[data-sky-glass]:not([data-sky-theme]):not([data-fest]) .sky-glass--panel { --m-tex: url(images/steel.webp); --m-texop: .3; --m-rim: linear-gradient(168deg, rgba(255,238,205,.6), rgba(255,255,255,.08) 50%, rgba(255,255,255,.2)) }
+html[data-sky-glass]:not([data-sky-theme]):not([data-fest]) .sky-num.sky-glass { --m-fill: rgba(255,255,255,.08); --sky-link: #fff; --m-light: rgba(255,255,255,.18); --m-rim: linear-gradient(168deg, rgba(255,255,255,.5), rgba(255,255,255,.12)); --m-texop: 0 }
+/* a package card has its photo on top, so the reflection sits low, beside the price */
+html[data-sky-glass]:not([data-fest]) :is(.tcard, .pcard):is(.sky-glass) { --m-cut: radial-gradient(46% 48% at 80% 90%, rgba(0,0,0,.85) 15%, transparent) }
+html[data-sky-glass][data-sky-theme="black"]:not([data-fest]) .tcard.sky-glass { --m-cut: radial-gradient(44% 40% at 82% 94%, rgba(0,0,0,.85) 15%, transparent) }
+html[data-sky-glass][data-sky-theme="black"]:not([data-fest]) .skc-panel { --m-texop: .34 }
+html[data-sky-glass]:not([data-fest]) :is(.tcard, .pcard)::before { background: var(--m-tex) 86px 100%/470px auto no-repeat }
+html[data-sky-glass][data-sky-theme]:not([data-fest]) :is(.pcard, .sky-sec--offers .tcard) { --m-texop: .17 }
+html[data-sky-glass]:not([data-sky-theme]):not([data-fest]) .sky-sec--offers .tcard { --m-texop: .6 }
+/* small words on a card: neutral, and dark or light enough to read easily */
+html[data-sky-glass]:not([data-sky-theme]):not([data-fest]) :is(.sky-glass:not(.sky-glass--panel), .fh-bar, .bus-bar, .cab-bar, .htl-bar, .trn-bar, .fh-side, .fh-row, .fh-ft, .train-card) { --sky-muted: #455469 }
+html[data-sky-glass][data-sky-theme]:not([data-fest]) :is(.sky-glass, .fh-side, .fh-row, .fh-ft, .train-card):not(.sky-glass--photo) { --sky-tint: rgba(255,255,255,.075); --sky-line: rgba(255,255,255,.12) }
+html[data-sky-glass]:not([data-fest]) .sky-glass .opt { box-shadow: inset 0 1px 0 var(--m-light) }
+
+/* ---- calmer colours around the cards ---- */
+/* Classic's dark bands and footer keep light labels */
+html[data-sky-glass]:not([data-sky-theme]):not([data-fest]) :is([style*="--sky-band,#"], [style*="--sky-band, #"], [style*="--sky-panel"], .sky-glass--panel) { --sky-link: #cdd8e4 }
+html[data-sky-glass]:not([data-sky-theme]):not([data-fest]) :is(.sky-sec--cta, .sky-cta) { --sky-link: #1f3550 }
+/* buttons: navy, polished silver or cream, by theme */
+html[data-sky-glass]:not([data-fest]) :is(.fh-go, .bus-go, .cab-go, .htl-go, .trn-go, .fare-set, .cbtn[style*="255, 106, 61"], .cbtn[style*="FF6A3D"], .cbtn[style*="10, 132, 214"],
+  :is(a, button):is([style*="background: rgb(10, 95, 215)"], [style*="background:#0a5fd7"], [style*="background: #0a5fd7"], [style*="background: linear-gradient(135deg, rgb(10, 95, 215)"], [style*="background: linear-gradient(135deg, #0a5fd7"], [style*="102, 126, 234"], [style*="245, 87, 108"], [style*="250, 112, 154"], [style*="#667eea"], [style*="#f5576c"], [style*="#fa709a"])) {
+  background: var(--m-btn) !important; color: var(--m-btn-ink) !important; box-shadow: var(--m-btn-edge), 0 8px 18px -12px rgba(0,0,0,.5) !important; border-color: transparent !important }
+html[data-sky-glass]:not([data-fest]) :is(.fh-go, .bus-go, .cab-go, .htl-go, .trn-go, .fare-set, .cbtn[style*="255, 106, 61"], .cbtn[style*="FF6A3D"], .cbtn[style*="10, 132, 214"],
+  :is(a, button):is([style*="background: rgb(10, 95, 215)"], [style*="background:#0a5fd7"], [style*="background: #0a5fd7"], [style*="background: linear-gradient(135deg, rgb(10, 95, 215)"], [style*="background: linear-gradient(135deg, #0a5fd7"], [style*="102, 126, 234"], [style*="245, 87, 108"], [style*="250, 112, 154"], [style*="#667eea"], [style*="#f5576c"], [style*="#fa709a"])):hover { background: var(--m-btn-hover) !important }
+html[data-sky-glass][data-sky-theme]:not([data-fest]) :is(.sky-sec--cta, .sky-cta) { --sky-card: #e9ebee; --sky-link: #131417 }
+html[data-sky-glass][data-sky-theme="peacock"]:not([data-fest]) :is(.sky-sec--cta, .sky-cta) { --sky-card: #f7ebdf; --sky-link: #2e1a3c }
+html[data-sky-glass][data-sky-theme="black"]:not([data-fest]) :is(.sky-sec--cta, .sky-cta) { --sky-card: #f2e7d0; --sky-link: #161a22 }
+/* the star-class headings, told apart by shade instead of colour */
+html[data-sky-glass]:not([data-fest]) div:is([style*="linear-gradient(135deg, rgb(102, 126, 234)"], [style*="linear-gradient(135deg, rgb(95, 168, 255)"]) { background: var(--m-tier1) !important }
+html[data-sky-glass]:not([data-fest]) div:is([style*="linear-gradient(135deg, rgb(240, 147, 251)"], [style*="linear-gradient(135deg, rgb(255, 158, 109)"]) { background: var(--m-tier2) !important }
+html[data-sky-glass]:not([data-fest]) div:is([style*="linear-gradient(135deg, rgb(250, 112, 154)"], [style*="linear-gradient(135deg, rgb(185, 140, 255)"]) { background: var(--m-tier3) !important }
+/* the short bar beside a region's name, the step dots, and the picture-letter icons */
+html[data-sky-glass]:not([data-fest]) span[style*="width: 8px"][style*="height: 28px"] { background: var(--m-mark) !important }
+html[data-sky-glass]:not([data-fest]) span[style*="linear-gradient(135deg, rgb(10, 132, 214)"] { background: var(--m-btn) !important; color: var(--m-btn-ink) !important }
+html[data-sky-glass]:not([data-fest]) .sky-emo { filter: grayscale(.8) }
+/* the WhatsApp button: still found at a glance, no longer the brightest thing on the page */
+html[data-sky-glass]:not([data-fest]) :is(a, button):is([style*="background: rgb(37, 211, 102)"], [style*="background:#25D366"], [style*="background: #25d366"], [style*="background:#25d366"]) { background: linear-gradient(180deg, #23804f, #1b6b41) !important; color: #fff !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 12px 26px -14px rgba(0,0,0,.55) !important }
+
+/* the chat button and window, in each theme's own material (and, below them, the partners' own-coloured buttons) */
+/* its parts carry no classes of their own, so they are found by the inline styles the widget gives them */
+html[data-sky-glass]:not([data-fest]) .sk-launch { background: var(--c-head) !important; box-shadow: inset 0 1px 0 var(--c-hi), 0 16px 32px -14px rgba(0,0,0,.65) !important }
+html[data-sky-glass]:not([data-fest]) :is(.sk-launch, .sk-as > div)::after {
+  content: ''; position: absolute; inset: 0; z-index: 3; border-radius: inherit; pointer-events: none; padding: 1.25px; background: var(--m-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+html[data-sky-glass]:not([data-fest]) :is(.sk-launch, .sk-head) .sk-ic-base { fill: var(--c-icon) }
+html[data-sky-glass]:not([data-fest]) .sk-as > div { background: var(--m-fill) !important; box-shadow: var(--c-shadow) !important }
+html[data-sky-glass]:not([data-fest]) .sk-head { background: var(--c-head) !important; box-shadow: inset 0 -1px 0 var(--c-hi) }
+html[data-sky-glass]:not([data-fest]) .sk-as [style*="overflow-y"] { background: url(images/grain.png), var(--p-img) 62% 40%/cover no-repeat, var(--p-base) !important }
+html[data-sky-glass]:not([data-fest]) .sk-as > div > :is(div, form):is([style*="flex-wrap"], [style*="border-top"], [style*="text-align: center"]) { background: transparent !important }
+/* bubbles: Skyline's in the card's own glass, the visitor's in the button's colour */
+html[data-sky-glass]:not([data-fest]) .sk-as [style*="overflow-y"] > div > div { background: var(--m-fill) !important; box-shadow: inset 0 0 0 1px var(--c-line), 0 10px 20px -14px var(--c-drop) !important }
+html[data-sky-glass]:not([data-fest]) .sk-as [style*="overflow-y"] > div > div[style*="background: rgb(10, 132, 214)"] { background: var(--m-btn) !important; color: var(--m-btn-ink) !important; box-shadow: var(--m-btn-edge), 0 10px 20px -14px var(--c-drop) !important }
+html[data-sky-glass]:not([data-fest]) .sk-dot { background: var(--sky-accent) !important }
+html[data-sky-glass]:not([data-fest]) .sk-q { background: var(--m-soft) !important; color: var(--m-soft-ink) !important; border-color: var(--m-soft-line) !important }
+html[data-sky-glass]:not([data-fest]) .sk-q:hover { border-color: var(--sky-accent) !important }
+html[data-sky-glass]:not([data-fest]) .sk-as input { background: var(--c-field) !important; color: var(--sky-ink, #1a2332); border-color: var(--c-line) !important }
+html[data-sky-glass]:not([data-fest]) .sk-as input::placeholder { color: var(--sky-muted); opacity: 1 }
+html[data-sky-glass]:not([data-fest]) .sk-as input:focus { border-color: var(--sky-accent) !important; box-shadow: 0 0 0 3px var(--c-line) }
+html[data-sky-glass]:not([data-fest]) .sk-send { box-shadow: var(--m-btn-edge) !important }
+html[data-sky-glass]:not([data-fest]) .sk-send svg { fill: var(--m-btn-ink) }
+html[data-sky-glass]:not([data-fest]) { --c-head: linear-gradient(100deg, rgba(17,31,58,.93), rgba(28,49,90,.78)), url(images/steel.webp) 60% 45%/cover; --c-icon: #f6e3bd; --c-hi: rgba(255,238,205,.35); --c-line: rgba(40,71,124,.16); --c-drop: rgba(30,54,98,.55); --c-field: #fff; --c-shadow: 0 40px 80px -24px rgba(20,38,74,.55) }
+html[data-sky-glass][data-sky-theme]:not([data-fest]) { --c-head: linear-gradient(100deg, rgba(12,16,23,.92), rgba(24,31,44,.74)), url(images/steel.webp) 60% 45%/cover; --c-icon: #fbeccb; --c-hi: rgba(255,244,220,.22); --c-line: rgba(255,255,255,.14); --c-drop: #000; --c-field: rgba(255,255,255,.06); --c-shadow: 0 40px 90px -24px #000 }
+html[data-sky-glass][data-sky-theme="peacock"]:not([data-fest]) { --c-head: linear-gradient(100deg, rgba(36,20,47,.94), rgba(66,42,90,.8)), url(images/chrome.webp) 60% 45%/cover; --c-icon: #fbf1e6; --c-hi: rgba(255,240,250,.24); --c-line: rgba(255,240,250,.16) }
+html[data-sky-glass]:not([data-fest]) :is(.sk-send, div[style*="background: rgb(10, 132, 214)"]) { background: var(--m-btn) !important; color: var(--m-btn-ink) !important }
+html[data-sky-glass]:not([data-fest]) a:is(.fare-p, [style*="background:#0770e3"], [style*="background:#1a73e8"], [style*="background:#213a8f"], [style*="background:#ff5c1a"]) { background: var(--m-soft) !important; color: var(--m-soft-ink) !important; box-shadow: inset 0 0 0 1px var(--m-soft-line) !important }
+/* search buttons on phones: full height, words in the middle */
+@media (max-width: 820px) { html[data-sky-glass]:not([data-fest]) :is(.fh-go, .bus-go, .cab-go, .htl-go, .trn-go) { min-height: 48px; justify-content: center; text-align: center } }
+
+/* ---- under a mouse: a small lift, and the light on the edge follows ---- */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html[data-sky-glass]:not([data-fest]) .sky-glass { transition: transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s, --sky-turn .6s }
+  html[data-sky-glass]:not([data-fest]) .sky-glass:is(a, div):not(.sky-glass--still, .sky-glass--panel, .sky-glass--bit):hover {
+    transform: perspective(1100px) rotateX(var(--sky-rx, 0deg)) rotateY(var(--sky-ry, 0deg)) translateY(-3px) !important; transition-duration: .25s, .5s, .2s; box-shadow: inset 0 1px 0 var(--m-light), var(--m-lift) !important }
+}
+/* people who ask for less see-through, or more contrast, get solid cards */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html[data-sky-glass]:not([data-fest]) { --m-bar: #fff; --m-fill: #fff }
+  html[data-sky-glass][data-sky-theme="black"]:not([data-fest]) { --m-bar: #141a24; --m-fill: #141a24 }
+  html[data-sky-glass][data-sky-theme="peacock"]:not([data-fest]) { --m-bar: #291938; --m-fill: #291938 }
+  html[data-sky-glass]:not([data-fest]) body::before { display: none }
+  html[data-sky-glass]:not([data-fest]) .sk-as [style*="overflow-y"] { background: var(--p-base) !important }
+  html[data-sky-glass]:not([data-fest]) :is(.sk-launch, .sk-head) { background: var(--m-panel) !important }
+  html[data-sky-glass]:not([data-fest]) .sky-glass--clear { background: rgba(14,18,26,.9) !important }
+  html[data-sky-glass]:not([data-fest]) :is(.sky-glass, .fh-bar, .fh-side, .fh-row, .fh-ft, .train-card, .bus-bar, .cab-bar, .htl-bar, .trn-bar) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important }
+  html[data-sky-glass]:not([data-fest]) :is(.sky-glass, .fh-bar, .fh-side, .fh-row, .fh-ft, .train-card, .bus-bar, .cab-bar, .htl-bar, .trn-bar)::before { display: none }
+}
+@media (forced-colors: active) { html[data-sky-glass] .sky-glass { border-color: CanvasText !important } }

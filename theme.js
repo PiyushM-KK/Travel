@@ -7,7 +7,7 @@
   var THEMES = [
     { id: 'classic', sw: 'linear-gradient(135deg,#fff 50%,#0a5fd7 50%)', en: 'Classic', hi: 'क्लासिक', gu: 'ક્લાસિક' },
     { id: 'black', sw: 'linear-gradient(135deg,#000 50%,#edc77a 50%)', en: 'Black', hi: 'ब्लैक', gu: 'બ્લેક' },
-    { id: 'peacock', sw: 'linear-gradient(135deg,#0a4a44 50%,#f0cd82 50%)', en: 'Peacock', hi: 'मोरपंखी', gu: 'મોરપીંછ' }
+    { id: 'peacock', sw: 'linear-gradient(135deg,#2e1a3c 50%,#f1dfd0 50%)', en: 'Peacock', hi: 'मोरपंखी', gu: 'મોરપીંછ' }
   ];
   function known(t) { return THEMES.some(function (x) { return x.id === t; }) ? t : DEFAULT; }
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }

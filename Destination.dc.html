@@ -14,8 +14,10 @@
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="dns-prefetch" href="https://unpkg.com">
 <link rel="icon" type="image/png" href="images/favicon.png">
-<link rel="stylesheet" href="theme.css?v=3">
-<script src="theme.js?v=2"></script>
+<link rel="stylesheet" href="theme.css?v=4">
+<link rel="stylesheet" href="glass.css?v=1">
+<script src="glass.js?v=1"></script>
+<script src="theme.js?v=3"></script>
 <script src="offers-data.js"></script>
 <script src="fest.js"></script>
 <script src="./support.js"></script>
@@ -124,7 +126,7 @@
     <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:30px;letter-spacing:-.01em;margin:34px 0 18px" data-en="Top places to visit" data-hi="घूमने की प्रमुख जगहें" data-gu="ટોચનાં જોવાલાયક સ્થળો">Top places to visit</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:18px">
       <sc-for list="{{ d.places }}" as="p" hint-placeholder-count="4">
-        <div class="pcard" style="background:var(--sky-card,#fff);border:1px solid var(--sky-line,#EAEFF3);border-radius:16px;padding:20px;box-shadow:0 12px 28px -24px rgba(7,59,102,.5)">
+        <div class="pcard sky-glass" style="background:var(--sky-card,#fff);border:1px solid var(--sky-line,#EAEFF3);border-radius:16px;padding:20px;box-shadow:0 12px 28px -24px rgba(7,59,102,.5)">
           <sc-if value="{{ p.hasImg }}" hint-placeholder-val="{{ true }}">
             <img src="{{ p.img }}" alt="{{ p.name }}" loading="{{ p.loading }}" fetchpriority="{{ p.priority }}" decoding="async" width="800" height="500" style="width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;border-radius:12px;margin-bottom:12px;display:block;background:var(--sky-line,#EAEFF3)">
           </sc-if>
@@ -139,7 +141,7 @@
     <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:30px;letter-spacing:-.01em;margin:38px 0 16px" data-en="Trip highlights" data-hi="यात्रा की ख़ास बातें" data-gu="પ્રવાસની ખાસ વાતો">Trip highlights</h2>
     <div style="display:flex;flex-wrap:wrap;gap:10px">
       <sc-for list="{{ d.highlights }}" as="h" hint-placeholder-count="4">
-        <span style="background:var(--sky-tint,#EAF5FD);color:var(--sky-link,#0A6FB8);font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;border:1px solid var(--sky-line,#D7EBF8)">{{ h }}</span>
+        <span class="sky-glass sky-glass--bit" style="background:var(--sky-tint,#EAF5FD);color:var(--sky-link,#0A6FB8);font-weight:600;font-size:14px;padding:10px 16px;border-radius:12px;border:1px solid var(--sky-line,#D7EBF8)">{{ h }}</span>
       </sc-for>
     </div>
 
@@ -147,7 +149,7 @@
     <h2 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:30px;letter-spacing:-.01em;margin:40px 0 16px" data-en="Choose your comfort level" data-hi="अपने आराम का स्तर चुनें" data-gu="તમારો આરામ સ્તર પસંદ કરો">Choose your comfort level</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px">
       <sc-for list="{{ tiers }}" as="t" hint-placeholder-count="3">
-        <div style="background:var(--sky-card,#fff);border:1.5px solid var(--sky-line,#E4ECF3);border-radius:16px;overflow:hidden">
+        <div class="sky-glass" style="background:var(--sky-card,#fff);border:1.5px solid var(--sky-line,#E4ECF3);border-radius:16px;overflow:hidden">
           <div style="background:linear-gradient(135deg,{{ t.c1 }},{{ t.c2 }});color:#fff;padding:18px 20px">
             <div style="font-weight:800;font-size:18px">{{ t.stars }}</div>
             <div style="font-size:12.5px;opacity:.92;margin-top:2px">{{ t.tag }}</div>
@@ -162,7 +164,7 @@
 
   <!-- CTA -->
   <section style="max-width:1240px;margin:0 auto;padding:16px 28px 70px">
-    <div style="background:var(--sky-band,#0B2440);border-radius:24px;padding:40px 44px;display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap">
+    <div class="sky-glass sky-glass--panel" style="background:var(--sky-band,#0B2440);border-radius:24px;padding:40px 44px;display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap">
       <div style="color:#fff;max-width:600px">
         <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:28px;letter-spacing:-.01em;margin:0"><span data-en="Plan your" data-hi="अपनी" data-gu="તમારી">Plan your</span> {{ d.name }} <span data-en="trip" data-hi="यात्रा की योजना बनाएं" data-gu="સફરનું આયોજન કરો">trip</span></h3>
         <p style="font-size:15px;color:rgba(255,255,255,.72);margin:10px 0 0" data-en="Tell us your dates, travellers and preferences — we'll craft a customized itinerary and share a quote. No payments on this website." data-hi="हमें अपनी तारीखें, यात्रियों की संख्या और पसंद बताएं — हम एक कस्टमाइज़्ड यात्रा-योजना तैयार कर के कोटेशन साझा करेंगे। इस वेबसाइट पर कोई भुगतान नहीं।" data-gu="અમને તમારી તારીખો, પ્રવાસીઓ અને પસંદગીઓ જણાવો — અમે કસ્ટમાઇઝ્ડ પ્રવાસ યોજના તૈયાર કરીને ભાવપત્રક શેર કરીશું. આ વેબસાઇટ પર કોઈ ચુકવણી નહીં.">Tell us your dates, travellers and preferences — we'll craft a customized itinerary and share a quote. No payments on this website.</p>

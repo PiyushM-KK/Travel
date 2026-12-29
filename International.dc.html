@@ -16,6 +16,8 @@
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="dns-prefetch" href="https://unpkg.com">
 <link rel="icon" type="image/png" href="images/favicon.png">
+<link rel="stylesheet" href="theme.css">
+<script src="theme.js"></script>
 <script src="offers-data.js"></script>
 <script src="fest.js"></script>
 <script src="./support.js"></script>
@@ -32,12 +34,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@500;600;700&family=Noto+Sans+Gujarati:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box}
-  body{margin:0;background:linear-gradient(180deg, #e9f2fb 0%, #f5efe6 45%, #f3ede3 100%);background-attachment:fixed;color:#0B2440;font-family:'Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased}
+  body{margin:0;background:var(--sky-page,linear-gradient(180deg, #e9f2fb 0%, #f5efe6 45%, #f3ede3 100%));background-attachment:fixed;color:var(--sky-ink,#0B2440);font-family:'Plus Jakarta Sans',sans-serif;-webkit-font-smoothing:antialiased}
   a{text-decoration:none;color:inherit}
-  .navlink:hover{color:#0A84D6 !important}
+  .navlink:hover{color:var(--sky-link,#0A84D6) !important}
   /* Festive offers link (offers-data.js decides what it says and where it goes) */
-  .sky-offer-link{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-weight:700;color:#9a4a00 !important;background:#fff4e5;border:1px solid #ffc98a;padding:5px 11px;border-radius:999px;transition:background .2s,border-color .2s}
-  .sky-offer-link:hover{background:#ffe7c7;border-color:#ffa630}
+  .sky-offer-link{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font-weight:700;color:var(--sky-amber,#9a4a00) !important;background:var(--sky-warm,#fff4e5);border:1px solid var(--sky-warmline,#ffc98a);padding:5px 11px;border-radius:999px;transition:background .2s,border-color .2s}
+  .sky-offer-link:hover{background:var(--sky-warm2,#ffe7c7);border-color:#ffa630}
   .sky-offer-link::before{content:'';width:7px;height:7px;border-radius:50%;background:#ff8a00;box-shadow:0 0 0 3px rgba(255,138,0,.18)}
   /* Phones: this page has no menu below 860px, so while an offer is live the festive offers pill gets a row of its own
      under the header (the other menu links stay hidden there, as before). */
@@ -47,7 +49,7 @@
   .tcard{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
   .cbtn:hover{transform:translateY(-2px)}
   .cbtn{transition:transform .2s,box-shadow .2s}
-  .intl-nav{display:none;align-items:center;gap:19px;margin-left:8px;flex-wrap:wrap;font-size:13.5px;font-weight:600;color:#3A4D5E}
+  .intl-nav{display:none;align-items:center;gap:19px;margin-left:8px;flex-wrap:wrap;font-size:13.5px;font-weight:600;color:var(--sky-ink2,#3A4D5E)}
   @media (min-width: 860px){ .intl-nav{display:flex} }
     /* Phone header (2026-09-26): at phone width nothing in the header may be wider than the screen - an
        overflowing header widened the whole page, so it scrolled sideways and fixed buttons sat off-screen.
@@ -70,7 +72,7 @@
 
 <div ref="{{ root }}" style="min-height:100vh">
 
-  <header style="position:sticky;top:0;z-index:1000;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);border-bottom:1px solid #E4ECF3">
+  <header style="position:sticky;top:0;z-index:1000;background:var(--sky-glass,rgba(255,255,255,.9));backdrop-filter:blur(14px);border-bottom:1px solid var(--sky-line,#E4ECF3)">
     <div class="skh-row skh-wrap" style="max-width:1240px;margin:0 auto;padding:14px 28px;display:flex;align-items:center;gap:28px">
       <a href="index.html" style="display:flex;align-items:center;gap:11px;flex-shrink:0">
         <img class="skh-logo" src="images/skyline-logo-gold.webp" alt="Skyline Travel Planner" style="height:48px;width:auto;display:block" />
@@ -83,15 +85,16 @@
           <a class="navlink" href="{{ offersHref }}">{{ offersLabel }}</a>
         </sc-if>
         <a class="navlink" href="Domestic.dc.html" data-en="Domestic Tours" data-hi="भारत यात्रा" data-gu="ભારત યાત્રા">Domestic Tours</a>
-        <a class="navlink" href="International.dc.html" style="color:#0A84D6" data-en="International" data-hi="विदेश यात्रा" data-gu="વિદેશ યાત્રા">International</a>
+        <a class="navlink" href="International.dc.html" style="color:var(--sky-link,#0A84D6)" data-en="International" data-hi="विदेश यात्रा" data-gu="વિદેશ યાત્રા">International</a>
         <a class="navlink" href="Customize.dc.html" data-en="Customized" data-hi="अनुकूलित" data-gu="કસ્ટમાઇઝ્ડ">Customized</a>
         <a class="navlink" href="Flights.dc.html" data-en="Flights" data-hi="उड़ानें" data-gu="ફ્લાઇટ્સ">Flights</a>
         <a class="navlink" href="Hotels.dc.html" data-en="Hotels" data-hi="होटल" data-gu="હોટેલ">Hotels</a>
       </nav>
       <div style="margin-left:auto;display:flex;align-items:center;gap:12px;flex-shrink:0">
-        <div style="display:flex;align-items:center;border:1px solid #E4ECF3;border-radius:10px;overflow:hidden;height:38px" role="group" aria-label="Language">
+        <button type="button" class="sky-theme-btn" title="Light or black theme" aria-label="Switch between light and black theme"><svg class="moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        <div style="display:flex;align-items:center;border:1px solid var(--sky-line,#E4ECF3);border-radius:10px;overflow:hidden;height:38px" role="group" aria-label="Language">
           <sc-for list="{{ langOptions }}" as="lo" hint-placeholder-count="3">
-            <button onClick="{{ lo.pick }}" title="{{ lo.name }}" style="{{ lo.style }};cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;border:0;border-left:1px solid #EEF3F7;padding:0 12px;height:100%">{{ lo.mark }}</button>
+            <button onClick="{{ lo.pick }}" title="{{ lo.name }}" style="{{ lo.style }};cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;border:0;border-left:1px solid var(--sky-line,#EEF3F7);padding:0 12px;height:100%">{{ lo.mark }}</button>
           </sc-for>
         </div>
         <a class="cbtn" href="Customize.dc.html" style="background:#FF6A3D;color:#fff;font-weight:700;font-size:13px;padding:10px 16px;border-radius:10px;box-shadow:0 8px 18px -8px rgba(255,106,61,.7)" data-en="Customize My Trip" data-hi="यात्रा बनाएं" data-gu="યાત્રા બનાવો">Customize My Trip</a>
@@ -100,11 +103,11 @@
   </header>
 
   <!-- Page header -->
-  <section style="background:linear-gradient(180deg,#EAF5FD,#fff)">
+  <section style="background:linear-gradient(180deg,var(--sky-tint,#EAF5FD),var(--sky-card,#fff))">
     <div style="max-width:1240px;margin:0 auto;padding:46px 28px 34px">
-      <div style="font-size:13px;font-weight:600;color:#5C6F80;margin-bottom:14px"><a href="index.html" style="color:#0A84D6">Home</a> &nbsp;/&nbsp; <span data-en="International Tours" data-hi="विदेश यात्रा" data-gu="વિદેશ યાત્રા">International Tours</span></div>
+      <div style="font-size:13px;font-weight:600;color:var(--sky-muted,#5C6F80);margin-bottom:14px"><a href="index.html" style="color:var(--sky-link,#0A84D6)">Home</a> &nbsp;/&nbsp; <span data-en="International Tours" data-hi="विदेश यात्रा" data-gu="વિદેશ યાત્રા">International Tours</span></div>
       <h1 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:46px;letter-spacing:-.02em;margin:0;max-width:760px" data-en="Holidays beyond India" data-hi="भारत से परे छुट्टियाँ" data-gu="ભારત બહારની રજાઓ">Holidays beyond India</h1>
-      <p style="font-size:17px;color:#46596A;max-width:620px;margin:16px 0 0" data-en="Handpicked getaways to Thailand, Bali and the Maldives. Every package is customizable — your dates, your hotel category (3/4/5-star or resort), your pace." data-hi="थाईलैंड, बाली और मालदीव की चुनिंदा यात्राएँ। हर पैकेज आपकी तारीखों और होटल श्रेणी (3/4/5-स्टार या रिसॉर्ट) के अनुसार बनाया जा सकता है।" data-gu="થાઇલેન્ડ, બાલી અને માલદીવ્સની પસંદ કરેલી યાત્રાઓ. દરેક પેકેજ તમારી તારીખો અને હોટેલ શ્રેણી (3/4/5-સ્ટાર કે રિસોર્ટ) મુજબ કસ્ટમાઇઝ કરી શકાય છે.">Handpicked getaways to Thailand, Bali and the Maldives. Every package is customizable — your dates, your hotel category (3/4/5-star or resort), your pace.</p>
+      <p style="font-size:17px;color:var(--sky-ink2,#46596A);max-width:620px;margin:16px 0 0" data-en="Handpicked getaways to Thailand, Bali and the Maldives. Every package is customizable — your dates, your hotel category (3/4/5-star or resort), your pace." data-hi="थाईलैंड, बाली और मालदीव की चुनिंदा यात्राएँ। हर पैकेज आपकी तारीखों और होटल श्रेणी (3/4/5-स्टार या रिसॉर्ट) के अनुसार बनाया जा सकता है।" data-gu="થાઇલેન્ડ, બાલી અને માલદીવ્સની પસંદ કરેલી યાત્રાઓ. દરેક પેકેજ તમારી તારીખો અને હોટેલ શ્રેણી (3/4/5-સ્ટાર કે રિસોર્ટ) મુજબ કસ્ટમાઇઝ કરી શકાય છે.">Handpicked getaways to Thailand, Bali and the Maldives. Every package is customizable — your dates, your hotel category (3/4/5-star or resort), your pace.</p>
     </div>
   </section>
 
@@ -117,37 +120,37 @@
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px">
       <sc-for list="{{ packages }}" as="p" hint-placeholder-count="3">
-        <a href="{{ p.href }}" class="tcard" style="display:block;border:1px solid #EAEFF3;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 12px 28px -22px rgba(7,59,102,.5)">
+        <a href="{{ p.href }}" class="tcard" style="display:block;border:1px solid var(--sky-line,#EAEFF3);border-radius:20px;overflow:hidden;background:var(--sky-card,#fff);box-shadow:0 12px 28px -22px rgba(7,59,102,.5)">
           <div style="position:relative;height:200px">
             <div style="{{ p.bg }}"></div>
-            <span style="position:absolute;top:12px;left:12px;background:rgba(255,255,255,.92);backdrop-filter:blur(4px);color:#0A6FB8;font-weight:700;font-size:11.5px;padding:5px 11px;border-radius:999px">{{ p.duration }}</span>
+            <span style="position:absolute;top:12px;left:12px;background:var(--sky-glass,rgba(255,255,255,.92));backdrop-filter:blur(4px);color:var(--sky-link,#0A6FB8);font-weight:700;font-size:11.5px;padding:5px 11px;border-radius:999px">{{ p.duration }}</span>
             <span style="position:absolute;top:12px;right:12px;background:rgba(11,36,64,.78);color:#fff;font-weight:700;font-size:11px;padding:5px 10px;border-radius:999px">{{ p.tag }}</span>
           </div>
           <div style="padding:18px 18px 20px">
             <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:18px;margin-bottom:5px">{{ p.name }}</div>
-            <div style="font-size:13px;color:#5C6F80;font-weight:600;line-height:1.45;min-height:38px">{{ p.route }}</div>
-            <div style="display:flex;align-items:flex-end;justify-content:flex-end;margin-top:14px;padding-top:14px;border-top:1px solid #F0F4F7">
+            <div style="font-size:13px;color:var(--sky-muted,#5C6F80);font-weight:600;line-height:1.45;min-height:38px">{{ p.route }}</div>
+            <div style="display:flex;align-items:flex-end;justify-content:flex-end;margin-top:14px;padding-top:14px;border-top:1px solid var(--sky-line,#F0F4F7)">
               <sc-if value="{{ p.hasTiers }}" hint-placeholder-val="{{ false }}">
                 <div style="margin-right:auto;text-align:left">
-                  <div style="font-size:11px;color:#8094A4;font-weight:600" data-en="From, per person" data-hi="शुरू, प्रति व्यक्ति" data-gu="થી, વ્યક્તિ દીઠ">From, per person</div>
-                  <div style="font-size:11.5px;color:#8094A4;font-weight:600;margin-top:3px">
+                  <div style="font-size:11px;color:var(--sky-muted,#8094A4);font-weight:600" data-en="From, per person" data-hi="शुरू, प्रति व्यक्ति" data-gu="થી, વ્યક્તિ દીઠ">From, per person</div>
+                  <div style="font-size:11.5px;color:var(--sky-muted,#8094A4);font-weight:600;margin-top:3px">
                     <sc-if value="{{ p.hasPrice4 }}" hint-placeholder-val="{{ false }}"><span><span data-en="4★ from" data-hi="4★ शुरू" data-gu="4★ થી">4★ from</span> {{ p.price4 }}</span></sc-if>
                     <sc-if value="{{ p.hasBoth }}" hint-placeholder-val="{{ false }}"><span> · </span></sc-if>
                     <sc-if value="{{ p.hasPrice5 }}" hint-placeholder-val="{{ false }}"><span><span data-en="5★ from" data-hi="5★ शुरू" data-gu="5★ થી">5★ from</span> {{ p.price5 }}</span></sc-if>
                   </div>
                 </div>
               </sc-if>
-              <sc-if value="{{ p.toPackage }}" hint-placeholder-val="{{ false }}"><span style="background:#EAF5FD;color:#0A6FB8;font-weight:700;font-size:12.5px;padding:8px 14px;border-radius:10px" data-en="View package →" data-hi="पैकेज देखें →" data-gu="પેકેજ જુઓ →">View package →</span></sc-if>
-              <sc-if value="{{ p.toQuote }}" hint-placeholder-val="{{ true }}"><span style="background:#EAF5FD;color:#0A6FB8;font-weight:700;font-size:12.5px;padding:8px 14px;border-radius:10px" data-en="Get a quote →" data-hi="कोटेशन लें →" data-gu="કોટેશન મેળવો →">Get a quote →</span></sc-if>
+              <sc-if value="{{ p.toPackage }}" hint-placeholder-val="{{ false }}"><span style="background:var(--sky-tint,#EAF5FD);color:var(--sky-link,#0A6FB8);font-weight:700;font-size:12.5px;padding:8px 14px;border-radius:10px" data-en="View package →" data-hi="पैकेज देखें →" data-gu="પેકેજ જુઓ →">View package →</span></sc-if>
+              <sc-if value="{{ p.toQuote }}" hint-placeholder-val="{{ true }}"><span style="background:var(--sky-tint,#EAF5FD);color:var(--sky-link,#0A6FB8);font-weight:700;font-size:12.5px;padding:8px 14px;border-radius:10px" data-en="Get a quote →" data-hi="कोटेशन लें →" data-gu="કોટેશન મેળવો →">Get a quote →</span></sc-if>
             </div>
           </div>
         </a>
       </sc-for>
     </div>
 
-    <div style="margin-top:34px;background:#F4F8FB;border:1px solid #E4ECF3;border-radius:16px;padding:16px 18px;font-size:12.5px;color:#5C6F80;line-height:1.6" data-en="Prices are indicative, per-person starting-from estimates for guidance only — not guaranteed. Visas, flights and hotel availability are confirmed by the official provider, never on this website." data-hi="मूल्य केवल मार्गदर्शन के लिए अनुमानित 'से शुरू' राशि हैं — गारंटीड नहीं। वीज़ा, उड़ानें और होटल उपलब्धता आधिकारिक प्रदाता द्वारा पुष्टि की जाती है, इस वेबसाइट पर नहीं।" data-gu="કિંમતો ફક્ત માર્ગદર્શન માટે અંદાજિત 'થી શરૂ' રકમ છે — ગેરંટીકૃત નથી. વિઝા, ફ્લાઇટ્સ અને હોટેલ ઉપલબ્ધતા સત્તાવાર પ્રદાતા દ્વારા પુષ્ટિ કરવામાં આવે છે, આ વેબસાઇટ પર નહીં.">Prices are indicative, per-person starting-from estimates for guidance only — not guaranteed. Visas, flights and hotel availability are confirmed by the official provider, never on this website.</div>
+    <div style="margin-top:34px;background:var(--sky-tint,#F4F8FB);border:1px solid var(--sky-line,#E4ECF3);border-radius:16px;padding:16px 18px;font-size:12.5px;color:var(--sky-muted,#5C6F80);line-height:1.6" data-en="Prices are indicative, per-person starting-from estimates for guidance only — not guaranteed. Visas, flights and hotel availability are confirmed by the official provider, never on this website." data-hi="मूल्य केवल मार्गदर्शन के लिए अनुमानित 'से शुरू' राशि हैं — गारंटीड नहीं। वीज़ा, उड़ानें और होटल उपलब्धता आधिकारिक प्रदाता द्वारा पुष्टि की जाती है, इस वेबसाइट पर नहीं।" data-gu="કિંમતો ફક્ત માર્ગદર્શન માટે અંદાજિત 'થી શરૂ' રકમ છે — ગેરંટીકૃત નથી. વિઝા, ફ્લાઇટ્સ અને હોટેલ ઉપલબ્ધતા સત્તાવાર પ્રદાતા દ્વારા પુષ્ટિ કરવામાં આવે છે, આ વેબસાઇટ પર નહીં.">Prices are indicative, per-person starting-from estimates for guidance only — not guaranteed. Visas, flights and hotel availability are confirmed by the official provider, never on this website.</div>
 
-    <div style="margin-top:20px;background:#0B2440;border-radius:24px;padding:40px 44px;display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap">
+    <div style="margin-top:20px;background:var(--sky-band,#0B2440);border-radius:24px;padding:40px 44px;display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap">
       <div style="color:#fff;max-width:560px">
         <h3 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:28px;letter-spacing:-.01em;margin:0" data-en="Dreaming of somewhere else?" data-hi="कहीं और जाना चाहते हैं?" data-gu="બીજે ક્યાંક જવાનું સ્વપ્ન છે?">Dreaming of somewhere else?</h3>
         <p style="font-size:15px;color:rgba(255,255,255,.72);margin:10px 0 0" data-en="Tell us your destination, dates and budget — we'll build a fully customized international itinerary and quote." data-hi="हमें अपना गंतव्य, तारीखें और बजट बताएं — हम पूरी तरह अनुकूलित अंतरराष्ट्रीय योजना और कोटेशन बनाएंगे।" data-gu="અમને તમારું ગંતવ્ય, તારીખો અને બજેટ જણાવો — અમે સંપૂર્ણ કસ્ટમાઇઝ્ડ આંતરરાષ્ટ્રીય યોજના અને કોટેશન બનાવીશું.">Tell us your destination, dates and budget — we'll build a fully customized international itinerary and quote.</p>
@@ -156,8 +159,8 @@
     </div>
   </section>
 
-  <footer style="background:#06192C;color:rgba(255,255,255,.55);padding:30px 28px;text-align:center;font-size:12.5px;line-height:1.6">
-    <div style="margin-bottom:12px"><a href="Privacy.dc.html" style="color:#5fc2f0;font-weight:600;margin:0 10px">Privacy Policy</a><a href="Privacy.dc.html#cookies" style="color:#5fc2f0;font-weight:600;margin:0 10px">Cookie Policy</a></div>
+  <footer style="background:var(--sky-band,#06192C);color:rgba(255,255,255,.55);padding:30px 28px;text-align:center;font-size:12.5px;line-height:1.6">
+    <div style="margin-bottom:12px"><a href="Privacy.dc.html" style="color:var(--sky-link,#5fc2f0);font-weight:600;margin:0 10px">Privacy Policy</a><a href="Privacy.dc.html#cookies" style="color:var(--sky-link,#5fc2f0);font-weight:600;margin:0 10px">Cookie Policy</a></div>
     Skyline Travel Planner does not process flight, train, bus or hotel payments through this website. Estimated prices are indicative and subject to travel dates and availability. · WhatsApp 8866050291 · info@skylinetravelplanner.com
   </footer>
 
@@ -192,7 +195,7 @@ class Component extends DCLogic {
   componentDidUpdate() { this.applyLang(); }
 
   renderVals() {
-    const bg = (img) => ({ position: 'absolute', inset: 0, backgroundColor: '#dce6f2', backgroundImage: 'url("' + img + '")', backgroundSize: 'cover', backgroundPosition: 'center' });
+    const bg = (img) => ({ position: 'absolute', inset: 0, backgroundColor: 'var(--sky-line,#dce6f2)', backgroundImage: 'url("' + img + '")', backgroundSize: 'cover', backgroundPosition: 'center' });
     const packages = [
       { id: 't-thai', slug: 'thailand', name: 'Thailand Explorer', name_hi: 'थाईलैंड एक्सप्लोरर', name_gu: 'થાઇલેન્ડ એક્સપ્લોરર', route: 'Bangkok · Pattaya · Phuket · Krabi', route_hi: 'बैंकॉक · पटाया · फुकेत · क्राबी', route_gu: 'બેંગકોક · પટાયા · ફૂકેત · ક્રાબી', duration: '6N / 7D', tag: 'Bestseller', tag_hi: 'बेस्टसेलर', tag_gu: 'બેસ્ટસેલર', price: '₹42,000', img: 'images/dest-thailand.jpg' },
       { id: 't-bali', slug: 'bali', name: 'Bali 7 Nights with Flights', name_hi: 'बाली 7 रातें, फ़्लाइट सहित', name_gu: 'બાલી 7 રાત, ફ્લાઇટ સાથે', route: 'From Ahmedabad · Kuta · Ubud · Uluwatu · Tanah Lot', route_hi: 'अहमदाबाद से · कुटा · उबुद · उलुवातु · तनाह लॉट', route_gu: 'અમદાવાદથી · કુટા · ઉબુદ · ઉલુવાતુ · તનાહ લોટ', duration: '7N / 8D', tag: 'Flights included', tag_hi: 'फ़्लाइट सहित', tag_gu: 'ફ્લાઇટ સાથે', price: '₹70,200', href: 'Package.dc.html?pkg=bali', img: 'images/dest-bali.jpg' },
@@ -212,7 +215,7 @@ class Component extends DCLogic {
       langOptions: this.LANGS().map((l) => ({
         name: l.name, mark: l.mark,
         pick: () => { try { localStorage.setItem('skyline_lang', l.code); } catch (e) {} this.setState({ lang: l.code }); },
-        style: 'background:' + (l.code === this.state.lang ? '#EAF5FD' : 'transparent') + ';color:' + (l.code === this.state.lang ? '#0A84D6' : '#0B2440'),
+        style: 'background:' + (l.code === this.state.lang ? 'var(--sky-tint,#EAF5FD)' : 'transparent') + ';color:' + (l.code === this.state.lang ? 'var(--sky-link,#0A84D6)' : 'var(--sky-ink,#0B2440)'),
       })),
       packages,
     };

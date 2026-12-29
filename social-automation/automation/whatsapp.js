@@ -325,11 +325,13 @@ function verifySignature(rawBody, signatureHeader, appSecret) {
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
-/** Compare phone numbers by digits only (formats vary: +1 555…, 1555…, etc.). */
+/** Compare phone numbers by digits only (formats vary: +1 555…, 1555…, etc.). With a country code on both sides the whole
+ * number must match: the same ten digits in another country are somebody else. */
 function sameNumber(a, b) {
-  const da = String(a || "").replace(/\D/g, "");
-  const db = String(b || "").replace(/\D/g, "");
-  return !!da && !!db && da.slice(-10) === db.slice(-10);
+  const digits = (x) => String(x || "").replace(/\D/g, "").replace(/^0+/, "");
+  const da = digits(a), db = digits(b);
+  if (da.length < 10 || db.length < 10) return !!da && da === db;
+  return da.length > 10 && db.length > 10 ? da === db : da.slice(-10) === db.slice(-10);
 }
 
 module.exports = { waSend, sendText, sendImage, sendButtons, sendList, linkHostAllowed, parseDecision, shortCode, looksLikeApprovalAttempt, looksLikeRef, extractIncomingMessage, handleInbound, verifySignature, sameNumber };

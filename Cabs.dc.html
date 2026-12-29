@@ -389,15 +389,17 @@ class Component extends DCLogic {
 (function () {
   var LEAF_CSS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
   var LEAF_JS = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+  // Fingerprints of exactly these two files: a changed copy on the CDN is refused by the browser.
+  var LEAF_CSS_SRI = "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=", LEAF_JS_SRI = "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";
   var RATES = [{ id: "hatch", base: 250, km: 11 }, { id: "sedan", base: 300, km: 13 }, { id: "suv", base: 400, km: 16 }];
   var map, pMarker, dMarker, line, pick = null, drop = null, started = false;
   var $ = function (id) { return document.getElementById(id); };
 
   function ensureLeaflet(cb) {
     if (window.L) return cb();
-    if (!document.querySelector("link[data-leaflet]")) { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = LEAF_CSS; l.setAttribute("data-leaflet", "1"); document.head.appendChild(l); }
+    if (!document.querySelector("link[data-leaflet]")) { var l = document.createElement("link"); l.rel = "stylesheet"; l.integrity = LEAF_CSS_SRI; l.crossOrigin = "anonymous"; l.href = LEAF_CSS; l.setAttribute("data-leaflet", "1"); document.head.appendChild(l); }
     if (document.querySelector("script[data-leaflet]")) { var iv = setInterval(function () { if (window.L) { clearInterval(iv); cb(); } }, 120); setTimeout(function () { clearInterval(iv); if (!window.L) cb(new Error("timeout")); }, 9000); return; }
-    var s = document.createElement("script"); s.src = LEAF_JS; s.setAttribute("data-leaflet", "1"); s.onload = function () { cb(); }; s.onerror = function () { cb(new Error("leaflet failed")); }; document.head.appendChild(s);
+    var s = document.createElement("script"); s.integrity = LEAF_JS_SRI; s.crossOrigin = "anonymous"; s.src = LEAF_JS; s.setAttribute("data-leaflet", "1"); s.onload = function () { cb(); }; s.onerror = function () { cb(new Error("leaflet failed")); }; document.head.appendChild(s);
   }
   function haversine(a, b) { var R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLon = (b.lon - a.lon) * Math.PI / 180, la1 = a.lat * Math.PI / 180, la2 = b.lat * Math.PI / 180; var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(la1) * Math.cos(la2) * Math.sin(dLon / 2) * Math.sin(dLon / 2); return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)); }
   function money(n) { return "₹" + (Math.round(n / 50) * 50).toLocaleString("en-IN"); }

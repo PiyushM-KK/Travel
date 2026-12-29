@@ -42,6 +42,9 @@ ok(/Max-Age=0/.test(clearCookie()), "clearCookie expires it immediately");
   const req = { headers: { cookie: `foo=bar; sk_session=${t}; x=y` } };
   ok(sessionFromReq(req).login === "PiyushM-KK", "sessionFromReq parses + verifies the cookie");
   ok(sessionFromReq({ headers: {} }) === null, "no cookie → null");
+  const list = process.env.PORTAL_ALLOWED_LOGINS; process.env.PORTAL_ALLOWED_LOGINS = "SkylineOwner";
+  ok(sessionFromReq(req) === null, "a login taken off the allow-list loses its open session at once");
+  process.env.PORTAL_ALLOWED_LOGINS = list;
 }
 
 // allow-list (case-insensitive, trims, ignores empties)

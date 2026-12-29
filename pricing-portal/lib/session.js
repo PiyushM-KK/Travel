@@ -4,6 +4,7 @@
  * SameSite=Lax so it survives the GitHub OAuth redirect but isn't sent cross-site or readable by JS.
  */
 const crypto = require("crypto");
+const { isAllowed } = require("./allowlist");
 
 const COOKIE = "sk_session";
 
@@ -45,7 +46,11 @@ function parseCookies(req) {
   h.split(";").forEach((p) => { const i = p.indexOf("="); if (i > 0) out[p.slice(0, i).trim()] = decodeURIComponent(p.slice(i + 1).trim()); });
   return out;
 }
-/** The verified session on a request, or null. */
-function sessionFromReq(req) { return verify(parseCookies(req)[COOKIE]); }
+/** The verified session on a request, or null. The allow-list is asked every time: a login taken off it is out at once,
+ * not when its 8-hour cookie ends. */
+function sessionFromReq(req) {
+  const s = verify(parseCookies(req)[COOKIE]);
+  return s && isAllowed(s.login) ? s : null;
+}
 
 module.exports = { sign, verify, cookieHeader, clearCookie, parseCookies, sessionFromReq, COOKIE };

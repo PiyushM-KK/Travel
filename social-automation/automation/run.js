@@ -565,6 +565,13 @@ async function runJob(opts = {}) {
   return { ok: true, ...base, dryRun: false, summary };
 }
 
+// GitHub shows this repository's job logs to everyone: no links to unposted media, approval codes or captions there.
+function publicLog(key, value) {
+  if (typeof value !== "string") return value;
+  if (/^(?:code|shortCode|id|rowId|messageId|caption|text|body|to|from|prompt)$/i.test(key)) return "(not shown in a public log)";
+  return value.replace(/https?:\/\/\S+/gi, "(link not shown)");
+}
+
 // ---- CLI: `node automation/run.js <job> [clientId]` ----
 if (require.main === module) {
   require("./load-env").loadEnv(); // local .env / decrypted .env.enc for the CLI run
@@ -572,7 +579,7 @@ if (require.main === module) {
   const clientId = process.argv[3] || process.env.SOCIAL_CLIENT || "skyline";
   runJob({ job, clientId })
     .then((r) => {
-      console.log(JSON.stringify(r, null, 2));
+      console.log(JSON.stringify(r, process.env.GITHUB_ACTIONS ? publicLog : null, 2));
       process.exit(r.ok ? 0 : 1);
     })
     .catch((e) => {
@@ -581,4 +588,4 @@ if (require.main === module) {
     });
 }
 
-module.exports = { runJob, makeStore, JOBS };
+module.exports = { runJob, makeStore, JOBS, publicLog };

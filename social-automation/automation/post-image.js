@@ -93,7 +93,7 @@ module.exports = { postImage, checkUrl, download, ALLOWED_HOSTS, AI_CAPTION_LINE
 
 if (require.main === module) {
   postImage().then((r) => {
-    console.log(JSON.stringify({ evt: "post_image", ok: r.ok, outcome: r.outcome, code: r.code || null, reason: r.reason || null }));
+    console.log(JSON.stringify({ evt: "post_image", ok: r.ok, outcome: r.outcome, code: process.env.GITHUB_ACTIONS ? undefined : r.code || null, reason: r.reason || null }));
     process.exit(r.ok ? 0 : 1);
   }).catch((e) => {
     console.error(JSON.stringify({ evt: "post_image_error", error: require("../engine/publish").redact(String((e && e.message) || e)).slice(0, 300) }));

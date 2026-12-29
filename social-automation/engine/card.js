@@ -275,14 +275,18 @@ const sit = (o, x, line, size) => thing(o, x, Math.round(line - size * (o.base |
 const words = (x, y, w, h, extra, children) => abs({ left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`, flexDirection: "column", justifyContent: "center", ...extra }, children);
 
 /**
- * ONE LOW STRIP OF CLEAR GLASS (owner, 2026-12-29: the first banners get "more emphasize instead of the views ... adjust
- * it's size and placement so it should not cover entire view"). Every phase sits in the band just above the app's own
- * area, in the look's own outline, so the upper two thirds of the picture stay free from the first second to the last.
- * The postcard look is the exception: its words are on the paper, above the picture.
+ * ONE STRIP OF CLEAR GLASS AT THE TOP OF THE PICTURE (owner, 2026-12-29: small, so it "should not cover entire view", and
+ * "place the banner on the top or bottom of image ... to have all details of banner"). It is the top, because the app's
+ * own caption and buttons cover the bottom. Every phase starts on the same line, in the look's own outline, with the logo
+ * and the AI note beside or under it, so everything below stays free for the place.
+ * The postcard look has its words on the paper; its glass, logo and note sit at the top of its picture.
  */
 const GLASS_FORM = { corner: "tag", route: "sign", headline: "drop", postcard: "stamp", ticket: "pass" };
 const SIDE = { corner: "left", route: "left", headline: "center", ticket: "right" };
-const STRIP_BOTTOM = 1184; // the AI note sits under it
+const topOf = (o) => (o.layout === "postcard" ? POSTCARD_WINDOW.y + 24 : SAFE.top + 6);
+const STRIP_H = 134, CLOSE_H = 252, UNDER = 20; // UNDER: the row with the logo and the AI note starts this far below the glass
+/** Where that row starts, so card and note always agree. A postcard has no glass before the closing words. */
+const underOf = (o) => topOf(o) + (o.phase === "close" ? CLOSE_H + UNDER : o.layout === "postcard" ? 0 : STRIP_H + UNDER);
 const LIT = { color: "white", textShadow: "0 0 3px rgba(0,18,38,0.95), 0 2px 9px rgba(0,18,38,0.95)" }; // clear glass: the words carry their own contrast
 /** Width of a line in bold Poppins, close enough to size the glass around it. */
 const lineWidth = (text, px) => px * [...String(text)].reduce((n, c) => n + (/[ .,'ilj·!]/.test(c) ? 0.31 : /[ftrI]/.test(c) ? 0.43 : /[mwMW]/.test(c) ? 0.93 : /[A-Z]/.test(c) ? 0.72 : 0.63), 0);
@@ -292,7 +296,7 @@ function strip(o, text, max, sub) {
   const room = 948, obj = o.object ? 118 : 0, pad = 40, end = 58; // `end`: the sign's point needs more air than a straight edge
   const px = Math.max(30, Math.min(max, Math.floor(max * (room - obj - pad - end) / lineWidth(text, max))));
   const subPx = 24, inner = Math.max(lineWidth(text, px), sub ? lineWidth(sub, subPx) : 0);
-  const w = Math.min(room, Math.ceil(inner + obj + pad + end)), h = sub ? 134 : 104, y = STRIP_BOTTOM - h;
+  const w = Math.min(room, Math.ceil(inner + obj + pad + end)), h = sub ? STRIP_H : 104, y = topOf(o) + STRIP_H - h;
   const x = SIDE[o.layout] === "center" ? Math.round((VW - w) / 2) : SIDE[o.layout] === "right" ? VW - SAFE.side - w : SAFE.side;
   return { x, y, w, h, nodes: [
     shape("glass", x, y, w, h, { form: GLASS_FORM[o.layout], water: sub ? 0.88 : 0.74, tint: 1.5 }), sit(o, x + 24, y + h - 10, 112),
@@ -324,12 +328,12 @@ function mainBlock(o) {
       stops ? txt({ fontSize: "26px", fontWeight: 600, color: "#5A3A30", marginTop: "6px", lineHeight: 1.25 }, stops) : box({}),
     ]),
     shape("postmark", 600, 310, 260, 120), shape("stamp", 790, 298, 184, 190, { accent: o.accent }), thing(o, 802, 313, 160),
-    logoChip(o.logo, { left: "114px", top: "1138px" }),
+    logoChip(o.logo, { left: "114px", top: `${underOf(o)}px` }),
   ];
   const s = strip(o, name, 58, stops), right = SIDE[o.layout] === "right", chip = SMALL_LOGO, gap = 20;
-  // beside the strip when there is room, else just above it
+  // beside the strip when there is room, else under it on the left (the AI note is on the right)
   const beside = right ? s.x - SAFE.side >= chip + gap : VW - SAFE.side - (s.x + s.w) >= chip + gap;
-  return [...s.nodes, smallLogo(o.logo, { top: `${beside ? s.y + Math.round((s.h - 58) / 2) : s.y - 78}px`, ...(right ? { left: `${SAFE.side}px` } : { right: `${SAFE.side}px` }) })];
+  return [...s.nodes, smallLogo(o.logo, { top: `${beside ? s.y + Math.round((s.h - 58) / 2) : underOf(o)}px`, ...(right || !beside ? { left: `${SAFE.side}px` } : { right: `${SAFE.side}px` }) })];
 }
 
 /**
@@ -337,13 +341,13 @@ function mainBlock(o) {
  * place stays in view to the end (owner, 2026-12-29: the old board "covers entire view").
  */
 function closeBlock(o) {
-  const pc = o.layout === "postcard", x = pc ? 100 : SAFE.side, w = pc ? 880 : 948, h = 252, y = STRIP_BOTTOM - h;
+  const pc = o.layout === "postcard", x = pc ? 100 : SAFE.side, w = pc ? 880 : 948, h = CLOSE_H, y = topOf(o);
   const title = `Plan your ${o.headline} trip`;
   return [
     ...(pc ? [words(96, 300, 500, 190, {}, [txt({ fontSize: fit(title, 58, 1300, 40), fontWeight: 700, color: DARK, lineHeight: 1.12 }, title)]),
-      shape("postmark", 610, 310, 260, 120), shape("stamp", 790, 298, 184, 190, { accent: o.accent }), thing(o, 802, 313, 160)] : [sit(o, x + 26, y + 6, 124)]),
-    smallLogo(o.logo, pc ? { left: "114px", top: "524px" } : { right: `${SAFE.side}px`, top: `${y - 78}px` }),
-    shape("glass", x, y, w, h, { form: GLASS_FORM[o.layout] }),
+      shape("postmark", 610, 310, 260, 120), shape("stamp", 790, 298, 184, 190, { accent: o.accent }), thing(o, 802, 313, 160)] : []),
+    smallLogo(o.logo, { left: pc ? "114px" : `${SAFE.side}px`, top: `${underOf(o)}px` }),
+    shape("glass", x, y, w, h, { form: GLASS_FORM[o.layout], tint: 1.5 }), ...(pc ? [] : [thing(o, x + 34, y + 10, 72)]),
     words(x + (pc ? 8 : 30), y + 6, w - (pc ? 16 : 60), h - 12, { alignItems: "center" }, [
       txt({ fontSize: pc ? "36px" : fit(title, 44, 1500, 34), fontWeight: 700, lineHeight: 1.1, textAlign: "center", ...LIT }, pc ? "Your trip, planned with you" : title),
       box({ alignItems: "center", marginTop: "12px" }, [pill(o.cta || "WhatsApp us to plan", { padding: "9px 24px 9px 18px" }, 30),
@@ -376,7 +380,7 @@ async function makeStyledOverlay(opts = {}) {
     ...(pc ? [shape("stampFrame", SAFE.side, SAFE.top, VW - 2 * SAFE.side, w.y + w.h + 24 - SAFE.top, { win: { x: w.x - SAFE.side, y: w.y - SAFE.top, w: w.w, h: w.h } })] : []),
     ...block(o),
     // AI disclosure on every phase, inside the safe area and at the 24 px STYLE-TRENDS.md asks for.
-    abs({ right: `${SAFE.side}px`, top: `${SAFE.bottom - 40}px`, ...(pc ? { right: "106px" } : {}) }, [
+    abs({ right: `${SAFE.side}px`, top: `${underOf(o) + 8}px`, ...(pc ? { right: "106px" } : {}) }, [
       txt({ fontSize: "24px", fontWeight: 600, color: "white", backgroundColor: "rgba(0,0,0,0.45)", borderRadius: "8px", padding: "2px 12px" }, String(o.credit || "AI-generated · illustrative"))]),
   ]);
   const svg = await satori(tree, { width: VW, height: VH, fonts: loadFonts() });

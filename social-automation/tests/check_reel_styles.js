@@ -105,31 +105,31 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
     ok(!a.equals(b) && !a.equals(plain) && plain.length > 1000, "the object follows the region, and a place without one still gets its banner");
   }
   {
-    // Owner, 2026-12-29: the last banner "covers entire view". It is now a low band of clear glass and no veil.
+    // Owner, 2026-12-29: the last banner "covers entire view". It is now one band of clear glass at the top and no veil.
     for (const st of S.STYLES) {
       const im = await Jimp.read(await makeStyledOverlay({ layout: st.layout, phase: "close", accent: st.accent, region: "kumaon", headline: "Kumaon", cta: "WhatsApp us to plan", phone: "+91 88660 50291", logoPath: LOGO }));
       const pc = st.layout === "postcard", X = pc ? [92, 988] : [0, 1080], Y = pc ? [502, 1578] : [0, 1920]; // postcard: judge its picture, not the paper
       let n = 0, hidden = 0, band = 0, solid = 0;
-      for (let y = Y[0]; y < Y[1]; y += 4) for (let x = X[0]; x < X[1]; x += 4) { const a = im.bitmap.data[(y * 1080 + x) * 4 + 3]; n++; if (a > 64) hidden++; if (y > 840 && y < 1176 && x > 110 && x < 960) { band++; if (a > 190) solid++; } }
+      for (let y = Y[0]; y < Y[1]; y += 4) for (let x = X[0]; x < X[1]; x += 4) { const a = im.bitmap.data[(y * 1080 + x) * 4 + 3]; n++; if (a > 64) hidden++; if (y > (pc ? 532 : 284) && y < (pc ? 768 : 520) && x > 110 && x < 960) { band++; if (a > 190) solid++; } }
       assert.ok(hidden / n < (pc ? 0.36 : 0.2), `${st.id}: the closing banner hides ${(100 * hidden / n).toFixed(0)}% of the view`);
       assert.ok(solid / band < 0.4, `${st.id}: the glass itself is ${(100 * solid / band).toFixed(0)}% solid`);
-      if (!pc) for (const y of [120, 560, 1500, 1850]) assert.ok(im.bitmap.data[(y * 1080 + 540) * 4 + 3] === 0, `${st.id}: a veil at ${y}`);
+      if (!pc) for (const y of [120, 700, 1100, 1500, 1850]) assert.ok(im.bitmap.data[(y * 1080 + 540) * 4 + 3] === 0, `${st.id}: a veil at ${y}`);
     }
-    ok(true, "the closing banner is clear glass in a low band: the rest of the view is untouched, in all five looks");
+    ok(true, "the closing banner is clear glass in a band at the top: the rest of the view is untouched, in all five looks");
   }
   {
-    // Owner, 2026-12-29: the first banners also drew more attention than the views. Opening line and place: one small low strip.
+    // Owner, 2026-12-29: the first banners also drew more attention than the views. Opening line and place: one small strip at the top.
     let most = 0;
     for (const st of S.STYLES) for (const phase of ["hook", "main", "close"]) {
       if (st.layout === "postcard") continue; // its words are on the paper, above the picture
       const im = await Jimp.read(await makeStyledOverlay({ layout: st.layout, phase, accent: st.accent, region: "ladakh", hook: S.hookFor(st, "Dharamshala"), headline: "Dharamshala", subtitle: "Shillong · Cherrapunji · Dawki · Mawlynnong", phone: "+91 88660 50291", logoPath: LOGO }));
-      let any = 0, n = 0, top = 1920;
-      for (let y = 0; y < 1920; y += 4) for (let x = 0; x < 1080; x += 4) { n++; if (im.bitmap.data[(y * 1080 + x) * 4 + 3] > 12) { any++; top = Math.min(top, y); } }
+      let any = 0, n = 0, low = 0;
+      for (let y = 0; y < 1920; y += 4) for (let x = 0; x < 1080; x += 4) { n++; if (im.bitmap.data[(y * 1080 + x) * 4 + 3] > 12) { any++; low = Math.max(low, y); } }
       assert.ok(any / n < (phase === "close" ? 0.16 : 0.1), `${st.id}/${phase}: the banner touches ${(100 * any / n).toFixed(1)}% of the picture`);
-      assert.ok(top >= (phase === "close" ? 780 : 940), `${st.id}/${phase}: something at ${top}, in the part kept free for the view`);
+      assert.ok(low <= (phase === "close" ? 640 : 510), `${st.id}/${phase}: something at ${low}, in the part kept free for the view`);
       if (phase !== "close") most = Math.max(most, any / n);
     }
-    ok(true, `opening line and place: one low strip on at most ${(100 * most).toFixed(1)}% of the picture, glass included, and nothing above it`);
+    ok(true, `opening line and place: one strip at the top on at most ${(100 * most).toFixed(1)}% of the picture, glass included, and nothing below it`);
   }
   await assert.rejects(makeStyledOverlay({ layout: "nope", phase: "main" }));
   ok(true, "an unknown layout is an error, not a blank overlay");

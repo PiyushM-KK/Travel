@@ -21,6 +21,7 @@
 <script src="glass.js?v=1"></script>
 <script src="theme.js?v=3"></script>
 <script src="offers-data.js"></script>
+<script src="card-pictures.js?v=1"></script>
 <script src="fest.js"></script>
 <script src="./support.js"></script>
 </head>
@@ -277,7 +278,7 @@ class Component extends DCLogic {
       })),
       collections: collections.map((c) => ({ ...c,
         region: this.tr(c, 'region'), note: this.tr(c, 'note'),
-        packages: c.packages.map((p) => ({ ...p, name: this.tr(p, 'name'), route: this.tr(p, 'route'), tag: this.tr(p, 'tag'), price4: p.price4 || '', price5: p.price5 || '', hasTiers: !!(p.price4 || p.price5), hasPrice4: !!p.price4, hasPrice5: !!p.price5, hasBoth: !!(p.price4 && p.price5) })) })),
+        packages: c.packages.map((p) => ({ ...p, img: window.SkyCards ? window.SkyCards.src(p.img) : p.img, name: this.tr(p, 'name'), route: this.tr(p, 'route'), tag: this.tr(p, 'tag'), price4: p.price4 || '', price5: p.price5 || '', hasTiers: !!(p.price4 || p.price5), hasPrice4: !!p.price4, hasPrice5: !!p.price5, hasBoth: !!(p.price4 && p.price5) })) })),
     };
   }
 }

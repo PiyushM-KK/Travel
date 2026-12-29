@@ -21,6 +21,7 @@
 <script src="glass.js?v=1"></script>
 <script src="theme.js?v=3"></script>
 <script src="offers-data.js"></script>
+<script src="card-pictures.js?v=1"></script>
 <script src="fest.js"></script>
 <script src="./support.js"></script>
 </head>
@@ -197,7 +198,7 @@ class Component extends DCLogic {
   componentDidUpdate() { this.applyLang(); }
 
   renderVals() {
-    const bg = (img) => ({ position: 'absolute', inset: 0, backgroundColor: 'var(--sky-line,#dce6f2)', backgroundImage: 'url("' + img + '")', backgroundSize: 'cover', backgroundPosition: 'center' });
+    const bg = (img) => ({ position: 'absolute', inset: 0, backgroundColor: 'var(--sky-line,#dce6f2)', backgroundImage: window.SkyCards ? window.SkyCards.bg(img) : 'url("' + img + '")', backgroundSize: 'cover', backgroundPosition: 'center' });
     const packages = [
       { id: 't-thai', slug: 'thailand', name: 'Thailand Explorer', name_hi: 'थाईलैंड एक्सप्लोरर', name_gu: 'થાઇલેન્ડ એક્સપ્લોરર', route: 'Bangkok · Pattaya · Phuket · Krabi', route_hi: 'बैंकॉक · पटाया · फुकेत · क्राबी', route_gu: 'બેંગકોક · પટાયા · ફૂકેત · ક્રાબી', duration: '6N / 7D', tag: 'Bestseller', tag_hi: 'बेस्टसेलर', tag_gu: 'બેસ્ટસેલર', price: '₹42,000', img: 'images/dest-thailand.jpg' },
       { id: 't-bali', slug: 'bali', name: 'Bali 7 Nights with Flights', name_hi: 'बाली 7 रातें, फ़्लाइट सहित', name_gu: 'બાલી 7 રાત, ફ્લાઇટ સાથે', route: 'From Ahmedabad · Kuta · Ubud · Uluwatu · Tanah Lot', route_hi: 'अहमदाबाद से · कुटा · उबुद · उलुवातु · तनाह लॉट', route_gu: 'અમદાવાદથી · કુટા · ઉબુદ · ઉલુવાતુ · તનાહ લોટ', duration: '7N / 8D', tag: 'Flights included', tag_hi: 'फ़्लाइट सहित', tag_gu: 'ફ્લાઇટ સાથે', price: '₹70,200', href: 'Package.dc.html?pkg=bali', img: 'images/dest-bali.jpg' },

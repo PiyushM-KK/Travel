@@ -48,3 +48,13 @@ asked that a local person hears each one first. After that yes: download the fil
 | goa | 2b231c54-362c-4341-b6ca-fed075f811c6 | -14.0 |
 | assam | af43c57c-30ec-4fca-9a74-6e9f3f562aad | -20.4 |
 | kashmir | c922b753-a0f4-4b6c-9906-f9fcbff38f95 | -16.6 |
+
+### Folk songs (2026-12-29) - sung, beside the 11 instrumentals above, which the owner keeps
+The owner asked for folk songs per region, Kumaon first as a sample. Made the same way, 4.36 credits, NOT for a public
+Reel until the owner and a Kumaoni speaker clear the words and tune.
+
+| Region | Form | Higgsfield job | Level as made (LUFS) |
+|---|---|---|---|
+| kumaon | new jhoda (call and answer, hurka drum), our own words | c21d17ba-03fc-459d-8f3f-1fd5096d43e8 | -12.9 |
+
+Known songs with named composers stay out, e.g. Bedu Pako Baro Masa (Mohan Upreti, B. M. Shah, Brijendra Lal Shah).

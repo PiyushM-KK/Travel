@@ -100,7 +100,7 @@
   <section style="position:relative;overflow:hidden;color:#fff">
     <div style="{{ d.heroBg }}"></div>
     <div style="position:absolute;inset:0;z-index:1;background:linear-gradient(180deg, rgba(6,28,60,.28) 0%, rgba(6,28,60,.35) 55%, rgba(6,28,60,.80) 100%)"></div>
-    <sc-if value="{{ d.aiLabel }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:14px;right:14px;z-index:2;font-size:11px;font-weight:600;line-height:1;padding:6px 10px;border-radius:999px;color:#fff;background:rgba(10,14,22,.66)">{{ d.aiLabel }}</span></sc-if>
+    <sc-if value="{{ d.aiLabel }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:14px;right:14px;z-index:2;font-size:10px;font-weight:600;line-height:1;padding:4px 7px;border-radius:999px;color:#fff;background:rgba(10,14,22,.66)">{{ d.aiLabel }}</span></sc-if>
     <div style="position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:70px 28px 34px">
       <div style="font-size:13px;font-weight:600;color:rgba(255,255,255,.85);margin-bottom:14px"><a href="index.html" style="color:#fff" data-en="Home" data-hi="होम" data-gu="હોમ">Home</a> &nbsp;/&nbsp; <a href="{{ d.listHref }}" style="color:#fff">{{ d.regionLabel }}</a> &nbsp;/&nbsp; {{ d.name }}</div>
       <span style="display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(6px);color:#fff;font-weight:700;font-size:12px;letter-spacing:.04em;text-transform:uppercase;padding:6px 12px;border-radius:999px">{{ d.regionLabel }}</span>
@@ -327,7 +327,7 @@ class Component extends DCLogic {
         visaNote: this.tr(d0, 'visaNote'),
         fromNote: this.tr(d0, 'fromNote'),
         hasFromNote: !!d0.fromNote,
-        aiLabel: d0.ai ? this.tr({ l: 'Illustrative · AI-generated', l_hi: 'AI से बना चित्र', l_gu: 'AI ચિત્ર' }, 'l') : '',
+        aiLabel: d0.ai ? this.tr({ l: 'AI image', l_hi: 'AI चित्र', l_gu: 'AI ચિત્ર' }, 'l') : '',
         ...offer,
         hasPlaceImgs: !!(d0.placeImgs && d0.placeImgs.length),
         regionLabel,

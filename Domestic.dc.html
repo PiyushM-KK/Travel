@@ -132,7 +132,7 @@
             <a href="Package.dc.html?pkg={{ p.slug }}" class="tcard sky-glass" style="display:block;border:1px solid var(--sky-line,#EAEFF3);border-radius:20px;overflow:hidden;background:var(--sky-card,#fff);box-shadow:0 12px 28px -22px rgba(7,59,102,.5)">
               <div style="position:relative;height:188px">
                 <image-slot id="{{ p.id }}" src="{{ p.img }}" style="position:absolute;inset:0;width:100%;height:100%;display:block" shape="rect" placeholder="{{ p.name }}"></image-slot>
-                <sc-if value="{{ p.ai }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;bottom:12px;right:12px;font-size:11px;font-weight:600;line-height:1;padding:6px 10px;border-radius:999px;color:#fff;background:rgba(10,14,22,.66)">{{ p.ai }}</span></sc-if>
+                <sc-if value="{{ p.ai }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;bottom:12px;right:12px;font-size:10px;font-weight:600;line-height:1;padding:4px 7px;border-radius:999px;color:#fff;background:rgba(10,14,22,.66)">{{ p.ai }}</span></sc-if>
                 <span style="position:absolute;top:12px;left:12px;background:var(--sky-glass,rgba(255,255,255,.92));backdrop-filter:blur(4px);color:var(--sky-link,#0A6FB8);font-weight:700;font-size:11.5px;padding:5px 11px;border-radius:999px">{{ p.duration }}</span>
                 <span style="position:absolute;top:12px;right:12px;background:rgba(11,36,64,.78);color:#fff;font-weight:700;font-size:11px;padding:5px 10px;border-radius:999px">{{ p.tag }}</span>
               </div>
@@ -279,7 +279,7 @@ class Component extends DCLogic {
       })),
       collections: collections.map((c) => ({ ...c,
         region: this.tr(c, 'region'), note: this.tr(c, 'note'),
-        packages: c.packages.map((p) => ({ ...p, ai: p.ai ? this.tr({ l: 'Illustrative · AI-generated', l_hi: 'AI से बना चित्र', l_gu: 'AI ચિત્ર' }, 'l') : '', img: window.SkyCards ? window.SkyCards.src(p.img) : p.img, name: this.tr(p, 'name'), route: this.tr(p, 'route'), tag: this.tr(p, 'tag'), price4: p.price4 || '', price5: p.price5 || '', hasTiers: !!(p.price4 || p.price5), hasPrice4: !!p.price4, hasPrice5: !!p.price5, hasBoth: !!(p.price4 && p.price5) })) })),
+        packages: c.packages.map((p) => ({ ...p, ai: p.ai ? this.tr({ l: 'AI image', l_hi: 'AI चित्र', l_gu: 'AI ચિત્ર' }, 'l') : '', img: window.SkyCards ? window.SkyCards.src(p.img) : p.img, name: this.tr(p, 'name'), route: this.tr(p, 'route'), tag: this.tr(p, 'tag'), price4: p.price4 || '', price5: p.price5 || '', hasTiers: !!(p.price4 || p.price5), hasPrice4: !!p.price4, hasPrice5: !!p.price5, hasBoth: !!(p.price4 && p.price5) })) })),
     };
   }
 }

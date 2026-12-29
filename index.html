@@ -541,6 +541,7 @@
         <sc-if value="{{ d.hasSpots }}" hint-placeholder-val="{{ false }}">
           <span class="sky-cyc-label" style="position: absolute; top: 14px; left: 14px; z-index: 2; background: rgba(20,30,48,.35); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.22); color: rgba(255,255,255,.92); font-weight: 600; font-size: 12px; letter-spacing: .02em; padding: 5px 13px; border-radius: 999px; transition: opacity 1s ease">{{ d.spot0 }}</span>
         </sc-if>
+        <sc-if value="{{ d.ai }}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 10px; right: 10px; z-index: 2; font-size: 11px; font-weight: 600; line-height: 1; padding: 6px 10px; border-radius: 999px; color: #fff; background: rgba(10,14,22,.66)">{{ d.ai }}</span></sc-if>
         <div style="position: relative; z-index: 2; padding: 20px; width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px">
           <div>
             <div style="font-weight: 700; font-size: 16px; color: #fff">{{ d.name }}</div>
@@ -738,7 +739,7 @@ class Component extends DCLogic {
     destFilter: 'all',
     destinations: [
       { id: 'raj', slug: 'rajasthan', name: 'Rajasthan', name_hi: 'राजस्थान', name_gu: 'રાજસ્થાન', duration: '4-7 days', price: '₹18,000', tags: ['heritage'], img: 'images/dest-rajasthan.jpg' },
-      { id: 'him', slug: 'himachal', name: 'Himachal Pradesh', name_hi: 'हिमाचल प्रदेश', name_gu: 'હિમાચલ પ્રદેશ', duration: '5-7 days', price: '₹9,990', tags: ['mountains'], img: 'images/dest-himachal.jpg' },
+      { id: 'him', slug: 'himachal', name: 'Himachal Pradesh', name_hi: 'हिमाचल प्रदेश', name_gu: 'હિમાચલ પ્રદેશ', duration: '5-7 days', price: '₹9,990', tags: ['mountains'], img: 'images/dest-himachal-4k.webp', small: 'images/dest-himachal-4k-small.jpg', ai: true }   /* small: shows first, while the 4K picture loads */,
       { id: 'kash', slug: 'kashmir', name: 'Kashmir', name_hi: 'कश्मीर', name_gu: 'કાશ્મીર', duration: '5-6 days', price: '₹12,900', tags: ['mountains'], img: 'images/dest-kashmir.webp' },
       { id: 'ker', slug: 'kerala', name: 'Kerala', name_hi: 'केरल', name_gu: 'કેરળ', duration: '4-5 days', price: '₹18,000', tags: ['beaches', 'wildlife'], img: 'images/dest-kerala.webp' },
       { id: 'goa', slug: 'goa', name: 'Goa', name_hi: 'गोवा', name_gu: 'ગોવા', duration: '3-5 days', price: '₹9,999', tags: ['beaches'], img: 'images/dest-goa.jpg' },
@@ -1181,12 +1182,13 @@ class Component extends DCLogic {
           href: 'Destination.dc.html?dest=' + d.slug,
           meta: metaOf(d.duration),
           hasSpots: !!(d.spots && d.spots.length),
+          ai: d.ai ? (({ hi: 'AI से बना चित्र', gu: 'AI ચિત્ર' })[lang] || 'Illustrative · AI-generated') : '',
           spot0: d.spots ? d.spots[0] : '',
           layers: (d.imgs || [d.img]).map((src, li) => ({
             style: {
               position: 'absolute', inset: 0, zIndex: 0,
               backgroundColor: 'var(--sky-line,#dce6f2)',
-              backgroundImage: 'url("' + src + '")',
+              backgroundImage: 'url("' + src + '")' + (li === 0 && d.small ? ', url("' + d.small + '")' : ''),
               backgroundSize: 'cover', backgroundPosition: 'center',
               opacity: li === 0 ? 1 : 0,
               transition: 'opacity 2.8s ease, transform .7s ease'

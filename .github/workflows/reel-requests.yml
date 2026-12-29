@@ -48,7 +48,7 @@ jobs:
         if: steps.peek.outputs.waiting == '1'
         # npm install like video-post.yml: package-lock.json lacks the optional @higgsfield/@ffmpeg-installer
         # entries, so npm ci refuses it (checked 2026-10-26)
-        run: npm install --no-audit --no-fund
+        run: npm install --ignore-scripts --no-audit --no-fund
 
       - name: Build the oldest request (held for approval)
         if: steps.peek.outputs.waiting == '1'

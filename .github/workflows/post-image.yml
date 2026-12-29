@@ -37,7 +37,7 @@ jobs:
         with:
           node-version: '20'
       - name: Install deps
-        run: npm install --no-audit --no-fund
+        run: npm install --ignore-scripts --no-audit --no-fund
       - name: Host, caption, send for approval (never publishes)
         env:
           SOCIAL_CLIENT: skyline

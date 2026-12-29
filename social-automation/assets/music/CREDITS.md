@@ -20,9 +20,14 @@ yet. It never uses another region's music.
 ## Tracks kept by address
 A track in `tracks.json` may have a `url` and a `sha256` instead of a `file`. The build fetches it before anything is
 paid for, checks it is the very file the owner approved, masters it, and HOLDS the Reel if any of that fails. It never
-swaps in other music. Higgsfield's API documentation promises files for only 7 days (docs.higgsfield.ai, read
-2026-12-29), though this account's October files still opened that day. So put the mp3 in this folder when it is at hand
-and replace `url` and `sha256` with `file`.
+swaps in other music.
+
+The addresses point at Skyline's own copy, in the storage the Reels use (`social/music/`). Higgsfield's API
+documentation promises files for only 7 days (docs.higgsfield.ai, read 2026-12-29). To keep a new track: list it with
+its Higgsfield address, run `video-post.yml` with `keep_tracks=true`, and put the printed address in the list.
+`image-host.deleteHosted` refuses that folder, so no clean-up can remove a track.
+
+`waiting.json` holds the 11 regional instrumentals: kept, NOT approved, and never read when a Reel picks its music.
 
 ## Adding a track
 1. Instrumental, 15 s or longer, with a licence that covers a client's commercial Instagram and Facebook posts, and the
@@ -39,8 +44,8 @@ the region listen before the track goes on a Reel: music models know little Indi
 
 ## Made and waiting for a local listener (2026-12-29) - NOT for a public Reel yet
 Original 30 s instrumentals, ElevenLabs Music v2.5 through the owner's Higgsfield account, 4.36 credits each. The owner
-asked that a local person hears each one first. After that yes: download the file, master it (`masterTrack`), add it to
-`tracks.json` with its region and add its row here.
+asked that a local person hears each one first. After that yes: move its entry from `waiting.json` to
+`tracks.json`, with title, source and licence, and add its row here.
 
 | Region | Higgsfield job | Level as made (LUFS) |
 |---|---|---|

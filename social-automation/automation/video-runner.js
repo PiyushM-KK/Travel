@@ -43,7 +43,7 @@ function buildCaption(scenes, ctx = {}) {
   return (
     `Explore ${list} — your India trip, planned around you ✨\n\n` +
     `Skyline Travel Planner builds custom India itineraries and plans the whole trip with you on WhatsApp — ` +
-    `hotels, sightseeing, and 24/7 support, tailored to your dates and pace.\n\n` +
+    `hotels, sightseeing, and WhatsApp support, tailored to your dates and pace.\n\n` +
     `📲 WhatsApp us to plan: ${phone}\n🌐 skylinetravelplanner.com\n\n` +
     // ctx.visualNote: a Reel of the owner's own photo is not AI footage (the guided WhatsApp intake)
     `Your Journey, Our Passion.\n${ctx.visualNote || "(Visuals are AI-generated · illustrative)"}\n\n` +

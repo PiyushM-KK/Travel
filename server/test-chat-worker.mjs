@@ -117,7 +117,7 @@ const NOTE_LINE_HI = '\n\n' + SITE_NOTE.hi, NOTE_LINE_GU = '\n\n' + SITE_NOTE.gu
 {
   const before = calls.length;
   const health = await (await worker.fetch(request('GET'), ENV)).json();
-  check('GET reports version anthropic-11', health.version === 'anthropic-11', JSON.stringify(health));
+  check('GET reports version anthropic-12', health.version === 'anthropic-12', JSON.stringify(health));
   check('GET reports model claude-sonnet-5-5', health.model === 'claude-sonnet-5-5', JSON.stringify(health));
   check('GET reports the key is present', health.ok === true && health.hasKey === true);
   check('GET reports a missing key', (await (await worker.fetch(request('GET'), {})).json()).hasKey === false);
@@ -151,7 +151,7 @@ const NOTE_LINE_HI = '\n\n' + SITE_NOTE.hi, NOTE_LINE_GU = '\n\n' + SITE_NOTE.gu
   const a1 = await sysJson(BEFORE_DEPARTURE, 'Goa?'), a2 = await sysJson(BEFORE_DEPARTURE + 20 * DAY, 'Something else entirely, in हिन्दी');
   check('caching: the system block is byte-identical across requests, times and conversations inside one offer state', a1 === a2);
   const d1 = await sysJson(DEPARTED, 'x'), d2 = await sysJson(DEPARTED + DAY, 'y'), n1 = await sysJson(AFTER_OFFER, 'x'), n2 = await sysJson(AFTER_OFFER + 5 * DAY, 'y');
-  const e1 = await sysJson(LAKS_ENDED, 'x'), e2 = await sysJson(LAKS_ENDED + 4 * DAY, 'y'), z1 = await sysJson(AFTER_ALL, 'x'), z2 = await sysJson(AFTER_ALL + 60 * DAY, 'y');
+  const e1 = await sysJson(LAKS_ENDED, 'x'), e2 = await sysJson(LAKS_ENDED + 4 * DAY, 'y'), z1 = await sysJson(AFTER_ALL, 'x'), z2 = await sysJson(AFTER_ALL + 29 * DAY, 'y'); // 28 Dec: the day before the 2027 offers start
   check('caching: it changes only at the documented cutovers (3, 9, 21 and 28 Nov IST), and is stable between them',
     d1 === d2 && n1 === n2 && e1 === e2 && z1 === z2 && new Set([a1, d1, n1, e1, z1]).size === 5);
   check('caching: 1 ms before and at the 21 Nov and 28 Nov cutovers differ',
@@ -1267,6 +1267,185 @@ async function chatSeq(userText, answers) {
   const ltMissed = [];
   for (const [q, t, want] of lateTies) { const r = (await chat(q, t)).reply; if (r !== want) ltMissed.push(t + ' => ' + r.slice(0, 90)); }
   check(`L17: ${lateTies.length} late ties ("at that rate", "similarly priced"), "both trips" and another trip's length are replaced`, ltMissed.length === 0, ltMissed.join(' | '));
+}
+
+// ---- anthropic-12: the three 2027 trips of the Offers page ---------------------------------------------------------
+{
+  const at = (d) => Date.parse(d + 'T12:00:00+05:30');
+  const NOW27 = at('2026-12-30'), FEB = at('2027-02-02'), APRIL = at('2027-04-02');
+  const group = lit(site('offers-data.js').slice(site('offers-data.js').indexOf("{ id: 'season-2027'")).replace(/^([\s\S]*?\n\s*\] \})[\s\S]*$/, '$1'));
+  const pageOffers = Object.fromEntries(group.offers.map((o) => [o.id, o]));
+  const OURS = [['kashmir-january', 'Kashmir in January'], ['beas-kashmir', 'Beas to Kashmir'], ['beas-himachal', 'Beas to Himachal & Amritsar']];
+
+  // S1: the prompt says what the page says, and only while the page says it.
+  const live = await systemAt(NOW27), feb = await systemAt(FEB), april = await systemAt(APRIL), before = await systemAt(at('2026-12-28'));
+  const norm = (t) => t.toLowerCase().replace(/ and /g, ' & ').replace(/[^a-z0-9₹&]+/g, ' ').trim();
+  for (const [id, title] of OURS) {
+    const o = pageOffers[id], l = live.split('\n').find((x) => x.startsWith(`- ${title}, `)) || '';
+    check(`S1: ${title}: the page has this offer and title`, o && o.title === title);
+    check(`S1: ${title}: nights, route and price as on the page`, l.includes(o.tag) && l.includes(o.route) && l.includes(`: ${o.price} per `), l.slice(0, 200));
+    check(`S1: ${title}: exactly one rupee figure on its line`, (l.match(/₹/g) || []).length === 1, l);
+    const missing = o.inc.filter((x) => !norm(l).includes(norm(x)));
+    check(`S1: ${title}: every included item of the page is on its line`, missing.length === 0, missing.join(' | '));
+    check(`S1: ${title}: the travel date is the page's`, norm(l).includes(norm(o.meta.split(' · ')[0])), o.meta);
+    const until = Date.parse(o.until);
+    check(`S1: ${title}: listed up to the page's end date and not after`, (await systemAt(until - 1)).includes(`- ${title}, `) && !(await systemAt(until)).includes(`- ${title}, `));
+  }
+  const jan = live.split('\n').find((x) => x.startsWith('- Kashmir in January, '));
+  check('S1: January: who the price is for and the GST line', norm(jan).includes(norm('per adult, for a group of 6 adults in 3 double rooms')) && jan.includes('5% GST extra where applicable'));
+  check('S1: the page has no fourth trip the assistant does not know (Shimla & Manali is the regular package at the same price)',
+    group.offers.length === 4 && pageOffers['shimla-manali'].price === '₹9,990' && live.includes('Shimla & Manali, 5N / 6D (Shimla · Kufri · Kullu · Solang · Manali): from ₹9,990'));
+  check('S1: nothing about them before 29 December, only the Beas trips in February, nothing from 1 April',
+    !before.includes('2027 OFFERS') && feb.includes('2027 OFFERS') && !feb.includes('₹11,900') && feb.includes('₹11,990') && !april.includes('2027 OFFERS') && !april.includes('₹11,990') && !/Beas/.test(april));
+  check('S1: the length rule is still last', live.trimEnd().endsWith('hard limit 110 words and at most two questions.'));
+
+  const JAN_EN = '(Kashmir in January: ₹11,900 per adult, for a group of 6 adults in 3 double rooms. 5% GST extra where applicable.)';
+  const Q = { jan: 'Kashmir in January, 5N / 6D, is ₹11,900 per adult for a group of 6 adults in 3 double rooms (3-star deluxe hotels); 5% GST is extra where applicable.',
+    bk: 'Beas to Kashmir, 4N / 5D, travel date 1 April 2027, is ₹12,500 per person with train tickets, hotels (3-star deluxe) and sightseeing.',
+    bh: 'Beas to Himachal & Amritsar, 4N / 5D, travel date 1 April 2027, is ₹11,990 per person with sleeper train ticket, hotels (3-star) and sightseeing.' };
+
+  // S2: right answers pass untouched (only the price note is added).
+  const good = [
+    ['Kashmir in January?', 'Our Kashmir in January trip, 5N/6D, is ₹11,900 per adult for a group of 6 adults in 3 double rooms; 5% GST is extra where applicable.'],
+    ['Kashmir in January?', 'Kashmir in January, 5N/6D: 4 nights in Srinagar and 1 in Pahalgam, ₹11,900 per adult for a group of 6 adults. GST of 5% is extra.'],
+    ['Kashmir?', 'In January, Kashmir is snowy. Our Kashmir offer for a group of 6 adults is ₹11,900 per adult, 5% GST extra.'],
+    ['Kashmir?', 'Kashmir Valley, 5N/6D (3-star), is from ₹27,800 per person, and trips to Kashmir of 5–6 days start from ₹12,900.'],
+    ['Kashmir in January for 2?', 'For Kashmir in January, regular trips to Kashmir of 5–6 days start from ₹12,900 per person. Our team can quote for 2.'],
+    ['Kashmir in January for 2?', 'The Kashmir in January offer is ₹11,900 per adult for a group of 6 adults, 5% GST extra; for smaller groups, regular trips start from ₹12,900.'],
+    ['Beas?', 'We have two trips after Beas Dera darshan, both on 1 April 2027:\n\nBeas to Kashmir, 4N/5D, ₹12,500 per person.\n\nBeas to Himachal & Amritsar, 4N/5D, ₹11,990 per person.'],
+    ['Beas?', 'Two trips from Beas on 1 April 2027:\n• Kashmir, 4N/5D: ₹12,500 per person\n• Himachal and Amritsar, 4N/5D: ₹11,990 per person'],
+    ['Beas to Kashmir?', 'Beas to Kashmir, 4N/5D, is ₹12,500 per person. It includes 3-star deluxe hotels, pure vegetarian breakfast and dinner, and Beas–Jammu and Jammu–Ahmedabad train tickets. Flights and lunch are not included.'],
+    ['Mathura?', 'Braj & Agra Yatra, 3N/4D (3-star), is from ₹12,500 per person.'],
+    ['Offers?', 'Current offers:\n• Kashmir in January, 5N/6D: ₹11,900 per adult for a group of 6 adults, 5% GST extra\n• Shimla & Manali, 5N/6D: from ₹9,990 per person (3-star)\n• Beas to Kashmir, 4N/5D: ₹12,500 per person\n• Beas to Himachal & Amritsar, 4N/5D: ₹11,990 per person'],
+  ];
+  for (const [q, t] of good) { const r = (await chat(q, t, { at: NOW27 })).reply; check('S2 passes: ' + t.slice(0, 70), r === t + NOTE_LINE, r); }
+  const goodIndic = [
+    ['जनवरी में कश्मीर?', 'Kashmir in January, 5N/6D, 6 वयस्कों के समूह के लिए ₹11,900 प्रति वयस्क है। 5% GST अलग से है।', NOTE_LINE_HI],
+    ['जनवरी में कश्मीर?', 'जनवरी में कश्मीर की यात्रा 6 वयस्कों के समूह के लिए ₹11,900 प्रति वयस्क है, जहाँ लागू हो 5% GST अलग से।', NOTE_LINE_HI],
+    ['ब्यास से कश्मीर?', 'ब्यास से कश्मीर, 4 रातें / 5 दिन, ₹12,500 प्रति व्यक्ति है, यात्रा 1 अप्रैल 2027 को है।', NOTE_LINE_HI],
+    ['ब्यास से हिमाचल?', 'ब्यास से हिमाचल और अमृतसर की यात्रा ₹11,990 प्रति व्यक्ति है।', NOTE_LINE_HI],
+    ['જાન્યુઆરીમાં કાશ્મીર?', 'જાન્યુઆરીમાં કાશ્મીર, 5 રાત / 6 દિવસ, 6 વયસ્કોના ગ્રુપ માટે ₹11,900 પ્રતિ વયસ્ક છે. 5% GST અલગથી.', NOTE_LINE_GU],
+    ['બિયાસથી કાશ્મીર?', 'બિયાસથી કાશ્મીર, 4 રાત / 5 દિવસ, ₹12,500 પ્રતિ વ્યક્તિ છે.', NOTE_LINE_GU],
+    ['બિયાસથી હિમાચલ?', 'બિયાસથી હિમાચલ અને અમૃતસર ₹11,990 પ્રતિ વ્યક્તિ છે, પ્રવાસ 1 એપ્રિલ 2027ના રોજ છે.', NOTE_LINE_GU],
+  ];
+  for (const [q, t, note] of goodIndic) { const r = (await chat(q, t, { at: NOW27 })).reply; check('S2 passes: ' + t.slice(0, 60), r === t + note, r); }
+
+  // S3: a wrong figure, or a figure of another trip, is replaced by the offer's own.
+  const wrong = [
+    ['Beas to Kashmir?', 'Beas to Kashmir is from ₹12,900 per person.', Q.bk],
+    ['Beas to Kashmir?', 'Beas to Kashmir is ₹11,990 per person.', Q.bk],
+    ['Beas to Kashmir?', 'Beas to Kashmir is ₹10,500 per person.', Q.bk],
+    ['Beas to Himachal?', 'Beas to Himachal & Amritsar is from ₹9,990 per person.', Q.bh],
+    ['Beas to Himachal?', 'After Beas, Himachal is ₹12,500 per person.', Q.bh],
+    ['Beas trips?', 'Beas to Kashmir is ₹9,999 per person.', Q.bk + ' ' + Q.bh],
+    ['Kashmir in January?', 'The Kashmir in January offer is from ₹12,500 per person.', Q.jan],
+    ['Kashmir in January?', 'The Kashmir in January offer is from ₹12,900 per person.', Q.jan],
+    ['Kashmir in January for 6 adults, total?', 'Kashmir in January for 6 adults is ₹71,400 in total.', Q.jan],
+    ['Kashmir in January 5-star?', 'Kashmir in January in 5-star hotels is ₹19,900 per adult.', Q.jan],
+    ['जनवरी में कश्मीर?', 'जनवरी में कश्मीर ₹9,900 प्रति व्यक्ति है।', Q.jan],
+    ['બિયાસથી કાશ્મીર?', 'બિયાસથી કાશ્મીર ₹11,990 પ્રતિ વ્યક્તિ છે.', Q.bk],
+  ];
+  for (const [q, t, want] of wrong) { const r = (await chat(q, t, { at: NOW27 })).reply; check('S3 replaced: ' + t.slice(0, 60), r === HONEST + ' ' + want + NOTE_LINE, r); }
+  const elsewhere = [['Goa?', 'Goa trips start from ₹11,900 per person.'], ['Kashmir?', 'Kashmir trips start from ₹11,900 per person.'], ['Kashmir Valley?', 'Kashmir Valley in January, 5N/6D, is from ₹11,900 per person.'],
+    ['Himachal?', 'Trips to Himachal start from ₹11,990 per person.'], ['Kashmir?', 'Trips to Kashmir start from ₹12,500 per person.'], ['Amritsar?', 'An Amritsar trip starts from ₹11,990 per person.'],
+    ['Kashmir?', 'Kashmir in January for 10 days is ₹11,900 per adult for a group of 6 adults, GST extra.']];
+  for (const [q, t] of elsewhere) { const r = (await chat(q, t, { at: NOW27 })).reply; check('S3 not kept for another trip: ' + t.slice(0, 60), r.startsWith(HONEST) && !r.includes('₹11,9') && !r.includes('₹12,500'), r); }
+
+  // S4: the January price never stands without its condition; the note is the page's own words in the reply's language.
+  const j = pageOffers['kashmir-january'];
+  const bare = (await chat('Kashmir in January?', 'Kashmir in January, 5N/6D, is ₹11,900 per person.', { at: NOW27 })).reply;
+  check('S4: the condition is added (English)', bare.includes(JAN_EN) && JAN_EN === `(${j.title}: ${j.price} ${j.priceNote})`, bare);
+  const bareHi = (await chat('जनवरी में कश्मीर?', 'जनवरी में कश्मीर ₹11,900 प्रति व्यक्ति है।', { at: NOW27 })).reply;
+  check('S4: the condition is added (Hindi)', bareHi.includes(`(${j.title_hi}: ${j.price} ${j.priceNote_hi})`), bareHi);
+  const bareGu = (await chat('જાન્યુઆરીમાં કાશ્મીર?', 'જાન્યુઆરીમાં કાશ્મીર ₹11,900 પ્રતિ વ્યક્તિ છે.', { at: NOW27 })).reply;
+  check('S4: the condition is added (Gujarati)', bareGu.includes(`(${j.title_gu}: ${j.price} ${j.priceNote_gu})`), bareGu);
+  const noGst = (await chat('Kashmir in January?', 'Kashmir in January is ₹11,900 per adult for a group of 6 adults.', { at: NOW27 })).reply;
+  check('S4: and when only GST is missing', noGst.includes(JAN_EN), noGst);
+
+  // S5: nothing extra is "included".
+  const EXTRA = 'not listed as included in our 2027 offers';
+  for (const t of ['Kashmir in January includes return flights and breakfast.', 'Beas to Kashmir includes lunch and dinner.', 'Kashmir in January comes with the Gulmarg Gondola.', 'Kashmir in January includes train tickets.', 'Beas to Himachal & Amritsar is lovely. Travel insurance is included.'])
+    { const r = (await chat('Included?', t, { at: NOW27 })).reply; check('S5 corrected: ' + t, r.includes(EXTRA), r); }
+  for (const t of ['Kashmir in January includes breakfast and dinner. Flights, train tickets and lunch are extra.', 'Beas to Kashmir includes train tickets, breakfast and dinner.', 'Beas to Kashmir includes breakfast and dinner, not lunch.', 'Travel insurance is not listed for Beas to Kashmir; our team will confirm.', 'Bali 7 Nights with Flights includes return flights from Ahmedabad.'])
+    { const r = (await chat('Included?', t, { at: NOW27 })).reply; check('S5 untouched: ' + t, r === t, r); }
+
+  // S7 (review round 1): follow-up questions - the conversation says which trip it is, and right answers stay.
+  const U = (content) => ({ role: 'user', content }), A = (content) => ({ role: 'assistant', content });
+  const followUps = [
+    [[U('Beas trips?'), A('We have two.')], 'and the Himachal one?', 'The Himachal & Amritsar trip is ₹11,990 per person.'],
+    [[U('Tell me about Kashmir in January'), A('It is snowy.')], 'how much?', 'The Kashmir trip is ₹11,900 per adult for a group of 6 adults, 5% GST extra.'],
+    [[U('What offers do you have?'), A('Kashmir in January, and two trips from Beas.')], 'price?', 'Himachal & Amritsar, 4N/5D, is ₹11,990 per person with sleeper train ticket.'],
+    [[], 'winter Kashmir offer?', 'Our Kashmir winter offer is ₹11,900 per adult for a group of 6 adults, 5% GST extra.'],
+    [[], 'Kashmir in January price?', 'Our Kashmir trip is ₹11,900 per adult for a group of 6 adults, 5% GST extra.'],
+    [[], 'Beas to Himachal?', 'Our Himachal trip is ₹11,990 per person with sleeper train tickets.'],
+    [[], 'January offer?', 'Kashmir Valley, 5N/6D (3-star), is from ₹27,800 per person. Our January group offer is ₹11,900 per adult for 6 adults, 5% GST extra.'],
+    [[], 'Kashmir in January?', 'Kashmir in January: ₹11,900 per adult, groups of 6, 5% GST extra.'],
+    [[], 'Shimla?', 'Shimla & Manali, 5N/6D, is from ₹9,990 per person (3-star), with 5% GST extra.'],
+  ];
+  for (const [history, q, t] of followUps) { const r = (await chat(q, t, { at: NOW27, history })).reply; check('S7 stays: ' + t.slice(0, 70), r === t + NOTE_LINE, r); }
+  const hiR = (await chat('ब्यास से हिमाचल?', 'दर्शन के बाद हिमाचल और अमृतसर की यात्रा ₹11,990 प्रति व्यक्ति है।', { at: NOW27 })).reply;
+  check('S7 stays (Hindi)', hiR === 'दर्शन के बाद हिमाचल और अमृतसर की यात्रा ₹11,990 प्रति व्यक्ति है।' + NOTE_LINE_HI, hiR);
+
+  // S8 (review round 1): GST "included", a price for a couple or a whole group, and an offer price for an unlisted place.
+  const misread = [
+    ['Kashmir in January?', 'Kashmir in January is ₹11,900 per adult for a group of 6 adults, including 5% GST.', Q.jan],
+    ['Kashmir in January?', 'Kashmir in January is ₹11,900 per person, even for 2 people. GST is included.', Q.jan],
+    ['जनवरी में कश्मीर?', 'जनवरी में कश्मीर 6 वयस्कों के लिए ₹11,900 प्रति वयस्क है, GST सहित।', Q.jan],
+    ['જાન્યુઆરીમાં કાશ્મીર?', 'જાન્યુઆરીમાં કાશ્મીર 6 વયસ્કો માટે ₹11,900 પ્રતિ વયસ્ક છે, GST સાથે.', Q.jan],
+    ['Beas to Kashmir?', 'Beas to Kashmir is ₹12,500 per person, GST included.', Q.bk],
+    ['Kashmir in January?', 'Kashmir in January is ₹11,900 for the whole group of 6 adults, GST extra.', Q.jan],
+    ['Beas to Kashmir?', 'Beas to Kashmir is ₹12,500 per couple.', Q.bk],
+    ['Beas?', 'Our Dubai trip is ₹11,990 per person.', Q.bk + ' ' + Q.bh],
+  ];
+  for (const [q, t, want] of misread) { const r = (await chat(q, t, { at: NOW27 })).reply; check('S8 replaced: ' + t.slice(0, 70), r === HONEST + ' ' + want + NOTE_LINE, r); }
+  for (const [q, t] of [['Are flights included in Beas to Kashmir?', 'Yes, flights are included.'], ['ब्यास से कश्मीर में लंच?', 'हाँ, लंच शामिल है।'], ['Beas?', 'On our Beas trip to Kashmir, flights are included.'],
+    ['Beas to Kashmir?', 'Beas to Kashmir is ₹12,500 per person with flights.'], ['Beas?', 'The Beas trips include flights.'], ['Offers?', 'Both Beas trips include lunch and insurance.'], ['Offers?', 'Our January offer includes flights.']])
+    { const r = (await chat(q, t, { at: NOW27 })).reply; check('S8 corrected: ' + t, r.includes(EXTRA), r); }
+  for (const [q, t] of [['Beas to Kashmir?', 'Beas to Kashmir me lunch aur flight included nahi hai.'], ['Beas to Kashmir?', 'Beas to Kashmir includes train tickets instead of flights.'], ['Beas to Kashmir?', 'Whether GST applies to it is not listed; our team will confirm.'],
+    ['Beas to Kashmir?', 'Please enquire early for confirmed train tickets.'], ['Flights in Beas to Kashmir?', 'No, flights are not included.'], ['Kashmir in January?', 'Goa Getaway is lovely in January too. We can help you with flights.']])
+    { const r = (await chat(q, t, { at: NOW27 })).reply; check('S8 untouched: ' + t, r === t, r); }
+  // S9 (review round 2): right answers that round 1's checks removed, and wrong months and group sizes they let through.
+  for (const [q, t] of [['Goa?', 'Goa Getaway, 4N/5D (3-star), is from ₹9,999 per person. The total price with GST is confirmed in your quote.'],
+    ['Goa?', 'Goa trips start from ₹9,999 per person. Our team will confirm the total including any GST that applies.'],
+    ['Beas to Himachal?', 'Beas to Himachal & Amritsar is ₹11,990 per person, with breakfast and dinner per day.'],
+    ['Beas?', 'Both Beas trips are for all travellers: Kashmir ₹12,500 and Himachal ₹11,990, for both on 1 April.'],
+    ['Beas to Kashmir in February?', 'Beas to Kashmir is ₹12,500 per person and travels only on 1 April 2027.'],
+    ['Agra in December?', 'Braj & Agra Yatra, 3N/4D (3-star), is from ₹12,500 per person.']])
+    { const r = (await chat(q, t, { at: NOW27 })).reply; check('S9 stays: ' + t.slice(0, 70), r === t + NOTE_LINE, r); }
+  const gstHi = (await chat('Beas to Kashmir GST?', 'क्या GST शामिल है, यह हमारी टीम बताएगी।', { at: NOW27 })).reply;
+  check('S9 stays: an open GST question (Hindi)', gstHi === 'क्या GST शामिल है, यह हमारी टीम बताएगी।', gstHi);
+  for (const [q, t] of [['Kashmir December?', 'Winter Kashmir in December is ₹11,900 per adult for 6 adults, GST extra.'], ['Himachal and Amritsar in June?', 'Himachal & Amritsar is ₹11,990 per person.'],
+    ['Beas to Kashmir?', 'Beas to Kashmir, travel date 1 May 2027, is ₹12,500 per person.'], ['Kashmir in January for 2?', 'Kashmir in January is ₹11,900 per adult for 2 adults, GST extra.'],
+    ['Kashmir in January for 2?', 'For 2 adults it is ₹11,900 each (the group rate is for 6 adults, GST extra).'], ['Kashmir in January?', 'Kashmir in January is a total of ₹11,900 for 6 adults, GST extra.']])
+    { const r = (await chat(q, t, { at: NOW27 })).reply; check('S9 replaced: ' + t.slice(0, 70), r.startsWith(HONEST), r); }
+  const march = (await chat('and Kashmir in March?', 'Kashmir is ₹11,900 per adult for a group of 6 adults, GST extra.', { at: NOW27, history: [U('Kashmir in January?'), A('It is snowy.')] })).reply;
+  check('S9 replaced: the January price for March', march.startsWith(HONEST), march);
+
+  // S10 (review round 2, bugs): ordinary answers during and after an offer chat keep their words.
+  const jan1 = [U('Kashmir in January?'), A('It is snowy.')], beas1 = [U('Beas trips?'), A('We have two.')];
+  for (const history of [[], jan1, beas1]) for (const [q, t] of [['Bill?', 'The final quote includes GST as applicable.'], ['Bill?', 'Our team will send a quote with GST details on WhatsApp.'], ['Bill?', 'We can help you with GST invoices.'],
+    ['Europe?', 'We quote Europe on request. Our team can include flights.'], ['Flights?', 'Yes, our team can help with flights, and the quote can include flights.'], ['Custom?', 'Your custom package can be planned with flights.'],
+    ['Tickets?', 'Indian Railways gives confirmed tickets only on availability.']])
+    { const r = (await chat(q, t, { at: NOW27, history })).reply; check(`S10 stays (${history.length ? history[0].content : 'no history'}): ` + t, r === t, r); }
+  const dubai = (await chat('Dubai price?', 'Our Dubai package is ₹50,000.', { at: NOW27, history: jan1 })).reply;
+  check('S10: another place after a January chat does not get the January offer', dubai === HONEST || dubai === HONEST + NOTE_LINE, dubai);
+  for (const [q, t, want] of [['ब्यास से कश्मीर?', 'ब्यास से कश्मीर ₹12,900 प्रति व्यक्ति से शुरू है।', Q.bk], ['બિયાસથી હિમાચલ?', 'બિયાસથી હિમાચલ અને અમૃતસર ₹9,990 પ્રતિ વ્યક્તિ છે.', Q.bh]])
+    { const r = (await chat(q, t, { at: NOW27 })).reply; check('S10 replaced: ' + t, r === HONEST + ' ' + want + NOTE_LINE, r); }
+
+  const tick = (await chat('Beas to Kashmir?', 'Beas to Kashmir has confirmed train tickets.', { at: NOW27 })).reply;
+  check('S8: "confirmed train tickets" gets the booking note', tick.includes('hold seats'), tick);
+  const people = (await chat('Kashmir 2 jan ka kitna?', 'Kashmir is ₹8,000 per person.', { at: NOW27 })).reply;
+  check('S8: "2 jan" is two people, not January', people.startsWith(HONEST) && !people.includes('₹11,900'), people);
+  check('S8: the first moment of the offers, to the millisecond', !(await systemAt(Date.parse('2026-12-29T00:00:00+05:30') - 1)).includes('2027 OFFERS') && (await systemAt(Date.parse('2026-12-29T00:00:00+05:30'))).includes('2027 OFFERS'));
+  check('S8: the prompt says GST is extra on Shimla & Manali, as the page does', live.includes('smaller groups pay more per person, and 5% GST is extra') && /smaller groups pay more per person\. 5% GST extra/.test(pageOffers['shimla-manali'].priceNote));
+
+  // S6: after an offer ends its price is gone for good; regular prices stay.
+  for (const [when, q, t] of [[FEB, 'Kashmir in January?', 'Kashmir in January is ₹11,900 per adult for a group of 6 adults, GST extra.'], [APRIL, 'Beas to Kashmir?', 'Beas to Kashmir is ₹12,500 per person.'], [APRIL, 'Beas to Himachal?', 'Beas to Himachal & Amritsar is ₹11,990 per person.']])
+    { const r = (await chat(q, t, { at: when })).reply; check('S6 ended: ' + t, r.startsWith(HONEST) && !/₹1[12],[59]\d0 per (?:adult|person) (?:for|with)/.test(r) && !r.includes('₹11,9') && !r.includes('₹12,500'), r); }
+  const feb1 = (await chat('Beas?', 'Beas to Kashmir, 4N/5D, is ₹12,500 per person.', { at: FEB })).reply;
+  check('S6: the Beas trips are still quoted in February', feb1 === 'Beas to Kashmir, 4N/5D, is ₹12,500 per person.' + NOTE_LINE, feb1);
+  const later = (await chat('Kashmir in January?', 'For Kashmir in January, trips of 5–6 days start from ₹12,900 per person.', { at: at('2027-12-01') })).reply;
+  check('S6: a year later "Kashmir in January" is an ordinary Kashmir trip', later === 'For Kashmir in January, trips of 5–6 days start from ₹12,900 per person.' + NOTE_LINE, later);
 }
 
 check('every fetch went to the fake Anthropic API only', calls.every((c) => c.url === ANTHROPIC), [...new Set(calls.map((c) => c.url))].join(' '));

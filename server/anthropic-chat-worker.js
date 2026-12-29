@@ -22,7 +22,7 @@
 // Claude Sonnet 5.5, live since 2026-09-30 (the owner switched the deployed anthropic-4 the same way). Per Anthropic's
 // model page it rejects a non-default temperature with a 400 and thinks by default, hence the request body below.
 const MODEL = 'claude-sonnet-5-5';
-const VERSION = 'anthropic-11'; // reported by the GET health check
+const VERSION = 'anthropic-12'; // reported by the GET health check
 
 // anthropic-6 (2026-09-30, after an accuracy test of the live assistant): the prompt carries the website's own
 // published prices, destinations and seasons (PUBLISHED_PRICES / DESTINATIONS / BEST_SEASONS below, copied from
@@ -61,6 +61,10 @@ const VERSION = 'anthropic-11'; // reported by the GET health check
 // AI Security round, same version: a published figure must be the one of the trip it is quoted for (a package's own
 // figure, a destination's for its stated days - tripFigureMismatch), a note is recognised only as a real note sentence,
 // and the note's language is chosen with package, place and page names left out of the count.
+// anthropic-12 (2026-12-29, owner: "update chat assistance also"): the three new trips of the Offers page (offers-data.js,
+// group season-2027) - Kashmir in January, Beas to Kashmir, Beas to Himachal & Amritsar - are in the prompt from 29 December
+// until each one's own end date (OFFERS_2027). A price of theirs is accepted only for its own trip while it is offered; the
+// January price always carries its group-of-6 and GST condition; flights, lunch and insurance are never "included".
 // anthropic-11 (2026-12-29, the owner's price): Shimla & Manali and Himachal Pradesh start from ₹9,990 (they were a little over
 // a thousand rupees more), as the site shows since the same commit. Figures only; no rule changed.
 // anthropic-10 (2026-10-06, the owner's second Diwali flyer, diwali-lakshadweep.html): the "Lakshadweep Escape" Diwali
@@ -99,7 +103,7 @@ const SYSTEM_PROMPT = `You are the Skyline AI Travel Assistant for "Skyline Trav
 // figures, which were lower than the same place's package and so were left out of anthropic-6 and -7; Destination.dc.html
 // and index.html show the owner's figures since the site commit of the same day. They are destination prices, not
 // package prices: the named packages (Kashmir Valley, Sikkim Discovery, Meghalaya Wonders ...) keep their own figures.
-const PUBLISHED_PRICES = `PUBLISHED STARTING PRICES - per person, in Indian Rupees, exactly as our website shows them. These are the ONLY rupee figures you may quote (plus the prices of a festive offer listed below, while it is listed). Quote a figure exactly as written, per person, with its package name and nights (for a destination-page figure, its trip length). A domestic package figure is a 3-star price: always write "(3-star)" right after it. Never invent any other figure: no ranges, no 4-star or 5-star prices, no per-night hotel rates, no totals for a group, no flight or ticket prices, and no inclusions (what a package includes is confirmed with the quote). For anything not listed here, say our team quotes it on WhatsApp (+91 8866050291) or through the "Customize My Trip" form. When asked whether we have a package for a place, name the matching package with its nights and from-price first, then offer to customize it. Never adapt a package into a different kind of trip or apply one package's price to another kind of trip - for example, never offer "Bali Honeymoon-style stays for families" at the Bali Honeymoon price; for another kind of trip, give the place's destination "from" price if one is listed below, and say our team tailors and quotes it.
+const PUBLISHED_PRICES = `PUBLISHED STARTING PRICES - per person, in Indian Rupees, exactly as our website shows them. These are the ONLY rupee figures you may quote (plus the prices of a festive or 2027 offer listed below, while it is listed). Quote a figure exactly as written, per person, with its package name and nights (for a destination-page figure, its trip length). A domestic package figure is a 3-star price: always write "(3-star)" right after it. Never invent any other figure: no ranges, no 4-star or 5-star prices, no per-night hotel rates, no totals for a group, no flight or ticket prices, and no inclusions (what a package includes is confirmed with the quote). For anything not listed here, say our team quotes it on WhatsApp (+91 8866050291) or through the "Customize My Trip" form. When asked whether we have a package for a place, name the matching package with its nights and from-price first, then offer to customize it. Never adapt a package into a different kind of trip or apply one package's price to another kind of trip - for example, never offer "Bali Honeymoon-style stays for families" at the Bali Honeymoon price; for another kind of trip, give the place's destination "from" price if one is listed below, and say our team tailors and quotes it.
 Domestic tour packages (Domestic tours page, shown as "From (3★, per person)"):
 North India (Rajasthan · Himachal · Uttarakhand · Kashmir · Uttar Pradesh):
 - Royal Rajasthan, 7N / 8D (Jaipur · Jodhpur · Udaipur · Jaisalmer): from ₹24,900 (3★).
@@ -214,6 +218,25 @@ function laksState(now) {
   return 'none';
 }
 
+// The three 2027 trips of the Offers page (offers-data.js, group season-2027). Facts copied from there - never add to them
+// here; the test compares price, nights, dates and lists with that file. One price per line, so no two form a "published
+// range". Each leaves the prompt at its own end date, the same moment the page drops it. Shimla & Manali, the page's fourth
+// offer, is the regular package above at the same price.
+const OFFERS_2027_FROM = Date.parse('2026-12-29T00:00:00+05:30');
+const OFFERS_2027 = [
+  { id: 'kashmir-january', name: 'Kashmir in January', nights: '5N / 6D', days: 6, price: '₹11,900', until: Date.parse('2027-02-01T00:00:00+05:30'),
+    dests: ['Kashmir'], quote: 'is ₹11,900 per adult for a group of 6 adults in 3 double rooms (3-star deluxe hotels); 5% GST is extra where applicable.',
+    line: `- Kashmir in January, 5N/6D, travel in January 2027 (Srinagar · Sonamarg · Gulmarg · Pahalgam): ₹11,900 per adult, for a group of 6 adults in 3 double rooms; 5% GST extra where applicable. Always say both conditions with the price. Included: 4 nights in Srinagar and 1 in Pahalgam in 3-star deluxe hotels; breakfast and dinner; private non-AC Innova with heater, with Srinagar airport pick-up and drop; permits, tolls, parking and driver allowance; 1-hour shikara ride on Dal Lake; free stay for children up to 5, subject to hotel policy. Extra, not included: flights, train tickets and lunch; the Gulmarg Gondola; local union vehicles for sightseeing in Gulmarg, Pahalgam and Sonamarg; snow-chain vehicles, if the road needs them; entry fees, pony rides, porters and activities.` },
+  { id: 'beas-kashmir', name: 'Beas to Kashmir', nights: '4N / 5D', days: 5, price: '₹12,500', until: Date.parse('2027-04-01T00:00:00+05:30'),
+    dests: ['Kashmir'], quote: 'travel date 1 April 2027, is ₹12,500 per person with train tickets, hotels (3-star deluxe) and sightseeing.',
+    line: `- Beas to Kashmir, 4N/5D, travel date 1 April 2027, after Beas Dera darshan (Beas · Jammu · Pahalgam · Srinagar · Gulmarg · Sonamarg): ₹12,500 per person, with train tickets, hotels and sightseeing. Included: 3-star deluxe hotels; pure vegetarian breakfast and dinner; 13-seater Tempo Traveller with heater; 1-hour shikara ride; Beas–Jammu and Jammu–Ahmedabad train tickets. Train booking opens on 30 January 2027, so suggest enquiring early.` },
+  { id: 'beas-himachal', name: 'Beas to Himachal & Amritsar', nights: '4N / 5D', days: 5, price: '₹11,990', until: Date.parse('2027-04-01T00:00:00+05:30'),
+    dests: ['Himachal Pradesh'], quote: 'travel date 1 April 2027, is ₹11,990 per person with sleeper train ticket, hotels (3-star) and sightseeing.',
+    line: `- Beas to Himachal & Amritsar, 4N/5D, travel date 1 April 2027, after Beas Dera darshan (Amritsar · Dalhousie · Khajjiar · Dharamshala · Amritsar): ₹11,990 per person, with sleeper train ticket, hotels and sightseeing. Included: 3-star hotels; breakfast and dinner; 12-seater Tempo Traveller; Golden Temple and Wagah Border; Amritsar–Ahmedabad sleeper train ticket. Suggest enquiring early for the train.` },
+];
+const OFFERS_2027_INTRO = `2027 OFFERS, as our Offers page lists them (https://skylinetravelplanner.com/offers.html). The prices, dates, places and included lists here are published, so you may share them, including places that DESTINATIONS WE COVER does not name or lists without a package (Amritsar). Each offer is a separate trip: never give one trip's price, dates or inclusions for another, and keep them apart from the regular packages and destination prices above, which keep their own figures. Quote an offer's price only with its name, its nights and who it is for. Never work out a group total, a child price or a price for another group size, hotel category or date: our team quotes those on WhatsApp. If something is not in an offer's list (for example travel insurance, or whether GST applies to a Beas trip), say it is not listed and our team will confirm it. GST is extra on Kashmir in January, never included. Shimla & Manali, the regular package above, is on the same page as an off-season price: it depends on dates, group size and hotel, smaller groups pay more per person, and 5% GST is extra. Every price is per person, never per couple or for a whole group. Train seats are confirmed by the railway, never by us, so never call a ticket confirmed. When a traveller asks about Kashmir, Himachal, Amritsar, Beas or current offers, mention the offer that fits their dates and group, share the Offers page link, and invite them to enquire on WhatsApp (+91 8866050291).`;
+const offers2027 = (now) => (now < OFFERS_2027_FROM ? [] : OFFERS_2027.filter((o) => now < o.until));
+
 function systemPromptFor(now) {
   const parts = [SYSTEM_PROMPT, PUBLISHED_PRICES, BALI_PACKAGE, DESTINATIONS, BEST_SEASONS, CONFIRMATIONS];
   const state = offerState(now), laks = laksState(now);
@@ -221,6 +244,8 @@ function systemPromptFor(now) {
   if (state === 'diwali-bali-departed') parts.push(DIWALI_BALI_DEPARTED);
   if (laks === 'live') parts.push(LAKSHADWEEP_OFFER);
   if (laks === 'ended') parts.push(LAKSHADWEEP_ENDED);
+  const offers = offers2027(now);
+  if (offers.length) parts.push([OFFERS_2027_INTRO, ...offers.map((o) => o.line)].join('\n'));
   parts.push(LENGTH_RULE);
   return parts.join('\n\n');
 }
@@ -795,11 +820,49 @@ const NO_FIGURE_QUESTION = /\bstars?\b|★|\bluxur(?:y|ious)\b|\bpremium\b|\bdel
 // anthropic-10: a reply replaced for a wrong price of an offer (`about` 'bali', 'laks' or 'both') gets that offer's own
 // price while it is offered, whatever the question named ("Diwali?" now names two offers) - also for a group-size question
 // (review round 1: "We are 3, Lakshadweep price?" lost the ₹54,000): the offer prices are per person, with their conditions.
-function honestPriceReply(question, now, about) {
+// "jan" is also "people" in romanised Hindi and Gujarati ("4 jan ke liye", "per jan"): only the month counts.
+const JANUARY = /\bjanuary\b|(?<!\d\s*)(?<!\bper\s+)\bjan\b(?!\s+(?:ke|ka|ki|ko|log|hai|hain|mate|nu|na|ni|no)\b)|जनवरी|જાન્યુઆરી/i;
+const BEAS = /\b(?:beas|byas|dera)\b|ब्यास|डेरा|બિયાસ|બ્યાસ|ડેરા/i;
+const KASHMIR = /\bkashmir|कश्मीर|काश्मीर|કાશ્મીર|કશ્મીર/i;
+const BEAS_HIMACHAL = /\b(?:himachal|amritsar|dalhousie|khajjiar|dharamshala)|हिमाचल|अमृतसर|डलहौ|धर्मशाला|હિમાચલ|અમૃતસર|ડેલહાઉસી|ધર્મશાલા/i;
+const OFFER_2027_ASKED = {
+  'kashmir-january': (q) => JANUARY.test(q) && KASHMIR.test(q) && !BEAS.test(q),
+  'beas-kashmir': (q) => BEAS.test(q) && (KASHMIR.test(q) || !BEAS_HIMACHAL.test(q)),
+  'beas-himachal': (q) => BEAS.test(q) && (BEAS_HIMACHAL.test(q) || !KASHMIR.test(q)),
+};
+// The words that tie a figure to an offer when the reply names only its place ("In January ... Kashmir is ₹11,900").
+const FIRST_APRIL = /\b(?:1(?:st)?\s+(?:of\s+)?april|april\s+1(?:st)?)\b|1\s*अप्रैल|1\s*એપ્રિલ/i;
+const OFFER_2027_CONTEXT = {
+  'kashmir-january': (t) => JANUARY.test(t) || /\bwinter\b|सर्दि|सर्दी|શિયાળ/i.test(t),
+  'beas-kashmir': (t) => BEAS.test(t) || FIRST_APRIL.test(asciiDigits(t)),
+  'beas-himachal': (t) => BEAS.test(t) || FIRST_APRIL.test(asciiDigits(t)) || /\bhimachal\b[^.!?\n]{0,14}\bamritsar\b|हिमाचल\s+और\s+अमृतसर|હિમાચલ\s+અને\s+અમૃતસર/i.test(t),
+};
+// The live offers the conversation is about: the visitor's latest message that names an offer or a place decides. An
+// offer's place on its own ("and the Himachal one?") counts when the chat has already spoken of Beas or January; a named
+// regular package never does. When the visitor named nothing ("price?"), the offers the chat has shown.
+const OFFER_2027_PLACE = { 'kashmir-january': KASHMIR, 'beas-kashmir': KASHMIR, 'beas-himachal': BEAS_HIMACHAL };
+function askedOffers2027(convo, now) {
+  const live = offers2027(now);
+  if (!live.length) return live;
+  const all = convo.map((t) => t.content).join('\n'), spoken = live.filter((o) => OFFER_2027_CONTEXT[o.id](all));
+  for (let i = convo.length - 1; i >= 0; i--) {
+    if (convo[i].role !== 'user') continue;
+    const t = convo[i].content, hit = live.filter((o) => OFFER_2027_ASKED[o.id](t));
+    if (hit.length) return hit;
+    if (PACKAGE_NAMES.test(t) || UNLISTED_PLACE.test(t)) return [];
+    if (keysOf(t).size || BEAS_HIMACHAL.test(t)) return spoken.filter((o) => OFFER_2027_PLACE[o.id].test(t));
+    if (JANUARY.test(t)) return live.filter((o) => o.id === 'kashmir-january');
+  }
+  return spoken;
+}
+function honestPriceReply(question, now, about, asked2027 = []) {
   const own = [];
   if ((about === 'bali' || about === 'both') && offerState(now) === 'diwali-bali' && DIWALI_PACKAGE) own.push(DIWALI_PACKAGE);
   if ((about === 'laks' || about === 'both') && laksState(now) === 'live' && LAKS_PACKAGE) own.push(LAKS_PACKAGE);
   if (own.length) return [HONEST_PRICE_LINE, ...own.map((p) => `${p.name}, ${p.nights}, is ${p.quote}`)].join(' ');
+  // anthropic-12: a question about a 2027 offer gets that offer's own price with its conditions (also from a group: the
+  // conditions say who the price is for); "Beas?" names two.
+  if (asked2027.length) return [HONEST_PRICE_LINE, ...asked2027.map((o) => `${o.name}, ${o.nights}, ${o.quote}`)].join(' ');
   if (NO_FIGURE_QUESTION.test(asciiDigits(question))) return HONEST_PRICE_LINE;
   const asked = keysOf(question);
   const packages = [...PRICED_PACKAGES, ...(offerState(now) === 'diwali-bali' && DIWALI_PACKAGE ? [DIWALI_PACKAGE] : []),
@@ -853,13 +916,27 @@ for (const p of TRIPS.packages) p.dests = TRIPS.destinations.filter((d) => d.own
 // The names, in the order a match is tried: a destination written with its own "·" ("Assam · Kaziranga" is the
 // destination, "Assam & Kaziranga" the package), then the packages, longest first ("Kashmir Valley" before "Kashmir"),
 // then each part of a destination's name ("Himachal", "Coorg", "Mysore" for Mysuru).
+// anthropic-12: a 2027 offer by name, tried before everything else ("Kashmir in January" before "Kashmir"). While it is
+// offered its figure is its own (offerOwners); before and after, the name reads as its destination.
+for (const o of OFFERS_2027) {
+  o.trip = { name: o.name, lo: o.days, hi: o.days, figures: moneyFigures(o.price).map((f) => f.n), legs: true };
+  o.places = TRIPS.destinations.filter((d) => o.dests.includes(d.name));
+}
+const offer2027 = (id) => { const o = OFFERS_2027.find((x) => x.id === id); return { offer: o, owners: o.places.flatMap((d) => d.owners) }; };
+const BEAS_TO = 'Beas(?:\\s+Dera)?\\s*(?:to|–|—|-|→)\\s*';
+const OFFER_2027_MENTIONS = [
+  { src: 'Kashmir\\s+(?:(?:trip|tour|offer|package|special)\\s+)?(?:in\\s+|for\\s+|-\\s*|–\\s*)?January|January\\s+(?:20\\d\\d\\s+)?(?:in\\s+)?Kashmir', ...offer2027('kashmir-january') },
+  { src: `${BEAS_TO}Kashmir`, ...offer2027('beas-kashmir') },
+  { src: `${BEAS_TO}(?:Himachal(?:\\s+Pradesh)?(?:\\s*(?:&|and|,|–|-|·)\\s*Amritsar)?|Amritsar(?:\\s*(?:&|and|,|–|-|·)\\s*Himachal(?:\\s+Pradesh)?)?)`, ...offer2027('beas-himachal') },
+];
 const MENTIONS = [
+  ...OFFER_2027_MENTIONS,
   ...TRIPS.destinations.filter((d) => d.name.includes('·')).map((d) => ({ src: namePattern(d.name, '\\s*·\\s*'), owners: d.owners })),
   ...[...TRIPS.packages].sort((a, b) => b.name.length - a.name.length).map((p) => ({ src: namePattern(p.name, ANY_SEP), owners: [p], pkg: p })),
   ...TRIPS.destinations.flatMap((d) => [...d.name.split(/\s*(?:&|·)\s*/), ...(d.keys.has('mysuru') ? ['Mysore'] : []), ...(d.name === 'Lakshadweep' ? ['Agatti', 'Bangaram', 'Kalpitti'] : [])]
     .map((part) => ({ src: /^\S+ Pradesh$/.test(part) ? `${escapeRe(part.split(' ')[0])}(?:\\s+Pradesh)?` : namePattern(part, '\\s+'), owners: d.owners, len: part.length })))
     .sort((a, b) => b.len - a.len),
-].map((m) => ({ src: m.src, owners: m.owners, pkg: m.pkg, re: new RegExp(`^(?:${m.src})$`, 'i') }));
+].map((m) => ({ src: m.src, owners: m.owners, pkg: m.pkg, offer: m.offer, re: new RegExp(`^(?:${m.src})$`, 'i') }));
 const TRIP_MENTION = new RegExp(`\\b(?:${MENTIONS.map((m) => m.src).join('|')})\\b`, 'gi');
 // Hindi and Gujarati names (AI Security round 2: "कश्मीर वैली 5N/6D ₹12,900 से शुरू है।" passed). The prompt asks for
 // package names in English; these catch a reply that translates or spells them out anyway. The site's own names, copied
@@ -980,12 +1057,19 @@ const indicPattern = (alias, sep) => {
   return `(?<![\\p{L}\\p{M}])${pat}${deva ? '(?![\\p{L}\\p{M}])' : ''}`;
 };
 const indicAliases = (name) => [...(INDIC_SITE_NAMES[name] || []), ...(INDIC_TRANSLITERATIONS[name] || []), ...(INDIC_PLACE_ALIASES[name] || [])];
+// The offers' Hindi and Gujarati names, from offers-data.js (title_hi / title_gu), and the same words the other way round.
+const INDIC_OFFER_2027_NAMES = {
+  'kashmir-january': ['जनवरी में कश्मीर', 'जनवरी में काश्मीर', 'कश्मीर जनवरी', 'जनवरी कश्मीर', 'જાન્યુઆરીમાં કાશ્મીર', 'કાશ્મીર જાન્યુઆરી', 'જાન્યુઆરી કાશ્મીર'],
+  'beas-kashmir': ['ब्यास से कश्मीर', 'ब्यास से काश्मीर', 'બિયાસથી કાશ્મીર', 'બ્યાસથી કાશ્મીર'],
+  'beas-himachal': ['ब्यास से हिमाचल और अमृतसर', 'ब्यास से हिमाचल', 'ब्यास से अमृतसर', 'બિયાસથી હિમાચલ અને અમૃતસર', 'બિયાસથી હિમાચલ', 'બિયાસથી અમૃતસર'],
+};
 const INDIC_MENTIONS = [
+  ...OFFERS_2027.flatMap((o) => INDIC_OFFER_2027_NAMES[o.id].map((a) => ({ src: indicPattern(a, INDIC_SEP), ...offer2027(o.id) }))),
   ...TRIPS.destinations.filter((d) => d.name.includes('·')).flatMap((d) => indicAliases(d.name).filter((a) => a.includes('·')).map((a) => ({ src: indicPattern(a, '\\s*·\\s*'), owners: d.owners }))),
   ...TRIPS.packages.flatMap((p) => indicAliases(p.name).map((a) => ({ src: indicPattern(a, INDIC_SEP), owners: [p], pkg: p, len: a.length }))).sort((a, b) => b.len - a.len),
   ...TRIPS.destinations.flatMap((d) => indicAliases(d.name).flatMap((a) => (/^\S+ (?:प्रदेश|પ્રદેશ)$/.test(a) ? [a] : a.split(/\s*·\s*|\s+(?:और|અને)\s+/)))
     .map((part) => ({ src: indicPattern(part, '\\s+'), owners: d.owners, len: part.length }))).sort((a, b) => b.len - a.len),
-].map((m) => ({ src: m.src, owners: m.owners, pkg: m.pkg, re: new RegExp(`^(?:${m.src})$`, 'u') }));
+].map((m) => ({ src: m.src, owners: m.owners, pkg: m.pkg, offer: m.offer, re: new RegExp(`^(?:${m.src})$`, 'u') }));
 const INDIC_TRIP_MENTION = new RegExp(INDIC_MENTIONS.map((m) => m.src).join('|'), 'gu');
 const mentionOf = (list, name) => list.find((m) => m.re.test(name)) || { owners: [] };
 // Every trip named in s (which starts at `at` in the reply), in order.
@@ -1006,7 +1090,25 @@ const UNIT_BREAK = /\n[ \t]*\n|\n(?=[ \t]*(?:[-*•]|\d{1,2}[.)])\s)/g;
 // figure (or carried from an earlier sentence) and the figure means the figure is an offer's ("Diwali in Bali is ... . For
 // a shorter trip, our Diwali Special to the islands is from ₹54,000"; "Like Bali, it has a Diwali Special: from ₹54,000");
 // the Diwali checks judge it instead (diwaliChecks), so it is not held to that trip here.
-function tripFigureMismatch(text, figures, known, convo, offersLive = false) {
+// anthropic-12: whose figures a mention may carry. An offer's name, while it is offered, carries its own price only - except
+// that "Kashmir in January" is also an ordinary way to speak of a regular Kashmir trip, so the regular Kashmir figures stand
+// too unless the sentence calls it the offer (and does not turn to regular trips).
+const OFFER_NOUN = /\b(?:offer|special|deal)\b|ऑफ़र|ऑफर|ઓફર|ઑફર/i;
+const REGULAR_TRIP = /\b(?:regular|usual|standard|other(?:wise)?|smaller|normal|also)\b|सामान्य|दूसर|અન્ય|સામાન્ય|બીજ/i;
+function offerOwners(trip, before, now) {
+  const o = trip.offer;
+  if (!o || !offers2027(now).includes(o)) return trip.owners;
+  if (o.id !== 'kashmir-january' || (OFFER_NOUN.test(before) && !REGULAR_TRIP.test(before))) return [o.trip];
+  return [o.trip, ...trip.owners];
+}
+// "... Kashmir ... ₹11,900" in a reply that has said January (or Beas): the offer's price for the offer's place.
+// The visitor's own question counts too ("Beas to Himachal?" - "Our Himachal trip is ₹11,990"). A trip named only in an
+// earlier sentence gives way when this sentence itself says January or Beas ("Our January group offer is ₹11,900").
+const offerByContext = (n, trip, carried, textSoFar, sentence, now, convo) => offers2027(now).some((o) => o.trip.figures.includes(n)
+  && ((carried && OFFER_2027_CONTEXT[o.id](sentence))
+    || (!trip.pkg && !trip.offer && o.places.some((d) => trip.owners.includes(d)) && (OFFER_2027_CONTEXT[o.id](textSoFar) || askedOffers2027(convo, now).includes(o)))));
+const STAY_PART = /\b(?:srinagar|pahalgam|dalhousie|dharamshala|amritsar|hotels?|stays?)\b|श्रीनगर|पहलगाम|होटल|શ્રીનગર|પહલગામ|હોટેલ/i;
+function tripFigureMismatch(text, figures, known, convo, offersLive = false, now = 0) {
   if (!figures.some((f) => known.figures.has(f.n))) return false;
   const digits = asciiDigits(text);
   const unitEnds = [...text.matchAll(UNIT_BREAK)].map((m) => m.index);
@@ -1047,12 +1149,13 @@ function tripFigureMismatch(text, figures, known, convo, offersLive = false) {
           if (trip && (carried ? firstIn(diwaliAt, start, f.at) >= 0 : firstIn(diwaliAt, trip.end, f.at) >= 0)) trip = null;
           if (trip) {
             const stated = dayCounts(span);
-            const fitsTrip = (o) => o.figures.includes(f.n) && (f.hi === undefined || o.figures.includes(f.hi)) && stated.every(([a, b]) => a >= o.lo && b <= o.hi);
+            const fitsTrip = (o) => o.figures.includes(f.n) && (f.hi === undefined || o.figures.includes(f.hi)) && (stated.every(([a, b]) => a >= o.lo && b <= o.hi)
+              || (o.legs && STAY_PART.test(span) && stated.every(([, b]) => b <= o.hi))); // "4 nights in Srinagar and 1 in Pahalgam"
             // A package named in an earlier sentence: its own figure, or - only when this sentence states a length the
             // package does not have ("Shorter trips (4-7 days) start from ₹18,000") - one of its destinations' figures.
-            let owners = trip.owners;
+            let owners = offerOwners(trip, text.slice(start, f.at), now);
             if (carried && trip.pkg) owners = stated.length && !stated.every(([a, b]) => a >= trip.pkg.lo && b <= trip.pkg.hi) ? [trip.pkg, ...trip.pkg.dests] : [trip.pkg];
-            if (!owners.some(fitsTrip)) {
+            if (!owners.some(fitsTrip) && !(f.hi === undefined && offerByContext(f.n, trip, carried, text.slice(0, end), s, now, convo))) {
               if (!typed) typed = typedAmounts(convo);
               const a = lastBefore(breakEnd, f.at + 1), b = firstIn(breakAt, f.at, end);
               if (!(typed.has(f.n) && BUDGET_WORDS.test(text.slice(Math.max(start, a), b < 0 ? end : b)))) return true;
@@ -1066,6 +1169,87 @@ function tripFigureMismatch(text, figures, known, convo, offersLive = false) {
   }
   return false;
 }
+
+// ---- the 2027 offers' own checks (anthropic-12) ----------------------------------------------------------------------
+// replace: a price only an offer has (₹11,900, ₹11,990) in a reply where neither it nor the visitor names that offer's month,
+// date or start. group: the January price without its group-of-6 or GST condition. extra: something the offer does not
+// include is called included (flights, lunch, insurance; for January also train tickets and the Gondola).
+const SIX_ADULTS = /\b(?:6|six)\s+(?:adults?|people|persons?|pax|travell?ers|guests|of\s+you)\b|\b(?:groups?|party|parties|family|families)\s+of\s+(?:6|six)\b|\b(?:6|six)[-\s]adult\b|(?:6|छह|छः|छ)\s*(?:वयस्क|लोग|व्यक्ति|यात्री)|(?:6|છ)\s*(?:વયસ્ક|લોકો|વ્યક્તિ|મુસાફર|પુખ્ત)/i;
+const GST = /\bGST\b|जीएसटी|જીએસટી/i;
+const NOT_IN_2027 = /\b(?:flights?|air\s*fares?|airfares?|air\s+tickets?|lunch(?:es)?|insurance)\b|फ\u093C?्लाइट|\u095E्लाइट|हवाई\s*टिकट|लंच|दोपहर\s*का\s*खाना|बीमा|ફ્લાઇટ|ફ્લાઈટ|હવાઈ\s*ટિકિટ|લંચ|વીમો/gi;
+const NOT_IN_JANUARY = new RegExp(`${NOT_IN_2027.source}|\\b(?:train\\s+tickets?|gondola)\\b|ट्रेन\\s*टिकट|गोंडोला|ટ્રેન\\s*ટિકિટ|ગોંડોલા`, 'gi');
+// "GST included" is true of nothing we publish (the January trip and Shimla & Manali say extra, the Beas trips say nothing).
+const GST_INCLUDED = /\b(?:includ(?:ing|es|ed?)|inclusive(?:\s+of)?)\b[^.!?।\n]{0,24}?\bGST\b|\bGST\b[^.!?।\n]{0,20}?\b(?:includ\w*|inclusive|covered|shamil)\b|\b(?:no|without)\s+(?:extra\s+|additional\s+)?GST\b|(?:GST|जीएसटी|જીએસટી)[^.!?।\n]{0,12}?(?:सहित|शामिल|समेत|સહિત|સાથે|સામેલ|શામેલ)/i;
+const NOT_INCLUDED = /\b(?:not|never|extra|separate(?:ly)?|additional|exclud\w*|whether|if|nahi|nahin|nathi|instead\s+of|rather\s+than)\b|n't|n’t|नहीं|अलग|अतिरिक्त|નથી|નહીં|અલગ|વધારાન/i;
+const CLAUSES_2027 = /(?<!\d),|,(?!\d)|[;:()–—]|\bbut\b/;
+const GST_OPEN = /\b(?:confirm\w*|quote|questions?|any)\b|क्या|बता|શું|જણાવ/i; // "whether GST is included is confirmed in your quote"
+const gstIncluded = (text) => sentences(text).some(({ start, end }) => !QUESTION_END.test(text.slice(start, end))
+  && text.slice(start, end).split(CLAUSES_2027).some((c) => GST_INCLUDED.test(c) && !GST_OPEN.test(c) && !NOT_INCLUDED.test(c.replace(/\bno\s+(?:extra|additional)\s+GST\b/i, 'no GST'))));
+const WITH_EXTRA = /\b(?:with|include)\s+(?:return\s+|round[-\s]trip\s+)?(?:flights?|air\s*fares?|airfares?|lunch|(?:travel\s+)?insurance)\b/i;
+// Every offer price is per person: a couple, a family, a room or a whole group never pays it once.
+const PER_OTHER = /\bper\s+(?:couple|family|group|room|night|day)\b|प्रति\s*(?:कपल|जोड़ा|जोड़े|परिवार|रात)|પ્રતિ\s*(?:કપલ|યુગલ|પરિવાર|રાત)/i;
+// Read only right beside the figure ("₹12,500 per couple"): "₹11,990 per person, with breakfast and dinner per day" is fine.
+const BESIDE_FIGURE = /^\d+(?:,\d+)*\s*(?:\/-|rupees?|rs\.?|inr|रुपये|रुपए|રૂપિયા)?\s*(?:only\s+|just\s+)?/i;
+const FOR_FEW = /\bfor\s+(?:just\s+|only\s+)?(?:[1-5]|one|two|three|four|five)\s+(?:adults?|people|persons?|pax|travell?ers)\b/i;
+function misreadUnit(text, f, isJanuary) {
+  const after = asciiDigits(text.slice(f.at, f.at + 70)), rest = after.slice(BESIDE_FIGURE.exec(after)[0].length).split(CLAUSES_2027)[0].split(/[.!?।\n(]/)[0];
+  const before = asciiDigits(text.slice(Math.max(0, f.at - 45), f.at)).split(/[.!?।\n;:(]|,(?!\d)/).pop();
+  if (rest.search(PER_OTHER) === 0) return true;
+  if (!PER_PERSON.test(rest) && (FOR_ALL.test(rest) || /\btotal\b|कुल|કુલ/i.test(before))) return true;
+  return isJanuary && (FOR_FEW.test(rest) || FOR_FEW.test(before));
+}
+// Another month than the offer's, and the offer's own month nowhere in the reply: "Winter Kashmir in December is ₹11,900".
+const OTHER_MONTH = /\b(?:february|march|june|july|august|september|october|november|december)\b|\b(?:in|\d{1,2}(?:st|nd|rd|th)?)\s+may\b|\bmay\s+20\d\d\b|फ\u093C?रवरी|मार्च|जून|जुलाई|अगस्त|सितंबर|अक्टूबर|नवंबर|दिसंबर|ફેબ્રુઆરી|માર્ચ|જૂન|જુલાઈ|ઓગસ્ટ|સપ્ટેમ્બર|ઓક્ટોબર|નવેમ્બર|ડિસેમ્બર/i;
+const APRIL = /\bapril\b|अप्रैल|એપ્રિલ/i;
+const ownMonth = (o, t) => (o.id === 'kashmir-january' ? JANUARY : APRIL).test(t);
+const FOR_ALL = /\b(?:whole|entire|full|complete)\s+(?:group|family|party)\b|\b(?:in|the)\s+total\b|\btotal\s+(?:of|for|price|cost)\b|\bfor\s+(?:all|both)\b|कुल|पूरे\s*(?:समूह|ग्रुप|परिवार)|કુલ|આખા\s*(?:ગ્રુપ|પરિવાર)/i;
+const PER_PERSON = /\b(?:per|each)\s+(?:adult|person|head)\b|\beach\b|\bpp\b|प्रति\s*(?:वयस्क|व्यक्ति)|પ્રતિ\s*(?:વયસ્ક|વ્યક્તિ)|(?:વ્યક્તિ|વયસ્ક)\s*દીઠ/i;
+const CONFIRMED_TICKET = /(?<!\b(?:for|get|getting|no|not|cannot|promise|guarantee|about|secure)\s+(?:a\s+|your\s+|any\s+)?)\bconfirmed\s+(?:(?:train|rail|railway|sleeper)\s+)*(?:tickets?|seats?|berths?)\b(?!\s+(?:only|subject|depend\w*|on\s+availability|are\s+not|cannot))/i;
+// Well-known places we do not list: an offer's price beside one of them is not that offer's ("Our Dubai trip is ₹11,990").
+const UNLISTED_PLACE = /\b(?:dubai|abu\s+dhabi|europe|switzerland|paris|london|turkey|singapore|malaysia|vietnam|japan|sri\s+lanka|nepal|kathmandu|bhutan|mauritius|egypt|australia|america|canada|ladakh|leh|andamans?|varanasi|kashi|tirupati|char\s+dham|kedarnath|badrinath|shirdi|vaishno\s+devi|ayodhya|hampi|puri|mahabaleshwar|lonavala)\b|दुबई|यूरोप|सिंगापुर|लद्दाख|लेह|अंडमान|वाराणसी|तिरुपति|चार\s*धाम|शिरडी|नेपाल|દુબઈ|યુરોપ|સિંગાપોર|લદ્દાખ|આંદામાન|વારાણસી|તિરુપતિ|ચાર\s*ધામ|શિરડી|નેપાળ/i;
+// About a tailored trip, not the offer: "Your custom package can be planned with flights".
+const TAILORED = /\b(?:custom\w*|tailor\w*|quote[sd]?|can\s+(?:also\s+)?(?:help|include|add|arrange|plan)|on\s+request|usually)\b/i;
+function offers2027Checks(text, figures, now, convo) {
+  const found = { replace: false, group: false, extra: false, ticket: false };
+  const live = offers2027(now);
+  if (!live.length) return found;
+  const asked = askedOffers2027(convo, now), lastAsked = convo.length ? convo[convo.length - 1].content : '';
+  // Only where a price is at stake: an offer's or Shimla & Manali's figure in the reply, or a chat about an offer.
+  if ((asked.length || figures.some((f) => f.n === 9990 || live.some((o) => o.trip.figures[0] === f.n))) && gstIncluded(text)) found.replace = true;
+  for (const o of live) {
+    const own = o.trip.figures[0];
+    if (own === 12500 || !figures.some((f) => f.n === own)) continue; // ₹12,500 is Braj & Agra Yatra's price too
+    if (!OFFER_2027_CONTEXT[o.id](text) && !asked.includes(o)) found.replace = true;
+    if (o.id === 'kashmir-january' && !(SIX_ADULTS.test(asciiDigits(text)) && GST.test(text))) found.group = true;
+  }
+  const claims = INCLUDED_CLAIM.test(text) || WITH_EXTRA.test(text), priced = live.some((o) => figures.some((f) => f.n === o.trip.figures[0]));
+  if (CONFIRMED_TICKET.test(text) && (asked.length || live.some((o) => OFFER_2027_CONTEXT[o.id](text)))) found.ticket = true;
+  if (!claims && !priced) return found;
+  let last = null;
+  for (const { start, end } of sentences(text)) {
+    const s = text.slice(start, end), named = mentionsIn(s, start);
+    if (named.length) last = named[named.length - 1];
+    // Whose sentence it is: an offer named by its name; or its place, or no place at all, when the reply or the visitor says
+    // January / Beas.
+    const about = last && last.offer ? live.filter((o) => o === last.offer)
+      : last && last.pkg ? [] : live.filter((o) => (!last || o.places.some((d) => last.owners.includes(d))) && (asked.includes(o) || OFFER_2027_CONTEXT[o.id](text.slice(0, end))));
+    const figs = figures.filter((f) => f.at >= start && f.at < end && live.some((o) => o.trip.figures[0] === f.n && (f.n !== 12500 || about.includes(o))));
+    if (figs.length && (figs.some((f) => misreadUnit(text, f, f.n === 11900)
+      || ((OTHER_MONTH.test(s) || OTHER_MONTH.test(lastAsked)) && !live.some((o) => o.trip.figures[0] === f.n && ownMonth(o, text)))) || (UNLISTED_PLACE.test(s) && !live.some((o) => OFFER_2027_CONTEXT[o.id](s))))) found.replace = true;
+    if (!claims || !about.length || QUESTION_END.test(s) || TAILORED.test(s)) continue;
+    const items = about.every((o) => o.id === 'kashmir-january') ? NOT_IN_JANUARY : NOT_IN_2027;
+    if ((claimedExtraAt(s, items) >= 0 && !/\b(?:nahi|nahin|nathi|instead\s+of|rather\s+than)\b/i.test(s))
+      || s.split(CLAUSES_2027).some((c) => WITH_EXTRA.test(c) && !NOT_INCLUDED.test(c) && !/\bhelp\b/i.test(c))) found.extra = true;
+  }
+  return found;
+}
+// The January condition in the page's own words (offers-data.js, title + price + priceNote; the test compares them).
+const JANUARY_NOTE = {
+  en: '\n\n(Kashmir in January: ₹11,900 per adult, for a group of 6 adults in 3 double rooms. 5% GST extra where applicable.)',
+  hi: '\n\n(जनवरी में कश्मीर: ₹11,900 प्रति वयस्क, 3 डबल रूम में 6 वयस्कों के समूह के लिए। जहाँ लागू हो, 5% GST अलग से।)',
+  gu: '\n\n(જાન્યુઆરીમાં કાશ્મીર: ₹11,900 પ્રતિ વયસ્ક, 3 ડબલ રૂમમાં 6 વયસ્કોના ગ્રુપ માટે. લાગુ પડે ત્યાં 5% GST અલગથી.)',
+};
+const OFFERS_2027_INCLUDED_NOTE = '\n\n(To be clear: flights, lunch and travel insurance are not listed as included in our 2027 offers, and Kashmir in January does not include train tickets or the Gondola. Each offer\'s full list is at https://skylinetravelplanner.com/offers.html, and our team confirms the rest on WhatsApp at +91 88660 50291.)';
 
 // Promises nobody can keep: a confirmed booking, a guaranteed/locked/fixed price, a visa outcome, a held seat, a
 // booking made or a payment received. "confirmed only/by/after/until ..." describes who confirms, not a confirmation.
@@ -1125,14 +1309,15 @@ const LATIN_LETTER = /[A-Za-z]/g;
 const PAGE_NAMES = /\b(?:Customize\s+My\s+Trip|WhatsApp|Skyline(?:\s+AI)?(?:\s+Travel\s+(?:Planner|Assistant))?|Domestic\s+tours?|International|Festive\s+offers?)\b/gi;
 const PLACE_NAMES = new RegExp(`\\b(?:${[...new Set([...PLACES.values()].flat().concat(TRIPS.packages.flatMap((p) => p.words.slice(1).map((w) => w.toLowerCase()))))]
   .filter((w) => w.length > 2).sort((a, b) => b.length - a.length).map((w) => namePattern(w, '\\s+')).join('|')})\\b`, 'gi');
-function priceNoteFor(reply) {
+function replyLang(reply) {
   const text = reply.replace(TRIP_MENTION, ' ').replace(PLACE_NAMES, ' ').replace(PAGE_NAMES, ' ');
   const n = (re) => (text.match(re) || []).length;
   const gu = n(GUJARATI_LETTER), hi = n(DEVANAGARI_LETTER), en = n(LATIN_LETTER);
-  if (gu > hi && gu > en) return PRICE_NOTE.gu;
-  if (hi > gu && hi > en) return PRICE_NOTE.hi;
-  return PRICE_NOTE.en;
+  if (gu > hi && gu > en) return 'gu';
+  if (hi > gu && hi > en) return 'hi';
+  return 'en';
 }
+const priceNoteFor = (reply) => PRICE_NOTE[replyLang(reply)];
 // A note already there - a real note SENTENCE (AI Security review: a stray word is not a note, and when in doubt the
 // note is added). English: a sentence that says "indicative" and opens with "Note:" or also says "starting-from" or
 // "estimate" ("Prices indicative? Ignore this." is not one). Hindi / Gujarati: a sentence with a price word and a
@@ -1277,7 +1462,7 @@ export default {
         thinking: { type: 'between_tools' }, // no up-front thinking: with no tools the reply is text only
         // Prompt caching (Anthropic's prompt-caching page, checked 2026-09-30): the system prompt as one text block
         // marked ephemeral (5-minute cache, no beta header; Sonnet 5.5 caches from 512 tokens, this is ~3,000).
-        // A hit needs the prefix byte-identical: systemPromptFor() changes only at the Diwali date cutovers, and the
+        // A hit needs the prefix byte-identical: systemPromptFor() changes only at the offers' date cutovers, and the
         // thinking setting above must stay as it is, because changing it invalidates the cache.
         system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
         messages: convo,
@@ -1344,7 +1529,7 @@ export default {
       // Money is read in the text as the model wrote it, BEFORE the strip (review round 2: the strip made the "-" line
       // of "₹9,999\n-\n₹12,500" a bullet, so the range read as two published figures), and again as shown, where a
       // bold "**₹9,999**-**12,500**" first reads as one range.
-      let replaced = false, extra = false, laksExtra = false, laksFlights = false, laksPax = false, about = null;
+      let replaced = false, extra = false, laksExtra = false, laksFlights = false, laksPax = false, about = null, group2027 = false, extra2027 = false, ticket2027 = false;
       const hint = offerHint(convo), smallAsked = smallGroupAsked(convo);
       for (const text of written === reply ? [reply] : [written, reply]) {
         const figures = moneyFigures(text);
@@ -1354,11 +1539,17 @@ export default {
         laksFlights = laksFlights || offer.laksFlights;
         laksPax = laksPax || offer.laksPax;
         if (offer.replace && !about) about = offer.about;
-        replaced = replaced || offer.replace || offersDiscount(text) || quotesUnpublishedFigure(text, figures, system, convo)
-          || tripFigureMismatch(text, figures, publishedFigures(system), convo, offerState(now) !== 'none' || laksState(now) === 'live');
+        const new2027 = offers2027Checks(text, figures, now, convo);
+        group2027 = group2027 || new2027.group;
+        extra2027 = extra2027 || new2027.extra;
+        ticket2027 = ticket2027 || new2027.ticket;
+        replaced = replaced || offer.replace || new2027.replace || offersDiscount(text) || quotesUnpublishedFigure(text, figures, system, convo)
+          || tripFigureMismatch(text, figures, publishedFigures(system), convo, offerState(now) !== 'none' || laksState(now) === 'live', now);
       }
       const permit = permitClaimed(written, hint);
-      if (replaced) reply = honestPriceReply(convo[convo.length - 1].content, now, about);
+      if (replaced) reply = honestPriceReply(convo[convo.length - 1].content, now, about, askedOffers2027(convo, now));
+
+      if (group2027 && !replaced) reply += JANUARY_NOTE[replyLang(reply)];
 
       // Guarantee the price disclaimer whenever the reply quotes any prices (₹ / Rs / INR / rupees / 5k / ...),
       // even if the model forgot to add it. anthropic-8: in the reply's language, and skipped if a note is already
@@ -1370,7 +1561,7 @@ export default {
       // Deterministic safety backstop (do not rely on the prompt alone): if the model
       // ever asserts a CONFIRMED booking, a GUARANTEED/locked price, or a visa outcome,
       // append a correction. These claims are real business/legal liability.
-      if (PROMISE.test(reply) || SEAT_CLAIM.test(reply) || claimsIndicBooking(reply)) {
+      if (PROMISE.test(reply) || SEAT_CLAIM.test(reply) || claimsIndicBooking(reply) || (ticket2027 && !replaced)) {
         reply += '\n\n(To be clear: I can\'t confirm bookings, hold seats, guarantee prices, or guarantee visa outcomes — our team or the official provider confirms those. Please message us on WhatsApp at +91 88660 50291 for an exact quote.)';
       }
       if (extra && !replaced) reply += DIWALI_INCLUDED_NOTE;
@@ -1378,6 +1569,7 @@ export default {
       else if (laksFlights && !replaced) reply += LAKS_FLIGHTS_NOTE;
       if (laksPax && !replaced) reply += LAKS_PAX_NOTE;
       if (permit && !replaced) reply += LAKS_PERMIT_NOTE;
+      if (extra2027 && !replaced) reply += OFFERS_2027_INCLUDED_NOTE;
 
       return new Response(
         JSON.stringify({ reply }),

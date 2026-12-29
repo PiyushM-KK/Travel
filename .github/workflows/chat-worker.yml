@@ -22,6 +22,7 @@ on:
       - 'server/test-chat-worker.mjs'
       - '.github/workflows/chat-worker.yml'
       - '*.html'
+      - 'offers-data.js'
   workflow_dispatch:
 
 permissions:

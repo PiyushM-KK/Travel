@@ -29,3 +29,22 @@ yet. It never uses another region's music.
 Wanted: one per region - Ladakh, Meghalaya, Rajasthan, Sikkim, Agra (Braj), Kumaon, Kerala, Himachal, Goa, Assam, Kashmir.
 The brief, what to leave out and the sources are in `MUSIC`, reel-styles.js. Where `check` is true, have someone from
 the region listen before the track goes on a Reel: music models know little Indian folk music, and locals will notice.
+
+## Made and waiting for a local listener (2026-12-29) - NOT for a public Reel yet
+Original 30 s instrumentals, ElevenLabs Music v2.5 through the owner's Higgsfield account, 4.36 credits each. The owner
+asked that a local person hears each one first. After that yes: download the file, master it (`masterTrack`), add it to
+`tracks.json` with its region and add its row here.
+
+| Region | Higgsfield job | Level as made (LUFS) |
+|---|---|---|
+| ladakh | 3e7875da-7fa0-430c-b46d-7c45c48d4f3c | -13.6 |
+| meghalaya | 0e41b2e8-4933-4fb8-b12a-9645e453ea58 | -19.0 |
+| rajasthan | 4ce26fcb-5875-4006-b3a0-ff57c5914cec | -13.9 |
+| sikkim | f1d7a753-2f2e-4e4d-be00-d22ee39e2995 | -16.2 |
+| agra | b02748b0-db0d-4048-8492-db0f87903a7c | -10.6 |
+| kumaon | 43019e2f-7527-420f-a2aa-1c9ce7df105f | -16.0 |
+| kerala | 4c4d4f74-2806-4160-8159-2814a6124e01 | -15.6 |
+| himachal | 07f5dac1-6fc6-4f6b-b4b7-f615f5224fe9 | -14.7 |
+| goa | 2b231c54-362c-4341-b6ca-fed075f811c6 | -14.0 |
+| assam | af43c57c-30ec-4fca-9a74-6e9f3f562aad | -20.4 |
+| kashmir | c922b753-a0f4-4b6c-9906-f9fcbff38f95 | -16.6 |

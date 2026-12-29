@@ -92,7 +92,7 @@ async function hasAudio(file, opts = {}) {
 async function masterTrack(inPath, outPath, opts = {}) {
   const run = opts.run || defaultRun;
   const r = await run(opts.ffmpeg || process.env.FFMPEG_PATH || "ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-i", inPath, "-vn",
-    "-af", "loudnorm=I=-14:TP=-1:LRA=11", "-ar", "48000", "-ac", "2", "-c:a", "libmp3lame", "-b:a", "192k", outPath]);
+    "-af", "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,loudnorm=I=-14:TP=-1:LRA=11", "-ar", "48000", "-ac", "2", "-c:a", "libmp3lame", "-b:a", "192k", outPath]);
   if (!opts.run && !fs.existsSync(outPath)) throw new Error("the music track could not be read" + (r && r.stderr ? ": " + String(r.stderr).slice(-200) : ""));
   return outPath;
 }

@@ -12,6 +12,7 @@ const { SCENES } = require("../automation/video-scenes");
 const { runVideoPost, stylePhases } = require("../automation/video-runner");
 const { buildOverlayFilter, brandVideoOverlay, concatClips } = require("../automation/video-branding");
 const { makeStyledOverlay, LAYOUTS, SAFE } = require("../engine/card");
+const { OBJECTS, objectSvg } = require("../engine/reel-objects");
 const { InMemoryStore } = require("../automation/store");
 
 let pass = 0;
@@ -72,8 +73,13 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
 
   // ---------- overlays ----------
   const { Jimp } = require("jimp");
-  for (const st of S.STYLES) for (const phase of ["hook", "main", "close"]) {
-    const png = await makeStyledOverlay({ layout: st.layout, phase, accent: st.accent, hook: S.hookFor(st, "Dharamshala"), headline: "Dharamshala",
+  ok(Object.keys(OBJECTS).sort().join() === Object.keys(S.MUSIC).sort().join(), "every region with its own music also has its own local object");
+  ok(Object.entries(OBJECTS).every(([k, v]) => v.name && v.note && v.source && typeof v.check === "boolean" && v.base > 0.5 && /<path|<circle|<ellipse/.test(objectSvg(k))), "every object is drawn, explained, sourced and marked if a local person should check it");
+  ok(objectSvg("kumaon") === objectSvg("kumaon", "green") && objectSvg("kumaon", "green") !== objectSvg("kumaon", "black"), "Kumaon's cap comes in green (asked for) and black");
+  assert.throws(() => objectSvg("atlantis"));
+  // Short, tall and wide objects, so each one is tried standing on each shape.
+  for (const region of ["kashmir", "rajasthan", "kerala"]) for (const st of S.STYLES) for (const phase of ["hook", "main", "close"]) {
+    const png = await makeStyledOverlay({ layout: st.layout, phase, accent: st.accent, region, hook: S.hookFor(st, "Dharamshala"), headline: "Dharamshala",
       subtitle: "Shillong · Cherrapunji · Dawki · Mawlynnong", cta: "WhatsApp us to plan", phone: "+91 88660 50291", logoPath: LOGO });
     const im = await Jimp.read(png);
     assert.ok(im.width === 1080 && im.height === 1920);
@@ -82,10 +88,15 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
     for (let y = 0; y < 1920; y += 3) for (let x = 0; x < 1080; x += 3) {
       const inside = y >= SAFE.top && y <= SAFE.bottom && x >= SAFE.side - 2 && x <= 1080 - SAFE.side + 2;
       const frame = st.layout === "postcard" && y > SAFE.bottom; // the postcard's plain cream border, no words
-      if (!inside && !frame && alpha(x, y) > 190) assert.fail(`${st.id}/${phase}: something solid at ${x},${y}`);
+      if (!inside && !frame && alpha(x, y) > 190) assert.fail(`${region}/${st.id}/${phase}: something solid at ${x},${y}`);
     }
   }
-  ok(true, "15 overlays (longest names): all words and logos stay out of the top 14%, bottom 35% and side margins");
+  ok(true, "45 overlays (longest names, three objects): all words and logos stay out of the top 14%, bottom 35% and side margins");
+  {
+    const one = (o) => makeStyledOverlay({ phase: "main", headline: "Goa", hook: "x", phone: "1", logoPath: LOGO, ...o });
+    const [a, b, plain] = [await one({ layout: "corner", region: "goa" }), await one({ layout: "corner", region: "assam" }), await one({ layout: "corner" })];
+    ok(!a.equals(b) && !a.equals(plain) && plain.length > 1000, "the object follows the region, and a place without one still gets its banner");
+  }
   await assert.rejects(makeStyledOverlay({ layout: "nope", phase: "main" }));
   ok(true, "an unknown layout is an error, not a blank overlay");
 

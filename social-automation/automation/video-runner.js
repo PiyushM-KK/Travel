@@ -14,7 +14,7 @@ const os = require("os");
 const path = require("path");
 const { pickScenes, buildVideoPrompt } = require("./video-scenes");
 const { resolveCuts, hasRealCuts, concatClips, probeDuration } = require("./video-branding");
-const { STYLE_BY_ID, DEFAULT_TRACK, pickStyle, pickTrack, buildShotPrompts, hookFor } = require("./reel-styles");
+const { STYLE_BY_ID, DEFAULT_TRACK, pickStyle, pickTrack, buildShotPrompts, hookFor, regionFor } = require("./reel-styles");
 const { allPackages, priceNum } = require("./packages");
 const { redact } = require("../engine/publish"); // secret-safe error text on the failure paths
 
@@ -250,7 +250,7 @@ async function runVideoPost(store, ctx = {}) {
           : [{ phase: "main", start: i === 0 ? 0 : cuts[i - 1], ...(i < scenes.length - 1 ? { end: cuts[i] } : {}) }];
         for (const ph of phases) {
           const png = await makeStyledOverlay({
-            layout: style.layout, phase: ph.phase, accent: style.accent, hook: hookFor(style, sc.label),
+            layout: style.layout, phase: ph.phase, accent: style.accent, region: regionFor(sc.slug), hook: hookFor(style, sc.label),
             headline: sc.label, subtitle: sc.route || routeForLabel(sc.label, pkgs),
             cta: "WhatsApp us to plan", phone: ctx.phone, handle: ctx.handle, logoPath: ctx.logoPath,
             ...(ctx.visualNote ? { credit: String(ctx.visualNote).replace(/^\(|\)$/g, "") } : {}),

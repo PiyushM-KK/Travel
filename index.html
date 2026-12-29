@@ -969,9 +969,9 @@ class Component extends DCLogic {
           card._cyc = { slug, n: layers.length, idx: 0, due: now + 2500 + (ci % 6) * 1300 }; paint(0); say(cycText(slug, 0)); return; }
         say(cycText(slug, st.idx));
         if (layers.length < 2 || calm.matches || document.hidden || document.documentElement.classList.contains('sky-paused')) return;
-        if (window.innerWidth >= 1100 && card.parentElement.classList.contains('sky-exp') && !card.hasAttribute('data-on')) return;
+        const panel = card.parentElement.classList.contains('sky-exp');   // Beyond India: a panel opens when pointed at, so pointing does not stop its pictures
         const r = card.getBoundingClientRect();
-        if (r.bottom < 0 || r.top > vh || card.matches(':hover') || document.activeElement === card || now < st.due - 3000) return;
+        if (r.bottom < 0 || r.top > vh || (!panel && window.matchMedia('(hover: hover)').matches && card.matches(':hover')) || document.activeElement === card || now < st.due - 3000) return;
         let next = (st.idx + 1) % layers.length;   // a picture that would not load is passed over for a minute
         while (next !== st.idx && now - (layers[next]._bad || 0) < 60000) next = (next + 1) % layers.length;
         if (next === st.idx) return;

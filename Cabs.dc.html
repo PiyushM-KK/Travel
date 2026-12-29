@@ -392,7 +392,7 @@ class Component extends DCLogic {
   // Fingerprints of exactly these two files: a changed copy on the CDN is refused by the browser.
   var LEAF_CSS_SRI = "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=", LEAF_JS_SRI = "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";
   var RATES = [{ id: "hatch", base: 250, km: 11 }, { id: "sedan", base: 300, km: 13 }, { id: "suv", base: 400, km: 16 }];
-  var map, pMarker, dMarker, line, pick = null, drop = null, started = false;
+  var map, pMarker, dMarker, line, pick = null, drop = null, boundEl = null, loading = false;
   var $ = function (id) { return document.getElementById(id); };
 
   function ensureLeaflet(cb) {
@@ -440,20 +440,24 @@ class Component extends DCLogic {
     });
   }
   function init() {
-    var el = $("cab-map"); if (!el || started || el._leaflet_id) return; started = true;
+    // The page can be drawn again after this has started, with a NEW empty box: the map belongs to the box on the page now.
+    var el = $("cab-map"); if (!el || el === boundEl || loading) return; loading = true;
     ensureLeaflet(function (err) {
+      loading = false; el = $("cab-map"); if (!el || el === boundEl) return; boundEl = el;
       if (err || !window.L) { el.innerHTML = '<div style="padding:20px;color:var(--sky-muted,#5c6f80);font-size:13px">Map unavailable right now — enter your route in a partner app below for a fare.</div>'; return; }
+      if (map) { try { map.remove(); } catch (e) {} } pMarker = dMarker = line = null;
       map = L.map(el, { scrollWheelZoom: false }).setView([22.9734, 78.6569], 4.6);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(map);
       map.on("click", function (e) { var pt = { lat: e.latlng.lat, lon: e.latlng.lng, label: e.latlng.lat.toFixed(3) + ", " + e.latlng.lng.toFixed(3) }; if (!pick) setMarker("pick", pt); else setMarker("drop", pt); });
       if ($("fare-pickup-set")) $("fare-pickup-set").onclick = function () { doSet("pick"); };
       if ($("fare-drop-set")) $("fare-drop-set").onclick = function () { doSet("drop"); };
-      [["fare-pickup", "pick"], ["fare-drop", "drop"]].forEach(function (p) { var i = $(p[0]); if (i) i.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doSet(p[1]); } }); });
+      [["fare-pickup", "pick"], ["fare-drop", "drop"]].forEach(function (p) { var i = $(p[0]); if (i) i.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); doSet(p[1]); } }; });
+      if (pick) setMarker("pick", pick); if (drop) setMarker("drop", drop);
       setTimeout(function () { map.invalidateSize(); }, 250);
     });
   }
-  var tries = 0, iv = setInterval(function () { if ($("cab-map")) init(); if (started || tries++ > 60) clearInterval(iv); }, 250);
-  try { new MutationObserver(function () { if ($("cab-map") && !started) init(); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+  var tries = 0, iv = setInterval(function () { init(); if (tries++ > 60) clearInterval(iv); }, 250);
+  try { new MutationObserver(function () { init(); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
 })();
 </script>
 </body>

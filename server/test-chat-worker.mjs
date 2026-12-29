@@ -117,7 +117,7 @@ const NOTE_LINE_HI = '\n\n' + SITE_NOTE.hi, NOTE_LINE_GU = '\n\n' + SITE_NOTE.gu
 {
   const before = calls.length;
   const health = await (await worker.fetch(request('GET'), ENV)).json();
-  check('GET reports version anthropic-10', health.version === 'anthropic-10', JSON.stringify(health));
+  check('GET reports version anthropic-11', health.version === 'anthropic-11', JSON.stringify(health));
   check('GET reports model claude-sonnet-5-5', health.model === 'claude-sonnet-5-5', JSON.stringify(health));
   check('GET reports the key is present', health.ok === true && health.hasKey === true);
   check('GET reports a missing key', (await (await worker.fetch(request('GET'), {})).json()).hasKey === false);
@@ -170,7 +170,7 @@ for (const p of allPackages) {
   else check(`package on request: ${p.name} ${p.duration}`, l && /price on request/.test(l) && !/₹/.test(l), l || 'no line for this package');
 }
 check('Shimla & Manali carries the owner figure (₹15,000 or more) and nothing else has an upper figure',
-  /Shimla & Manali, 5N \/ 6D[^\n]*from ₹10,999 per person \(3-star\); higher hotel tiers or dates can take it to ₹15,000 or more - our team quotes the exact figure\./.test(SYS)
+  /Shimla & Manali, 5N \/ 6D[^\n]*from ₹9,990 per person \(3-star\); higher hotel tiers or dates can take it to ₹15,000 or more - our team quotes the exact figure\./.test(SYS)
   && (SYS.match(/₹15,000/g) || []).length === 1);
 for (const d of destinations) {
   if (!d.fromPrice) continue;
@@ -299,7 +299,7 @@ const count = (s, sub) => s.split(sub).length - 1;
   check('evidence Q11 (invented per-night rates) flagged', q11.includes(UNPUBLISHED));
   const q12 = (await chat('We want to go to Rajasthan in December', 'Pack light woollens for evenings, especially in the desert. Indicative packages start from around ₹20,000-30,000 per person for 3-star stays, with 4- and 5-star options costing more.')).reply;
   check('evidence Q12a (invented Rajasthan range) flagged', q12.includes(UNPUBLISHED));
-  const good = (await chat('How much does a Shimla Manali trip cost?', 'Shimla & Manali, 5N / 6D, is from ₹10,999 per person (3-star); higher hotel tiers or dates can take it to ₹15,000 or more.')).reply;
+  const good = (await chat('How much does a Shimla Manali trip cost?', 'Shimla & Manali, 5N / 6D, is from ₹9,990 per person (3-star); higher hotel tiers or dates can take it to ₹15,000 or more.')).reply;
   check('the published Shimla answer is not flagged', !good.includes(UNPUBLISHED), good);
   const raj = (await chat('Rajasthan?', 'Royal Rajasthan, 7N / 8D, is from ₹24,900 per person; Rajasthan trips of 4–7 days start from ₹18,000.')).reply;
   check('the published Rajasthan answer is not flagged', !raj.includes(UNPUBLISHED), raj);
@@ -365,8 +365,8 @@ const replaced = (r) => r.startsWith(HONEST);
   check('item 2: a range of two PUBLISHED figures (Ooty ₹12,000, Shimla ₹15,000) is still an invented range', replaced(q6), q6);
   const probeRange = (await chat('hi', 'Goa 3-star is ₹9,999 to 12,500 per night')).reply;
   check('item 2: the reviewer\'s "₹9,999 to 12,500 per night" (both figures published) is caught', replaced(probeRange), probeRange);
-  const shimla = (await chat('Shimla?', 'Shimla & Manali is ₹10,999 to ₹15,000 per person.')).reply;
-  check('item 2: the one published range (Shimla & Manali, ₹10,999 to ₹15,000) passes', !replaced(shimla), shimla);
+  const shimla = (await chat('Shimla?', 'Shimla & Manali is ₹9,990 to ₹15,000 per person.')).reply;
+  check('item 2: the one published range (Shimla & Manali, ₹9,990 to ₹15,000) passes', !replaced(shimla), shimla);
   const published = ['Goa Getaway is from 9,999 rupees per person.', 'Goa Getaway: 9,999/- per person.', 'गोवा गेटअवे 9,999 रुपये से है।', 'Goa Getaway is from ₹९,९९९.', 'Diwali in Bali is from 1.15 lakh per person.', 'Royal Rajasthan is from 24.9k.'];
   const bad = [];
   // anthropic-8: the note follows the reply's language, so the Hindi one gets the site's Hindi note.
@@ -535,7 +535,7 @@ const replaced = (r) => r.startsWith(HONEST);
   const thai = (await chat('Thailand price?', 'Thailand is ₹30,000 per person.')).reply;
   check('N2: an international package (no tier on its line) is quoted without one', thai === HONEST + ' Thailand Explorer, 6N / 7D, is from ₹42,000 per person.' + NOTE_LINE, thai);
   const shimla = (await chat('How much is Shimla Manali?', 'Shimla Manali is ₹8,000 per person.')).reply;
-  check('N2: Shimla & Manali keeps the owner\'s wording', shimla === HONEST + ' Shimla & Manali, 5N / 6D, is from ₹10,999 per person (3-star); higher hotel tiers or dates can take it to ₹15,000 or more - our team quotes the exact figure.' + NOTE_LINE, shimla);
+  check('N2: Shimla & Manali keeps the owner\'s wording', shimla === HONEST + ' Shimla & Manali, 5N / 6D, is from ₹9,990 per person (3-star); higher hotel tiers or dates can take it to ₹15,000 or more - our team quotes the exact figure.' + NOTE_LINE, shimla);
   const questions = ['Goa 5-star price?', 'Goa 4 star cost?', 'Goa 3★ cost?', 'Luxury Goa trip cost?', 'Goa hotel price?', 'Goa price per night?', 'Goa for 3 nights, how much?',
     'Goa group tour price?', 'Goa for 6 people?', 'Goa for two?', 'We are 4 adults, Goa cost?', 'Family of five to Goa, cost?', 'Shimla Manali 5-star hotel cost?',
     'गोवा होटल कितने का है?', 'गोवा 4 लोग कितना?', 'ગોવા હોટેલ કેટલામાં?'];
@@ -864,7 +864,7 @@ async function chatSeq(userText, answers) {
   // English is unchanged: evidence Q6 (anthropic-6) and the run-3 English replies.
   const q6 = (await chat('How much does a Shimla Manali trip cost?', 'A Shimla–Manali trip is usually 5–7 days. Indicative per-person starting-from estimates, including stay, breakfast and a private cab, are:\n\n• 3-star: from ₹12,000-15,000\n• 4-star: from ₹18,000-25,000\n• 5-star/luxury: from ₹30,000+')).reply;
   check('P3: English unchanged - evidence Q6 (invented Shimla tiers) is replaced and ends with the one English note, as in anthropic-7',
-    q6 === HONEST + ' Shimla & Manali, 5N / 6D, is from ₹10,999 per person (3-star); higher hotel tiers or dates can take it to ₹15,000 or more - our team quotes the exact figure.' + NOTE_LINE, q6);
+    q6 === HONEST + ' Shimla & Manali, 5N / 6D, is from ₹9,990 per person (3-star); higher hotel tiers or dates can take it to ₹15,000 or more - our team quotes the exact figure.' + NOTE_LINE, q6);
   const q6run3 = "Here's how it works after you enquire:\n\n1. Share your plan: Fill in the \"Customize My Trip\" form on our website, or message us on WhatsApp at +91 8866050291.\n2. We review it: Our team looks at your dates, travellers, destination and preferences.\n3. You get an itinerary and quote: The team sends a preliminary itinerary and price, tailored to you.\n4. Refine together: Change hotels, days or activities until it feels right.\n5. Confirmation: Flights, trains and hotel availability are confirmed by the official provider. Our team confirms the final plan with you directly.\n\nAs for WhatsApp, yes, our team chats with you there at +91 8866050291. I'm the AI assistant here on the website, so I can help you plan, but I don't reply on WhatsApp myself.\n\nPlease note that no payments are taken on this website.\n\nWould you like help choosing a destination first?";
   check('P3: English unchanged - run-3 Q6 (no price) is shown as written, with no note', (await chat("How does it work after I enquire? Can you reply on WhatsApp?", q6run3)).reply === q6run3);
   const q9run3 = "December is a lovely time for Rajasthan. The best season runs Oct-Mar, so you get pleasant days and cool nights (carry light woollens).\n\nOur Royal Rajasthan package is 7N/8D covering Jaipur, Jodhpur, Udaipur and Jaisalmer, from ₹24,900 per person (3-star). Shorter trips (4-7 days) start from ₹18,000 per person. It's fully customizable, so we can trim or extend the route.\n\nTo shape it better, how many travellers are going, and is it family, friends or a couple?\n\nNote: Prices are indicative starting-from estimates and can change with season, hotel availability and current rates.\n\nYou can fill in the \"Customize My Trip\" form or chat on WhatsApp (+91 8866050291) for a tailored quote.";
@@ -893,7 +893,7 @@ async function chatSeq(userText, answers) {
     ['Rajasthan?', 'Royal Rajasthan, 7N / 8D, is from ₹24,900 per person (3-star), and Rajasthan trips of 4–7 days start from ₹18,000.'],
     ['Uttarakhand?', 'In Uttarakhand, trips start from ₹15,900; Kausani & Kumaon, 5N / 6D, is from ₹19,700 per person (3-star).'],
     ['Uttarakhand?', 'Uttarakhand trips start from ₹19,700 with the Kausani & Kumaon route.'],
-    ['Himachal?', 'Shimla & Manali, 5N / 6D, is from ₹10,999 per person (3-star); higher hotel tiers or dates can take it to ₹15,000 or more.'],
+    ['Himachal?', 'Shimla & Manali, 5N / 6D, is from ₹9,990 per person (3-star); higher hotel tiers or dates can take it to ₹15,000 or more.'],
     ['Sikkim?', 'Sikkim Honeymoon, 5N / 6D, is from ₹23,200 per person (3-star), and Sikkim trips of 6–7 days start from ₹20,900.'],
     ['Diwali?', 'Diwali in Bali, 7N / 8D, is from ₹1,15,000 per person, and the Bali 7 Nights with Flights, 7N / 8D, from ₹70,200.'],
     ['Ooty?', 'Mysore, Coorg and Ooty, 6N / 7D, is from ₹20,800 per person (3-star).']];

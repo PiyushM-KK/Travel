@@ -12,7 +12,7 @@
   window.__skyDiwaliPromo = true;
   var SO = window.SkyOffers;
   if (!SO) return;
-  var cur = SO.live(new Date())[0];
+  var cur = SO.live(new Date()).filter(function (x) { return x.f.promo !== false; })[0];   // promo: false = this group has no floating card
   if (!cur) return;
   var KEY = 'sky_offers_promo_' + cur.f.id;
   try { if (sessionStorage.getItem(KEY) === 'closed') return; } catch (e) {}

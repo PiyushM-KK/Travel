@@ -485,6 +485,33 @@
   </div>
 </section>
 
+<!-- ===== CURRENT OFFERS (offers-data.js: every live offer with a price; the section goes when none is live) ===== -->
+<sc-if value="{{ homeOffersOn }}" hint-placeholder-val="{{ false }}">
+<section class="sky-sec sky-sec--offers" id="offers" style="max-width: 1280px; margin: 0 auto; padding: 64px 24px 8px">
+  <div class="sky-sec-head" style="margin-bottom: 28px; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px">
+    <div>
+      <span class="sky-eyebrow" style="color: var(--sky-link,#0a5fd7); font-weight: 700; font-size: 12px; letter-spacing: .06em; text-transform: uppercase">{{ t_offers_kicker }}</span>
+      <h2 class="sky-h2" style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 42px; letter-spacing: -.02em; margin: 8px 0 0">{{ t_offers_title }}</h2>
+    </div>
+    <a href="{{ offersHref }}" style="font-weight: 700; font-size: 14px; color: var(--sky-link,#0a5fd7)">{{ t_offers_all }} →</a>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 18px">
+    <sc-for list="{{ homeOffers }}" as="o" hint-placeholder-count="0">
+      <a href="{{ o.href }}" style="display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--sky-card,#fff); border: 1px solid var(--sky-line,#e5ecf5); color: var(--sky-ink,#1a2332); text-decoration: none">
+        <img src="{{ o.img }}" alt="{{ o.alt }}" loading="lazy" style="width: 100%; aspect-ratio: 16/10; object-fit: cover; display: block" />
+        <div style="padding: 18px; display: flex; flex-direction: column; gap: 6px; flex: 1">
+          <div style="font-size: 12px; font-weight: 700; color: var(--sky-link,#0a5fd7)">{{ o.tag }}</div>
+          <div style="font-weight: 800; font-size: 18px; line-height: 1.3">{{ o.title }}</div>
+          <div style="font-size: 13px; line-height: 1.5; min-height: 39px; color: var(--sky-muted,#5a6b80)">{{ o.meta }}</div>
+          <div style="padding-top: 6px; font-weight: 800; font-size: 26px; line-height: 1.2"><span style="font-size: 13px; font-weight: 600; color: var(--sky-muted,#5a6b80)">{{ o.from }}</span>{{ o.price }}</div>
+          <div style="font-size: 13px; line-height: 1.5; color: var(--sky-ink2,#3b4a5e)">{{ o.priceNote }}</div>
+        </div>
+      </a>
+    </sc-for>
+  </div>
+</section>
+</sc-if>
+
 <!-- ===== POPULAR DESTINATIONS ===== -->
 <section class="sky-sec sky-sec--dest" style="max-width: 1280px; margin: 0 auto; padding: 64px 24px 48px">
   <div class="sky-sec-head" style="margin-bottom: 32px">
@@ -706,7 +733,7 @@ class Component extends DCLogic {
     destFilter: 'all',
     destinations: [
       { id: 'raj', slug: 'rajasthan', name: 'Rajasthan', name_hi: 'राजस्थान', name_gu: 'રાજસ્થાન', duration: '4-7 days', price: '₹18,000', tags: ['heritage'], img: 'images/dest-rajasthan.jpg' },
-      { id: 'him', slug: 'himachal', name: 'Himachal Pradesh', name_hi: 'हिमाचल प्रदेश', name_gu: 'હિમાચલ પ્રદેશ', duration: '5-7 days', price: '₹10,999', tags: ['mountains'], img: 'images/dest-himachal.avif' },
+      { id: 'him', slug: 'himachal', name: 'Himachal Pradesh', name_hi: 'हिमाचल प्रदेश', name_gu: 'હિમાચલ પ્રદેશ', duration: '5-7 days', price: '₹9,990', tags: ['mountains'], img: 'images/dest-himachal.avif' },
       { id: 'kash', slug: 'kashmir', name: 'Kashmir', name_hi: 'कश्मीर', name_gu: 'કાશ્મીર', duration: '5-6 days', price: '₹12,900', tags: ['mountains'], img: 'images/dest-kashmir.webp' },
       { id: 'ker', slug: 'kerala', name: 'Kerala', name_hi: 'केरल', name_gu: 'કેરળ', duration: '4-5 days', price: '₹18,000', tags: ['beaches', 'wildlife'], img: 'images/dest-kerala.webp' },
       { id: 'goa', slug: 'goa', name: 'Goa', name_hi: 'गोवा', name_gu: 'ગોવા', duration: '3-5 days', price: '₹9,999', tags: ['beaches'], img: 'images/dest-goa.jpg' },
@@ -895,6 +922,9 @@ class Component extends DCLogic {
         t_customize_btn: 'Customize My Trip',
         t_hero_headline: 'Discover India and the World with Skyline Travel Planner',
         t_hero_subheading: 'Explore flights, trains, buses, hotels and customized holiday packages across India, Thailand, Bali and the Maldives.',
+        t_offers_kicker: 'Current offers',
+        t_offers_title: 'Trips you can book now',
+        t_offers_all: 'See what each price covers',
         t_within_india: 'Within India',
         t_popular_destinations: 'Popular Indian destinations',
         t_f_all: 'All',
@@ -939,6 +969,9 @@ class Component extends DCLogic {
         t_customize_btn: 'मेरी यात्रा बनाएं',
         t_hero_headline: 'स्काईलाइन ट्रैवल प्लानर के साथ भारत और दुनिया की खोज करें',
         t_hero_subheading: 'भारत, थाईलैंड, बाली और मालदीव की उड़ानें, ट्रेनें, बसें, होटल और कस्टमाइज्ड पैकेज देखें।',
+        t_offers_kicker: 'अभी के ऑफ़र',
+        t_offers_title: 'इन यात्राओं की बुकिंग खुली है',
+        t_offers_all: 'देखें कि कीमत में क्या शामिल है',
         t_within_india: 'भारत में',
         t_popular_destinations: 'लोकप्रिय भारतीय गंतव्य',
         t_f_all: 'सभी',
@@ -983,6 +1016,9 @@ class Component extends DCLogic {
         t_customize_btn: 'મારી ટ્રીપ કસ્ટમાઇઝ કરો',
         t_hero_headline: 'સ્કાયલાઇન ટ્રાવેલ પ્લાનર સાથે ભારત અને વિશ્વની શોધ કરો',
         t_hero_subheading: 'ભારત, થાઈલેન્ડ, બાલી અને માલદીવ્સ માટે ફ્લાઇટ્સ, ટ્રેનો, બસો, હોટેલો અને કસ્ટમાઇઝ્ડ હોલિડે પેકેજ શોધો.',
+        t_offers_kicker: 'હાલની ઓફર્સ',
+        t_offers_title: 'આ પ્રવાસોનું બુકિંગ ચાલુ છે',
+        t_offers_all: 'કિંમતમાં શું સામેલ છે તે જુઓ',
         t_within_india: 'ભારતમાં',
         t_popular_destinations: 'લોકપ્રિય ભારતીય સ્થળો',
         t_f_all: 'બધા',
@@ -1025,6 +1061,11 @@ class Component extends DCLogic {
     const festLine = fest ? fest.line(lang) : null;
     const festCard = fest ? fest.card(lang, this.state.festSel == null ? null : this.state.festSel) : null;
 
+    // the offers section: the same list, prices and end dates as /offers
+    const homeOffers = (window.SkyOffers && window.SkyOffers.priced ? window.SkyOffers.priced() : []).map((x) => ({
+      id: x.o.id, href: 'offers.html?festival=' + x.f.id + '#' + x.o.id, img: x.o.img, alt: tr(x.o, 'alt'), tag: tr(x.o, 'tag'), title: tr(x.o, 'title'), meta: tr(x.o, 'meta'),
+      from: x.o.from ? ({ en: 'from ', hi: 'शुरुआती कीमत ', gu: 'શરૂઆતની કિંમત ' })[lang] || 'from ' : '', price: x.o.price, priceNote: tr(x.o, 'priceNote') }));
+
     const festHome = this._festHomeOn();
     const pickLang = (code) => { try { localStorage.setItem('skyline_lang', code); } catch (e) {} this.setState({ lang: code }); };
     return {
@@ -1033,6 +1074,7 @@ class Component extends DCLogic {
       fhProps: festHome ? { theme: fest.id, lang, setLang: pickLang, t, destinations: this.state.destinations, international: this.state.international,
         styles: this.state.styles, steps: this.state.steps, reasons: this.state.reasons } : {},
       offersLive: !!(offersMenu && offersMenu.festival),
+      homeOffers, homeOffersOn: homeOffers.length > 0,
       festPre: festLine ? festLine.pre : '',
       festN: festLine ? festLine.n : '',
       festNOn: !!(festLine && festLine.n),

@@ -5,10 +5,10 @@
 <script>/* open in the visitor's language (the site's skyline_lang, or ?lang=) without an English flash */
 (function(){try{var q=(location.search.match(/[?&]lang=(en|hi|gu)(?:&|$)/)||[])[1],v=q||localStorage.getItem('skyline_lang');if(v==='hi'||v==='gu'){var d=document.documentElement;d.lang=v;d.classList.add('lang-pending');setTimeout(function(){d.classList.remove('lang-pending')},2500);}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title data-en="Festive offers · Skyline Travel Planner" data-hi="त्योहारों के ऑफ़र · Skyline Travel Planner" data-gu="તહેવારોની ઓફર્સ · Skyline Travel Planner">Festive offers · Skyline Travel Planner</title>
-<meta name="description" content="Holidays built around India's festivals, from Skyline Travel Planner.">
-<meta property="og:title" content="Festive offers · Skyline Travel Planner">
-<meta property="og:description" content="Holidays built around India's festivals, from Skyline Travel Planner.">
+<title data-en="Travel offers · Skyline Travel Planner" data-hi="यात्रा ऑफ़र · Skyline Travel Planner" data-gu="પ્રવાસ ઓફર્સ · Skyline Travel Planner">Travel offers · Skyline Travel Planner</title>
+<meta name="description" content="Current trips and prices from Skyline Travel Planner, with the dates and what each price covers.">
+<meta property="og:title" content="Travel offers · Skyline Travel Planner">
+<meta property="og:description" content="Current trips and prices from Skyline Travel Planner, with the dates and what each price covers.">
 <meta property="og:image" content="https://skylinetravelplanner.com/images/header-banner.jpg">
 <meta property="og:url" content="https://skylinetravelplanner.com/offers.html">
 <link rel="canonical" href="https://skylinetravelplanner.com/offers.html">
@@ -75,6 +75,20 @@ p{margin:0}
 .card .txt{padding:clamp(22px,3vw,38px);display:flex;flex-direction:column;gap:14px;justify-content:center}
 .card h3{font-size:clamp(28px,3.6vw,48px);text-transform:uppercase}
 .card .go{align-self:flex-start;margin-top:6px}
+/* an offer shown in full here (no page of its own): price, what it covers, WhatsApp */
+.card.full{scroll-margin-top:96px}
+.card.full h3{font-size:clamp(26px,3vw,40px);line-height:1.02;overflow-wrap:break-word}
+.route{font-weight:700}
+.price{display:flex;flex-direction:column;gap:6px}
+.price b{font:800 clamp(30px,3.6vw,44px)/1 var(--display);color:var(--acc)}
+.price b small{font:600 14px/1 var(--body);color:var(--ink-2);margin-right:8px}
+.price span{font-size:14px;line-height:1.5;color:#E6E1D6}
+.lists{display:grid;grid-template-columns:1fr 1fr;gap:18px;border-top:1px solid var(--line);padding-top:14px}
+.lists h4{margin:0 0 6px;font:700 14px/1.3 var(--body);color:var(--acc)}
+.lists ul{margin:0;padding-left:18px;font-size:14px;line-height:1.5;color:#E6E1D6}
+.lists li+li{margin-top:4px}
+.lists.one{grid-template-columns:1fr}
+@media (max-width:1040px){.lists{grid-template-columns:1fr}}
 @media (max-width:820px){.card{grid-template-columns:1fr}.card .ph{min-height:0;aspect-ratio:16/10}}
 .empty{border:1px dashed var(--line);border-radius:26px;padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;gap:14px;align-items:flex-start}
 .empty h3{font-size:clamp(24px,3vw,36px)}
@@ -118,24 +132,24 @@ html[lang=hi] .brand span,html[lang=gu] .brand span{font-family:"JetBrains Mono"
 
 <main>
   <header class="hero wrap">
-    <span class="mono accent" data-en="Skyline · Festive offers" data-hi="Skyline · त्योहारों के ऑफ़र" data-gu="Skyline · તહેવારોની ઓફર્સ">Skyline · Festive offers</span>
-    <h1 data-en="Festive offers" data-hi="त्योहारों के ऑफ़र" data-gu="તહેવારોની ઓફર્સ">Festive offers</h1>
-    <p class="lede" data-en="Holidays built around India&#x27;s festivals, with the dates, stays and flights set out clearly." data-hi="भारत के त्योहारों के हिसाब से बनी छुट्टियाँ, जिनमें तारीख़ें, ठहरने की जगहें और उड़ानें साफ़-साफ़ बताई गई हैं।" data-gu="ભારતના તહેવારોને ધ્યાનમાં રાખીને ગોઠવેલા રજાના પ્રવાસ, જેમાં તારીખો, રોકાણ અને ફ્લાઇટ્સ સ્પષ્ટ રીતે જણાવેલાં છે.">Holidays built around India's festivals, with the dates, stays and flights set out clearly.</p>
+    <span class="mono accent" data-en="Skyline Travel Planner" data-hi="Skyline Travel Planner" data-gu="Skyline Travel Planner">Skyline Travel Planner</span>
+    <h1 data-en="Travel offers" data-hi="यात्रा ऑफ़र" data-gu="પ્રવાસ ઓફર્સ">Travel offers</h1>
+    <p class="lede" data-en="Current trips, with the dates, the price and what it covers set out clearly." data-hi="अभी के ऑफ़र: तारीख़ें, कीमत और उसमें क्या शामिल है, सब साफ़-साफ़।" data-gu="હાલની ઓફર્સ: તારીખો, કિંમત અને તેમાં શું સામેલ છે, બધું સ્પષ્ટ.">Current trips, with the dates, the price and what it covers set out clearly.</p>
   </header>
 
-  <section class="wrap" aria-label="Offers by festival" data-en-aria="Offers by festival" data-hi-aria="त्योहार के हिसाब से ऑफ़र" data-gu-aria="તહેવાર મુજબ ઓફર્સ">
-    <div class="tabs" role="tablist" aria-label="Festivals" id="tabs" data-en-aria="Festivals" data-hi-aria="त्योहार" data-gu-aria="તહેવારો"></div>
+  <section class="wrap" aria-label="Offers" data-en-aria="Offers" data-hi-aria="ऑफ़र" data-gu-aria="ઓફર્સ">
+    <div class="tabs" role="tablist" aria-label="Offer groups" id="tabs" data-en-aria="Offer groups" data-hi-aria="ऑफ़र के समूह" data-gu-aria="ઓફરના ગ્રુપ"></div>
     <div id="panels"></div>
     <div class="empty" id="empty" hidden>
-      <span class="mono accent" data-en="Between festivals" data-hi="दो त्योहारों के बीच" data-gu="બે તહેવારો વચ્ચે">Between festivals</span>
-      <h3 data-en="New festive offers are on the way." data-hi="त्योहारों के नए ऑफ़र आने वाले हैं।" data-gu="તહેવારોની નવી ઓફર્સ આવી રહી છે.">New festive offers are on the way.</h3>
+      <span class="mono accent" data-en="No live offers today" data-hi="आज कोई ऑफ़र नहीं है" data-gu="આજે કોઈ ઓફર નથી">No live offers today</span>
+      <h3 data-en="New offers are on the way." data-hi="नए ऑफ़र आने वाले हैं।" data-gu="નવી ઓફર્સ આવી રહી છે.">New offers are on the way.</h3>
       <p class="muted" data-en="Planning a trip for a festival anyway? Tell us your dates and we&#x27;ll plan it with you." data-hi="फिर भी किसी त्योहार पर यात्रा का प्लान बना रहे हैं? हमें अपनी तारीख़ें बताएं और हम आपके साथ मिलकर उसे प्लान करेंगे।" data-gu="તેમ છતાં કોઈ તહેવારે ફરવા જવાનો પ્લાન છે? તમારી તારીખો અમને જણાવો, અમે તમારી સાથે મળીને યાત્રા પ્લાન કરીશું.">Planning a trip for a festival anyway? Tell us your dates and we'll plan it with you.</p>
       <a class="btn btn-accent" href="Customize.dc.html" data-en="Plan my trip" data-hi="मेरी यात्रा प्लान करें" data-gu="મારી યાત્રા પ્લાન કરો">Plan my trip</a>
     </div>
   </section>
 
   <section class="wrap ask">
-    <span class="mono accent" data-en="Another festival?" data-hi="कोई और त्योहार?" data-gu="બીજો કોઈ તહેવાર?">Another festival?</span>
+    <span class="mono accent" data-en="Different dates?" data-hi="कोई और तारीख़?" data-gu="બીજી કોઈ તારીખ?">Different dates?</span>
     <h2 data-en="Plan around your own dates" data-hi="अपनी तारीख़ों के हिसाब से प्लान करें" data-gu="તમારી પોતાની તારીખો પ્રમાણે પ્લાન કરો">Plan around your own dates</h2>
     <p data-en="Navratri, Christmas, New Year or the summer holidays: tell us when you want to travel and where you&#x27;d like to go, and we&#x27;ll plan the trip with you." data-hi="नवरात्रि, क्रिसमस, नया साल या गर्मी की छुट्टियाँ: हमें बताएं कि आप कब यात्रा करना चाहते हैं और कहाँ जाना चाहेंगे, और हम आपके साथ मिलकर यात्रा प्लान करेंगे।" data-gu="નવરાત્રિ, ક્રિસમસ, ન્યૂ યર કે ઉનાળાનું વેકેશન: તમે ક્યારે પ્રવાસ કરવા માંગો છો અને ક્યાં જવા ઇચ્છો છો તે અમને જણાવો, અને અમે તમારી સાથે મળીને યાત્રા પ્લાન કરીશું.">Navratri, Christmas, New Year or the summer holidays: tell us when you want to travel and where you'd like to go, and we'll plan the trip with you.</p>
     <div class="row">
@@ -146,6 +160,7 @@ html[lang=hi] .brand span,html[lang=gu] .brand span{font-family:"JetBrains Mono"
 </main>
 
 <footer class="wrap foot">
+  <p class="fine" data-en="Prices are in Indian Rupees and can change with your dates, group size and availability. We confirm the final price in writing before you pay. Hotels are the ones named in your quote, or similar." data-hi="कीमतें भारतीय रुपये में हैं और आपकी तारीख़ों, समूह के आकार और उपलब्धता के साथ बदल सकती हैं। भुगतान से पहले हम अंतिम कीमत लिखित में बताते हैं। होटल वही होंगे जो आपके कोटेशन में लिखे हैं, या उनके जैसे।" data-gu="કિંમતો ભારતીય રૂપિયામાં છે અને તમારી તારીખો, ગ્રુપના કદ અને ઉપલબ્ધતા પ્રમાણે બદલાઈ શકે છે. ચુકવણી પહેલાં અમે અંતિમ કિંમત લેખિતમાં જણાવીએ છીએ. હોટેલ તમારા ક્વોટમાં લખેલી અથવા તેના જેવી હશે.">Prices are in Indian Rupees and can change with your dates, group size and availability. We confirm the final price in writing before you pay. Hotels are the ones named in your quote, or similar.</p>
   <p class="fine" data-en="Offers are listed until they depart or their travel window ends. Pictures marked &quot;Illustrative · AI-generated&quot; are made with AI, and those marked &quot;Illustrative · stock photo&quot; are stock photos: both show the kind of experience and may not show the hotels or islands on the trip." data-hi="हर ऑफ़र अपनी रवानगी की तारीख़ तक, या उसकी यात्रा-अवधि ख़त्म होने तक, यहाँ दिखाया जाता है। &quot;AI से बना चित्र&quot; वाले चित्र AI से बनाए गए हैं और &quot;सांकेतिक चित्र&quot; वाले स्टॉक फ़ोटो हैं: दोनों अनुभव की झलक देते हैं और ज़रूरी नहीं कि यात्रा के होटल या द्वीप ही दिखाएँ।" data-gu="દરેક ઓફર તેની પ્રસ્થાન તારીખ સુધી, અથવા તેની પ્રવાસ-અવધિ પૂરી થાય ત્યાં સુધી, અહીં બતાવવામાં આવે છે. &quot;AI ચિત્ર&quot; વાળાં ચિત્રો AI વડે બનાવેલાં છે અને &quot;પ્રતીકાત્મક ચિત્ર&quot; વાળા સ્ટોક ફોટા છે: બંને અનુભવનો ખ્યાલ આપે છે અને જરૂરી નથી કે પ્રવાસની હોટેલો કે ટાપુઓ જ બતાવે.">Offers are listed until they depart or their travel window ends. Pictures marked "Illustrative · AI-generated" are made with AI, and those marked "Illustrative · stock photo" are stock photos: both show the kind of experience and may not show the hotels or islands on the trip.</p>
   <p class="fine">© <span id="yr">2026</span> <span data-en="Skyline Travel Planner ·" data-hi="Skyline Travel Planner ·" data-gu="Skyline Travel Planner ·">Skyline Travel Planner ·</span> <a href="index.html" data-en="Home" data-hi="होम" data-gu="હોમ">Home</a> · <a href="Privacy.dc.html" data-en="Privacy" data-hi="प्राइवेसी" data-gu="ગોપનીયતા">Privacy</a> · <a href="photo-credits.html" data-en="Photo credits" data-hi="फ़ोटो क्रेडिट" data-gu="ફોટો ક્રેડિટ">Photo credits</a></p>
   <p class="fine"><span data-en="Built &amp; maintained by" data-hi="निर्माण और रखरखाव:" data-gu="નિર્માણ અને જાળવણી:">Built &amp; maintained by</span> <a href="https://buildwise-digital.com" target="_blank" rel="noopener">BuildWise Digital</a></p>
@@ -158,7 +173,7 @@ html[lang=hi] .brand span,html[lang=gu] .brand span{font-family:"JetBrains Mono"
 /* ---------- language: EN / हिं / ગુ on the site's skyline_lang key (LANG-FIX-SPEC.md). Static copy is swapped from each
    element's data-en/data-hi/data-gu; the festival cards read the _hi/_gu fields in offers-data.js; I18N holds the rest. ---------- */
 var LANGS=['en','hi','gu'];
-var I18N={"en":{"Illustrative":"Illustrative · AI-generated","Illustrative photo":"Illustrative · stock photo"},"hi":{"Illustrative":"AI से बना चित्र","Illustrative photo":"सांकेतिक चित्र","See the trip →":"यात्रा देखें →","Hi Skyline, I'd like to plan a trip around a festival.":"नमस्ते Skyline, मुझे किसी त्योहार के समय एक यात्रा प्लान करनी है।"},"gu":{"Illustrative":"AI ચિત્ર","Illustrative photo":"પ્રતીકાત્મક ચિત્ર","See the trip →":"યાત્રા જુઓ →","Hi Skyline, I'd like to plan a trip around a festival.":"નમસ્તે Skyline, મારે કોઈ તહેવારના સમયે યાત્રા પ્લાન કરવી છે."}};
+var I18N={"en":{"Illustrative":"Illustrative · AI-generated","Illustrative photo":"Illustrative · stock photo","Offer message":"Hi Skyline, I'd like to know more about this offer: "},"hi":{"Illustrative":"AI से बना चित्र","Illustrative photo":"सांकेतिक चित्र","See the trip →":"यात्रा देखें →","from":"शुरुआती कीमत","Included":"क्या शामिल है","Extra":"क्या अलग से है","Ask on WhatsApp":"WhatsApp पर पूछें","Offer message":"नमस्ते Skyline, मुझे इस ऑफ़र के बारे में जानना है: ","Hi Skyline, I'd like to plan a trip around a festival.":"नमस्ते Skyline, मुझे किसी त्योहार के समय एक यात्रा प्लान करनी है।"},"gu":{"Illustrative":"AI ચિત્ર","Illustrative photo":"પ્રતીકાત્મક ચિત્ર","See the trip →":"યાત્રા જુઓ →","from":"શરૂઆતની કિંમત","Included":"શું સામેલ છે","Extra":"શું અલગથી છે","Ask on WhatsApp":"WhatsApp પર પૂછો","Offer message":"નમસ્તે Skyline, મારે આ ઓફર વિશે જાણવું છે: ","Hi Skyline, I'd like to plan a trip around a festival.":"નમસ્તે Skyline, મારે કોઈ તહેવારના સમયે યાત્રા પ્લાન કરવી છે."}};
 var lang=(function(){ var q=(location.search.match(/[?&]lang=(en|hi|gu)(?:&|$)/)||[])[1];
   if(q){ try{ localStorage.setItem('skyline_lang',q); }catch(e){} return q; }
   try{ var v=localStorage.getItem('skyline_lang'); return LANGS.indexOf(v)>=0?v:'en'; }catch(e){ return 'en'; } })();
@@ -181,7 +196,8 @@ document.querySelectorAll('.lang button').forEach(function(b){ b.addEventListene
 /* Festive offers: everything below comes from offers-data.js (window.SkyOffers), the one list the menu link and the
    floating card read too. To add a destination or a festival, edit that file only. An offer disappears by itself at
    its "until", a festival with no live offers gets no tab, and with none left the page says new offers are on the way.
-   No prices here: the price lives on each offer's own page. */
+   An offer with its own page shows no price here (it lives on that page). One with a `price` is shown in full: price,
+   who it is for, what it covers, and a WhatsApp button. */
 var SO=window.SkyOffers;
 var WA='918866050291';
 
@@ -193,6 +209,18 @@ var want=(location.search.match(/[?&]festival=([a-z0-9-]+)/)||[])[1];
 var sel=Math.max(0,live.findIndex(function(x){ return x.f.id===want; }));
 
 function tr(o,k){ return (o && (o[k+'_'+lang] || o[k])) || ''; }
+function list(o,k,head){ var a=tr(o,k); return a&&a.length?'<div><h4>'+esc(i18n(head))+'</h4><ul>'+a.map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul></div>':''; }
+function full(x,o){
+  var inc=list(o,'inc','Included'), exc=list(o,'exc','Extra');
+  var wa='https://wa.me/'+WA+'?text='+encodeURIComponent(i18n('Offer message')+tr(o,'title')+' ('+tr(o,'tag')+', '+o.price+')');
+  return '<article class="card full" id="'+esc(o.id)+'" style="--acc:'+esc(x.f.accent)+'">'
+    +'<div class="ph"><img src="'+esc(o.img)+'" alt="'+esc(tr(o,'alt'))+'" loading="lazy"></div>'
+    +'<div class="txt"><span class="mono accent">'+esc(tr(o,'tag'))+'</span><h3>'+esc(tr(o,'title'))+'</h3><p class="muted">'+esc(tr(o,'meta'))+'</p><p class="route">'+esc(tr(o,'route'))+'</p>'
+    +'<p class="price"><b>'+(o.from?'<small>'+esc(i18n('from'))+'</small>':'')+esc(o.price)+'</b><span>'+esc(tr(o,'priceNote'))+'</span></p>'
+    +(inc||exc?'<div class="lists'+(inc&&exc?'':' one')+'">'+inc+exc+'</div>':'')
+    +(o.note?'<p><b>'+esc(tr(o,'note'))+'</b></p>':'')
+    +'<a class="btn btn-accent go" href="'+esc(wa)+'" target="_blank" rel="noopener">'+esc(i18n('Ask on WhatsApp'))+'</a></div></article>';
+}
 function render(){
   tabs.innerHTML=''; panels.innerHTML='';
   document.getElementById('empty').hidden=!!live.length;
@@ -206,6 +234,7 @@ function render(){
     tabs.appendChild(t);
     var p=document.createElement('div'); p.className='panel'; p.id='panel-'+x.f.id; p.setAttribute('role','tabpanel'); p.setAttribute('aria-labelledby',t.id); p.hidden=i!==sel;
     x.offers.forEach(function(o){
+      if(o.price&&o.priceNote&&o.id){ p.insertAdjacentHTML('beforeend',full(x,o)); return; }
       p.insertAdjacentHTML('beforeend','<a class="card" href="'+esc(o.href)+'" style="--acc:'+esc(x.f.accent)+'">'
         +'<div class="ph"><img src="'+esc(o.img)+'" alt="'+esc(tr(o,'alt'))+'" loading="lazy">'+(o.illustrative?'<span class="chip">'+esc(i18n('Illustrative'))+'</span>':o.stock?'<span class="chip">'+esc(i18n('Illustrative photo'))+'</span>':'')+'</div>'
         +'<div class="txt"><span class="mono accent">'+esc(tr(o,'tag'))+'</span><h3>'+esc(tr(o,'title'))+'</h3><p class="muted">'+esc(tr(o,'meta'))+'</p><p>'+esc(tr(o,'blurb'))+'</p>'
@@ -224,6 +253,10 @@ function waLink(){ document.getElementById('waLink').href='https://wa.me/'+WA+'?
 render(); waLink();
 langHooks.push(render); langHooks.push(waLink);
 applyLang();
+/* offers.html#shimla-manali (the homepage's cards): open that offer's tab and go to its card, which is drawn above */
+function toHash(){ var id=location.hash.slice(1), i=live.findIndex(function(x){ return x.offers.some(function(o){ return o.id&&o.id===id; }); });
+  if(i<0) return; if(i!==sel) pick(i,false); var el=document.getElementById(id); if(el) el.scrollIntoView(); }
+toHash(); addEventListener('hashchange',toHash); addEventListener('load',toHash);
 })();
 </script>
 </body>

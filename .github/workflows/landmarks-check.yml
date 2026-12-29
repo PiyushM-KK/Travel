@@ -2,8 +2,9 @@ name: Landmarks logo check (temporary, never merged)
 on:
   push:
     branches: [claude/landmarks-logo-check]
+    paths-ignore: ['social-automation/out/**']
 permissions:
-  contents: read
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -18,8 +19,5 @@ jobs:
           node-version: '20'
       - run: npm install --no-audit --no-fund
       - run: node tests/landmarks_render.js
-      - uses: actions/upload-artifact@v4
-        with:
-          name: renders
-          path: social-automation/out
+      - run: git config user.name Claude && git config user.email noreply@anthropic.com && git add -f out && git commit -q -m "Test pictures (temporary)" && git push -q
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && npm test

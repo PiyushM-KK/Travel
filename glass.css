@@ -196,6 +196,22 @@ html[data-sky-glass]:not([data-fest]) a:is(.fare-p, [style*="background:#0770e3"
   html[data-sky-glass]:not([data-fest]) .sky-glass:is(a, div):not(.sky-glass--still, .sky-glass--panel, .sky-glass--bit):hover {
     transform: perspective(1100px) rotateX(var(--sky-rx, 0deg)) rotateY(var(--sky-ry, 0deg)) translateY(-3px) !important; transition-duration: .25s, .5s, .2s; box-shadow: inset 0 var(--m-top, 0px) 0 var(--m-light), var(--m-lift) !important }
 }
+/* ---- the border beam: a light that travels round the edge of every card on the screen, in each theme's own colour ----
+   glass.js puts <i class="sky-beam"><b></b></i> in the cards in view (--sky-dia: the card's diagonal, --sky-d: its own start). The <i> is a
+   ring cut out by a mask; the <b> behind it is a still picture of the light that only turns, so the graphics chip does the work and the
+   page none (turning the gradient's angle instead halved the frame rate). Reduced motion, and festival days: no beam. */
+@keyframes skyBeam { to { transform: translate(-50%, -50%) rotate(1turn) } }
+.sky-beam { display: none }
+html[data-sky-glass]:not([data-fest]) { --b-tail: rgba(214,154,45,.22); --b-body: #d99a22; --b-head: #fff1c9 }
+html[data-sky-glass][data-sky-theme]:not([data-fest]) { --b-tail: rgba(240,206,130,.2); --b-body: #ecc56c; --b-head: #fffdf4 }
+html[data-sky-glass][data-sky-theme="peacock"]:not([data-fest]) { --b-tail: rgba(206,150,240,.22); --b-body: #d79df2; --b-head: #fff2fd }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-sky-glass]:not([data-fest]) .sky-beam { display: block; position: absolute; inset: 0; z-index: 4; overflow: hidden; border-radius: inherit; pointer-events: none; padding: 2px;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0) }
+  .sky-beam > b { position: absolute; left: 50%; top: 50%; width: var(--sky-dia, 600px); height: var(--sky-dia, 600px); transform: translate(-50%, -50%); will-change: transform;
+    background: conic-gradient(transparent 0 58%, var(--b-tail) 70%, var(--b-body) 84%, var(--b-head) 91%, transparent 95%); animation: skyBeam 7s linear var(--sky-d, 0s) infinite }
+  html.sky-paused .sky-beam > b { animation-play-state: paused }
+}
 /* people who ask for less see-through, or more contrast, get solid cards */
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   html[data-sky-glass]:not([data-fest]) { --m-bar: #fff; --m-fill: linear-gradient(#fff, #fff) }

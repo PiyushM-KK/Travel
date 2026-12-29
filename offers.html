@@ -19,8 +19,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Bricolage+Grotesque:wght@400;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Noto+Sans+Gujarati:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="theme.css?v=4">
 <script src="theme.js?v=3"></script>
-<link rel="stylesheet" href="glass.css?v=2">
-<script src="glass.js?v=1"></script>
+<link rel="stylesheet" href="glass.css?v=3">
+<script src="glass.js?v=2"></script>
 <style>
 /* Colours come from the site's themes (theme.css and glass.css); the value after each comma is Classic's. */
 :root{
@@ -234,7 +234,7 @@ var held=false;   // the small pause button on any picture stops, or starts, all
 panels.addEventListener('click',function(e){ if(!e.target.closest||!e.target.closest('.hold')) return; held=!held; [].forEach.call(panels.querySelectorAll('.hold'),function(x){ x.setAttribute('aria-pressed',held?'true':'false'); }); });
 function layer(ph,i){   // picture i (1 to 4), made once
   var L=ph._l||(ph._l=[]); if(L[i]) return L[i];
-  var im=L[i]=new Image(); im.className='over'; im.alt=''; im.onerror=function(){ im._bad=true; }; im.onload=function(){ if(im.decode) im.decode().then(function(){ im._ok=true; },function(){ im._ok=true; }); else im._ok=true; }; im.src='images/offers-2027/'+ph.getAttribute('data-id')+'-'+i+'-1100.webp'; ph.appendChild(im); return im;
+  var im=L[i]=new Image(); im.className='over'; im.alt=''; im.onerror=function(){ im._bad=true; }; im.onload=function(){ if(im.decode) im.decode().then(function(){ im._ok=true; },function(){ im._ok=true; }); else im._ok=true; }; im.src='images/offers-2027/'+ph.getAttribute('data-id')+'-'+i+'-1100.webp?v=2'; ph.appendChild(im); return im;
 }
 setInterval(function(){
   if(held||calm.matches||document.hidden) return;

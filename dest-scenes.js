@@ -151,10 +151,12 @@
       ['Victoria Harbour', 'विक्टोरिया हार्बर', 'વિક્ટોરિયા હાર્બર']
     ]
   };
+  // Changed a picture under its old name? Raise V here, and ?v= on this file in index.html: a browser keeps what it has for one address.
+  var V = 2;
   var width = (window.devicePixelRatio || 1) <= 1.25 ? 640 : 1100, out = {};
   Object.keys(PLACES).forEach(function (slug) {
     out[slug] = PLACES[slug].map(function (p, i) {
-      return { img: 'images/scenes/' + slug + '-' + (i + 1) + '-' + width + '.webp', name: p[0], name_hi: p[1], name_gu: p[2] };
+      return { img: 'images/scenes/' + slug + '-' + (i + 1) + '-' + width + '.webp?v=' + V, name: p[0], name_hi: p[1], name_gu: p[2] };
     });
   });
   window.SkyScenes = out;

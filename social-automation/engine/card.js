@@ -257,13 +257,12 @@ const { OBJECTS, objectUri } = require("./reel-objects");
 const LAYOUTS = ["corner", "route", "headline", "postcard", "ticket"];
 
 const abs = (style, children) => box({ position: "absolute", ...style }, children);
-const shade = (top, height, stops) => abs({ top: `${top}px`, left: 0, width: `${VW}px`, height: `${height}px`, background: `linear-gradient(to bottom, ${stops})` });
 const fit = (text, max, perChar, min) => `${Math.max(min, Math.min(max, Math.floor(perChar / Math.max(1, String(text).length))))}px`;
 const logoChip = (logo, style) => (logo ? abs({ background: "white", borderRadius: "16px", padding: "10px 16px", ...style }, [img(logo, { width: "190px", height: "64px", objectFit: "contain" })]) : box({}));
 const badgeRow = (badges, color, justify) => box({ flexWrap: "wrap", justifyContent: justify || "flex-start" }, badges.map((b) => badge(b.icon, b.label)));
-const pill = (text, extra) => box({ backgroundColor: "#25D366", borderRadius: "44px", padding: "18px 34px 18px 28px", alignItems: "center", ...extra }, [
+const pill = (text, extra, px = 34) => box({ backgroundColor: "#25D366", borderRadius: "44px", padding: "18px 34px 18px 28px", alignItems: "center", ...extra }, [
   img(whatsappIcon("white"), { width: "40px", height: "40px", marginRight: "14px" }),
-  txt({ fontSize: "34px", fontWeight: 600, color: "white" }, text),
+  txt({ fontSize: `${px}px`, fontWeight: 600, color: "white" }, text),
 ]);
 
 // Each look's banner is a different physical thing (reel-banners.js) carrying the region's own object (reel-objects.js).
@@ -272,107 +271,83 @@ const thing = (o, x, y, size) => (o.object ? abs({ left: `${x}px`, top: `${y}px`
 /** Stand the object on a line (the top edge of a plank or tag). */
 const sit = (o, x, line, size) => thing(o, x, Math.round(line - size * (o.base || 0.9)), size);
 const words = (x, y, w, h, extra, children) => abs({ left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`, flexDirection: "column", justifyContent: "center", ...extra }, children);
-const RIBBON = "#b3201f", KRAFT = "#ffe9c4";
 
-/** The opening line, on a small version of the look's own shape. */
+/**
+ * ONE LOW STRIP OF CLEAR GLASS (owner, 2026-12-29: the first banners get "more emphasize instead of the views ... adjust
+ * it's size and placement so it should not cover entire view"). Every phase sits in the band just above the app's own
+ * area, in the look's own outline, so the upper two thirds of the picture stay free from the first second to the last.
+ * The postcard look is the exception: its words are on the paper, above the picture.
+ */
+const GLASS_FORM = { corner: "tag", route: "sign", headline: "drop", postcard: "stamp", ticket: "pass" };
+const SIDE = { corner: "left", route: "left", headline: "center", ticket: "right" };
+const STRIP_BOTTOM = 1184; // the AI note sits under it
+const LIT = { color: "white", textShadow: "0 0 3px rgba(0,18,38,0.95), 0 2px 9px rgba(0,18,38,0.95)" }; // clear glass: the words carry their own contrast
+/** Width of a line in bold Poppins, close enough to size the glass around it. */
+const lineWidth = (text, px) => px * [...String(text)].reduce((n, c) => n + (/[ .,'ilj·!]/.test(c) ? 0.31 : /[ftrI]/.test(c) ? 0.43 : /[mwMW]/.test(c) ? 0.93 : /[A-Z]/.test(c) ? 0.72 : 0.63), 0);
+
+/** The strip for the opening line and for the place: the region's object, one line, and the route when there is one. */
+function strip(o, text, max, sub) {
+  const room = 948, obj = o.object ? 118 : 0, pad = 40, end = 58; // `end`: the sign's point needs more air than a straight edge
+  const px = Math.max(30, Math.min(max, Math.floor(max * (room - obj - pad - end) / lineWidth(text, max))));
+  const subPx = 24, inner = Math.max(lineWidth(text, px), sub ? lineWidth(sub, subPx) : 0);
+  const w = Math.min(room, Math.ceil(inner + obj + pad + end)), h = sub ? 134 : 104, y = STRIP_BOTTOM - h;
+  const x = SIDE[o.layout] === "center" ? Math.round((VW - w) / 2) : SIDE[o.layout] === "right" ? VW - SAFE.side - w : SAFE.side;
+  return { x, y, w, h, nodes: [
+    shape("glass", x, y, w, h, { form: GLASS_FORM[o.layout], water: sub ? 0.88 : 0.74, tint: 1.5 }), sit(o, x + 24, y + h - 10, 112),
+    words(x + pad + obj - (obj ? 14 : 0), y, w - pad - obj, h, {}, [
+      txt({ fontSize: `${px}px`, fontWeight: 700, lineHeight: 1.1, whiteSpace: "nowrap", ...LIT }, text),
+      sub ? txt({ fontSize: `${subPx}px`, fontWeight: 600, marginTop: "4px", whiteSpace: "nowrap", ...LIT }, sub) : box({}),
+    ]),
+  ] };
+}
+const smallLogo = (logo, style) => (logo ? abs({ background: "white", borderRadius: "12px", padding: "6px 10px", ...style }, [img(logo, { width: "138px", height: "46px", objectFit: "contain" })]) : box({}));
+
+/** The opening line. */
 function hookBlock(o) {
-  const line = (max, per, min, extra) => txt({ fontSize: fit(o.hook, max, per, min), fontWeight: 700, lineHeight: 1.12, ...extra }, o.hook);
   if (o.layout === "postcard") return [
-    words(96, 300, 500, 190, {}, [line(62, 1380, 40, { color: DARK })]),
+    words(96, 300, 500, 190, {}, [txt({ fontSize: fit(o.hook, 62, 1380, 40), fontWeight: 700, lineHeight: 1.12, color: DARK }, o.hook)]),
     shape("postmark", 610, 310, 260, 120), shape("stamp", 790, 298, 184, 190, { accent: o.accent }), thing(o, 802, 313, 160),
   ];
-  if (o.layout === "headline") return [
-    shade(300, 900, "rgba(0,0,0,0) 0%, rgba(0,0,0,0.35) 50%, rgba(0,0,0,0) 100%"),
-    thing(o, 360, 380, 360), shape("ribbon", 66, 740, 948, 168, { color: RIBBON }),
-    words(160, 740, 760, 142, { alignItems: "center" }, [line(62, 1330, 38, { color: "white", textAlign: "center" })]),
-  ];
-  if (o.layout === "ticket") return [
-    shape("pass", 66, 850, 948, 290, { accent: o.accent, cut: 668 }),
-    words(108, 908, 530, 232, {}, [line(66, 1750, 46, { color: DARK })]), thing(o, 712, 896, 256),
-  ];
-  if (o.layout === "route") return [
-    shape("pole", 176, 600, 44, 620), sit(o, 76, 598, 310),
-    shape("plank", 66, 590, 940, 190, { dir: "right" }),
-    words(104, 590, 820, 184, {}, [line(74, 1560, 46, { color: "#fff6e2", textShadow: "0 3px 5px rgba(40,16,0,0.85)" })]),
-  ];
-  return [ // corner: the luggage tag
-    shape("tag", 66, 640, 948, 210), words(160, 640, 820, 206, {}, [line(70, 1560, 44, { color: KRAFT, textShadow: "0 3px 5px rgba(30,10,0,0.8)" })]),
-    sit(o, 690, 650, 320),
-  ];
+  return strip(o, o.hook, 44).nodes;
 }
 
 /** The place: name, real route (blank when the catalogue has none), the region's object and the logo. */
 function mainBlock(o) {
-  const stops = String(o.subtitle || "").split("·").map((x) => x.trim()).filter(Boolean).slice(0, 4);
-  const name = o.headline, carved = { color: "#fff6e2", textShadow: "0 3px 5px rgba(40,16,0,0.85)" };
+  const stops = String(o.subtitle || "").split("·").map((x) => x.trim()).filter(Boolean).slice(0, 4).join(" · ");
+  const name = o.headline;
   if (o.layout === "postcard") return [
     words(96, 292, 510, 204, {}, [
       txt({ fontSize: fit(name, 92, 800, 56), fontWeight: 700, color: DARK, lineHeight: 1.05 }, name),
-      stops.length ? txt({ fontSize: "26px", fontWeight: 600, color: "#5A3A30", marginTop: "6px", lineHeight: 1.25 }, stops.join(" · ")) : box({}),
+      stops ? txt({ fontSize: "26px", fontWeight: 600, color: "#5A3A30", marginTop: "6px", lineHeight: 1.25 }, stops) : box({}),
     ]),
     shape("postmark", 600, 310, 260, 120), shape("stamp", 790, 298, 184, 190, { accent: o.accent }), thing(o, 802, 313, 160),
     logoChip(o.logo, { left: "114px", top: "1138px" }),
   ];
-  if (o.layout === "headline") return [
-    shape("medallion", 336, 276, 408, 408, { accent: o.accent }), thing(o, 402, 340, 276),
-    shape("ribbon", 66, 652, 948, 168, { color: RIBBON }),
-    words(160, 652, 760, 142, { alignItems: "center" }, [txt({ fontSize: fit(name, 104, 1000, 64), fontWeight: 700, color: "white", letterSpacing: "4px", lineHeight: 1 }, name.toUpperCase())]),
-    abs({ left: "66px", right: "66px", top: "842px", flexDirection: "column", alignItems: "center" }, [
-      stops.length ? txt({ fontSize: "30px", fontWeight: 600, color: "white", backgroundColor: "rgba(0,0,0,0.5)", borderRadius: "30px", padding: "10px 28px", textAlign: "center" }, stops.join(" · ")) : box({}),
-      o.logo ? box({ background: "white", borderRadius: "16px", padding: "10px 16px", marginTop: "22px" }, [img(o.logo, { width: "190px", height: "64px", objectFit: "contain" })]) : box({}),
-    ]),
-  ];
-  if (o.layout === "ticket") return [
-    shape("pass", 66, 838, 948, 340, { accent: o.accent, cut: 668 }),
-    words(108, 838, 540, 58, {}, [txt({ fontSize: "25px", fontWeight: 700, color: DARK, letterSpacing: "4px" }, "YOUR NEXT TRIP")]),
-    words(108, 900, 540, 278, {}, [
-      txt({ fontSize: fit(name, 104, 800, 62), fontWeight: 700, color: DARK, lineHeight: 1.05 }, name),
-      stops.length ? txt({ fontSize: "27px", fontWeight: 600, color: "#5A3A30", marginTop: "10px", lineHeight: 1.3 }, stops.join(" · ")) : box({}),
-    ]),
-    thing(o, 740, 900, 196), o.logo ? abs({ left: "752px", top: "1102px" }, [img(o.logo, { width: "176px", height: "58px", objectFit: "contain" })]) : box({}),
-  ];
-  if (o.layout === "route") return [
-    logoChip(o.logo, { right: "66px", top: "290px" }),
-    shape("pole", 176, 520, 44, 700), sit(o, 76, 523, 262),
-    shape("plank", 66, 516, 900, 158, { dir: "right" }),
-    words(108, 516, 780, 152, {}, [txt({ fontSize: fit(name, 112, 1050, 72), fontWeight: 700, lineHeight: 1.05, ...carved }, name)]),
-    ...stops.flatMap((s, i) => { const left = i % 2 === 1, x = left ? 66 : 120, y = 700 + i * 112, w = Math.max(360, Math.min(700, 150 + s.length * 24));
-      return [shape("plank", x, y, w, 92, { dir: left ? "left" : "right", tone: left ? "#8f5a2b" : "#b67c42" }), words(x + (left ? 66 : 34), y, w - 100, 88, {}, [txt({ fontSize: "40px", fontWeight: 600, ...carved }, s)])]; }),
-  ];
-  return [ // corner: the luggage tag, low, with the footage above it untouched
-    shade(1000, 920, "rgba(0,0,0,0) 0%, rgba(0,0,0,0.6) 20%, rgba(0,0,0,0.6) 100%"),
-    logoChip(o.logo, { left: "66px", top: "290px" }),
-    shape("tag", 66, 800, 948, 266),
-    words(166, 800, 540, 262, {}, [
-      txt({ fontSize: fit(name, 108, 840, 62), fontWeight: 700, color: KRAFT, textShadow: "0 3px 5px rgba(30,10,0,0.8)", lineHeight: 1.05 }, name),
-      stops.length ? txt({ fontSize: "27px", fontWeight: 600, color: "white", marginTop: "8px", lineHeight: 1.3 }, stops.join(" · ")) : box({}),
-    ]),
-    thing(o, 706, 766, 296),
-    abs({ left: "66px", right: "40px", top: "1108px" }, [badgeRow(o.badges)]),
-  ];
+  const s = strip(o, name, 58, stops), right = SIDE[o.layout] === "right", chip = 158, gap = 20;
+  // beside the strip when there is room, else just above it
+  const beside = right ? s.x - SAFE.side >= chip + gap : VW - SAFE.side - (s.x + s.w) >= chip + gap;
+  return [...s.nodes, smallLogo(o.logo, { top: `${beside ? s.y + Math.round((s.h - 58) / 2) : s.y - 78}px`, ...(right ? { left: `${SAFE.side}px` } : { right: `${SAFE.side}px` }) })];
 }
 
 /**
- * The last seconds: how to book. One low band of clear water glass in the look's own outline, and no dark veil, so the
+ * The last seconds: how to book. The same clear glass, just tall enough for the words, and no dark veil, so the
  * place stays in view to the end (owner, 2026-12-29: the old board "covers entire view").
  */
-const GLASS_FORM = { corner: "tag", route: "sign", headline: "drop", postcard: "stamp", ticket: "pass" };
 function closeBlock(o) {
-  const pc = o.layout === "postcard", x = pc ? 100 : 66, w = pc ? 880 : 948, y = 828, h = 360;
-  const lit = { color: "white", textShadow: "0 0 3px rgba(0,18,38,0.95), 0 2px 9px rgba(0,18,38,0.95)" }; // clear glass: the words carry their own contrast
+  const pc = o.layout === "postcard", x = pc ? 100 : SAFE.side, w = pc ? 880 : 948, h = 252, y = STRIP_BOTTOM - h;
   const title = `Plan your ${o.headline} trip`;
   return [
     ...(pc ? [words(96, 300, 500, 190, {}, [txt({ fontSize: fit(title, 58, 1300, 40), fontWeight: 700, color: DARK, lineHeight: 1.12 }, title)]),
-      shape("postmark", 610, 310, 260, 120), shape("stamp", 790, 298, 184, 190, { accent: o.accent }), thing(o, 802, 313, 160)] : [sit(o, 92, y + 8, 190)]),
-    logoChip(o.logo, pc ? { left: "114px", top: "524px" } : { right: "66px", top: "290px" }),
+      shape("postmark", 610, 310, 260, 120), shape("stamp", 790, 298, 184, 190, { accent: o.accent }), thing(o, 802, 313, 160)] : [sit(o, x + 26, y + 6, 124)]),
+    smallLogo(o.logo, pc ? { left: "114px", top: "524px" } : { right: `${SAFE.side}px`, top: `${y - 78}px` }),
     shape("glass", x, y, w, h, { form: GLASS_FORM[o.layout] }),
-    words(x + (pc ? 8 : 36), y + 14, w - (pc ? 16 : 72), h - 28, { alignItems: "center" }, [
-      txt({ fontSize: pc ? "40px" : fit(title, 54, 1500, 38), fontWeight: 700, lineHeight: 1.1, textAlign: "center", ...lit }, pc ? "Your trip, planned with you" : title),
-      box({ alignItems: "center", marginTop: "20px" }, [pill(o.cta || "WhatsApp us to plan", { padding: "13px 26px 13px 20px" }),
+    words(x + (pc ? 8 : 30), y + 6, w - (pc ? 16 : 60), h - 12, { alignItems: "center" }, [
+      txt({ fontSize: pc ? "36px" : fit(title, 44, 1500, 34), fontWeight: 700, lineHeight: 1.1, textAlign: "center", ...LIT }, pc ? "Your trip, planned with you" : title),
+      box({ alignItems: "center", marginTop: "12px" }, [pill(o.cta || "WhatsApp us to plan", { padding: "9px 24px 9px 18px" }, 30),
         box({ flexDirection: "column", marginLeft: "24px" }, [
-          txt({ fontSize: pc ? "34px" : "38px", fontWeight: 700, lineHeight: 1.15, ...lit }, o.phone || ""),
-          txt({ fontSize: "24px", fontWeight: 600, lineHeight: 1.2, ...lit }, o.handle || "@skylinetravelplanner")])]),
-      box({ justifyContent: "center", marginTop: "20px" }, [badgeRow(o.badges, "white", "center")]),
+          txt({ fontSize: "34px", fontWeight: 700, lineHeight: 1.1, ...LIT }, o.phone || ""),
+          txt({ fontSize: "22px", fontWeight: 600, lineHeight: 1.15, ...LIT }, o.handle || "@skylinetravelplanner")])]),
+      box({ justifyContent: "center", marginTop: "12px" }, [badgeRow(o.badges, "white", "center")]),
     ]),
   ];
 }

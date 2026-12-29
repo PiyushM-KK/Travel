@@ -117,6 +117,20 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
     }
     ok(true, "the closing banner is clear glass in a low band: the rest of the view is untouched, in all five looks");
   }
+  {
+    // Owner, 2026-12-29: the first banners also drew more attention than the views. Opening line and place: one small low strip.
+    let most = 0;
+    for (const st of S.STYLES) for (const phase of ["hook", "main", "close"]) {
+      if (st.layout === "postcard") continue; // its words are on the paper, above the picture
+      const im = await Jimp.read(await makeStyledOverlay({ layout: st.layout, phase, accent: st.accent, region: "ladakh", hook: S.hookFor(st, "Dharamshala"), headline: "Dharamshala", subtitle: "Shillong · Cherrapunji · Dawki · Mawlynnong", phone: "+91 88660 50291", logoPath: LOGO }));
+      let any = 0, n = 0, top = 1920;
+      for (let y = 0; y < 1920; y += 4) for (let x = 0; x < 1080; x += 4) { n++; if (im.bitmap.data[(y * 1080 + x) * 4 + 3] > 12) { any++; top = Math.min(top, y); } }
+      assert.ok(any / n < (phase === "close" ? 0.16 : 0.1), `${st.id}/${phase}: the banner touches ${(100 * any / n).toFixed(1)}% of the picture`);
+      assert.ok(top >= (phase === "close" ? 780 : 940), `${st.id}/${phase}: something at ${top}, in the part kept free for the view`);
+      if (phase !== "close") most = Math.max(most, any / n);
+    }
+    ok(true, `opening line and place: one low strip on at most ${(100 * most).toFixed(1)}% of the picture, glass included, and nothing above it`);
+  }
   await assert.rejects(makeStyledOverlay({ layout: "nope", phase: "main" }));
   ok(true, "an unknown layout is an error, not a blank overlay");
 

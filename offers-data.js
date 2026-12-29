@@ -8,8 +8,8 @@
    An offer disappears everywhere by itself at `until` (an exact moment in Indian time, +05:30). A festival with no live
    offer gets no tab and no card; with nothing live the card is gone, the menu link reads plain "Offers" and /offers says
    new offers are on the way. The first festival with a live offer is the one the menu link and the card show.
-   `scenes` = the names of the four AI-made pictures under an offer's own picture on /offers, in order: the files are
-   images/offers-2027/<id>-<1 to 4>.webp and the line at the foot of the page says they are AI-made.
+   `scenes` = the names of the four AI-made pictures that follow an offer's own in its carousel on /offers, in order: the files are
+   images/offers-2027/<id>-<1 to 4>-1100.webp and the line at the foot of the page says they are AI-made.
    An offer with its own page keeps its price there, with its fine print. One shown in full on /offers carries `price` and
    `priceNote` here, and the two are always shown together. Keep the _hi/_gu fields in step
    with the English (LANG-FIX-SPEC.md); a missing translation falls back to English. Every href is a page on this site ("name.html"); the checks below leave out anything else. */

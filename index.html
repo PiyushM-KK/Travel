@@ -75,9 +75,8 @@
     .destcard:hover .destimg { transform: scale(1.08) }
     .destcard:hover .destview { background: rgba(255,255,255,.30) !important; border-color: rgba(255,255,255,.5) !important }
     @media (prefers-reduced-motion: reduce) { .destcard, .destimg { transition: none } }
-    /* International cards: 3-across on desktop, full-width and prominent on phones */
-    .sky-intl-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; max-width: 680px }
-    @media (max-width: 768px) { .sky-intl-grid { grid-template-columns: 1fr; max-width: 100% } }
+    /* International cards: same width as the Indian destination cards */
+    .sky-intl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 18px }
       /* Phone header (2026-09-26): at phone width nothing in the header may be wider than the screen - an
        overflowing header widened the whole page, so it scrolled sideways and fixed buttons sat off-screen.
        Classes, not inline @media (the DC runtime ignores those). */

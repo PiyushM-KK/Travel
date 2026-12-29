@@ -39,8 +39,24 @@ function findPkgFile(work, { id, slug }) {
   return null;
 }
 
+// The package's own line in the live files: its real name for the approval (never the agent's wording of it).
+function pkgLabel(work, a) {
+  const f = findPkgFile(work, a);
+  const p = f && packagesFromSource(work[f], f).find((x) => (a.id && x.id === a.id) || (!a.id && a.slug && x.slug === a.slug));
+  return p ? `${p.name || p.id || p.slug} [${p.id || p.slug}]` : a.id || a.slug;
+}
+// A price with an end date (Vietnam, Dubai) stands on five pages and in the chat assistant, two trips can share one place, and
+// a new figure needs a new end date. A price action would change some of them and say "everywhere", so it is refused.
+const PRICE_ACTIONS = ["set_package_price", "set_tier_price", "set_destination_price", "set_place_price"];
+function hasDatedPrice(work, a) {
+  const wanted = [a.id, a.slug, a.key].filter(Boolean);
+  return PKG_FILES.some((f) => String(work[f] || "").split(/\r?\n/).some((l) => /\buntil\s*:\s*['"]/.test(l)
+    && ["id", "slug"].some((k) => wanted.includes((new RegExp("\\b" + k + "\\s*:\\s*['\"]([^'\"]+)").exec(l) || [])[1]))));
+}
+
 function applyOne(work, a) {
   a = a || {};
+  if (PRICE_ACTIONS.includes(a.type) && hasDatedPrice(work, a)) return { error: "this price has an end date and stands on several pages and in the chat assistant, so it can't be changed from here. Ask for it to be changed in the repo, with its new end date" };
   switch (a.type) {
     case "set_package_price": {
       const f = findPkgFile(work, a);
@@ -48,7 +64,7 @@ function applyOne(work, a) {
       const r = prices.applyPriceInSource(work[f], { id: a.id, slug: a.slug, newPrice: a.price });
       if (!r.ok) return { error: r.error };
       work[f] = r.src;
-      return { file: f, diff: `${a.name || a.id || a.slug} (3★): ${r.before} → ${r.after}` };
+      return { file: f, diff: `${pkgLabel(work, a)} (3★): ${r.before} → ${r.after}` };
     }
     case "set_tier_price": {
       const f = findPkgFile(work, a);
@@ -56,7 +72,7 @@ function applyOne(work, a) {
       const r = pkg.setTierPriceInSource(work[f], { id: a.id, slug: a.slug, tier: a.tier, newPrice: a.price });
       if (!r.ok) return { error: r.error };
       work[f] = r.src;
-      return { file: f, diff: `${a.name || a.id || a.slug} (${a.tier}★): ${r.before || "—"} → ${r.after}` };
+      return { file: f, diff: `${pkgLabel(work, a)} (${a.tier}★): ${r.before || "—"} → ${r.after}` };
     }
     case "add_package": {
       const f = findPkgFile(work, { id: a.afterId });

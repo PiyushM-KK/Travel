@@ -40,10 +40,11 @@ function unsafeInsertion(find, replace) {
 //   inside a script      only within one quoted string, no quotes, backslashes or line breaks, and never a link or file name
 //   styles and comments  nothing
 const TEXT_ATTR = /(?:^|\s)(?:data-(?:en|hi|gu)(?:-ph)?|alt|title|placeholder|aria-label|content)\s*=\s*$/i;
-const ADDRESS = /^\s*(?:[a-z][a-z0-9+.-]*:|\/|\.{1,2}\/|#)|^\S*\.(?:js|mjs|css|html?|json|webp|jpe?g|png|avif|svg)(?:[?#]\S*)?$|:\/\/|\bwa\.me\b/i;
+const ADDRESS = /^\s*(?:(?:https?|mailto|tel|sms|javascript|data|vbscript|blob|file|whatsapp|intent):|\/|\.{1,2}\/|#)|^\S*\.(?:js|mjs|css|html?|json|webp|jpe?g|png|avif|svg)(?:[?#]\S*)?$|:\/\/|\bwa\.me\b/i;
 const NOT_HERE = "that spot is part of the page's code, not its text. Edit the page in the repo for that change.";
 function unsafePlace(src, at, before, after) {
-  if (/\{\{|\}\}/.test(before + after)) return NOT_HERE;
+  // An angle bracket among the changed characters means the change runs from text into a tag, or out of one.
+  if (/\{\{|\}\}|[<>]/.test(before + after)) return NOT_HERE;
   const head = src.slice(0, at), low = head.toLowerCase();
   for (const [open, close] of [["<!--", "-->"], ["<style", "</style"]]) if (low.lastIndexOf(open) > low.lastIndexOf(close)) return NOT_HERE;
   if (low.lastIndexOf("<script") > low.lastIndexOf("</script")) {
@@ -65,7 +66,7 @@ function unsafePlace(src, at, before, after) {
   }
   if (head.lastIndexOf("{{") > head.lastIndexOf("}}")) return NOT_HERE; // inside a {{ page variable }}
   const lt = head.lastIndexOf("<");
-  if (lt < 0 || !/^<[a-z\/!]/i.test(head.slice(lt))) return null; // no tag before it
+  if (lt < 0 || !/^<(?:[a-z\/!]|$)/i.test(head.slice(lt))) return null; // no tag before it
   let q = "", name = "";
   for (let i = lt; i < at; i++) {
     const c = src[i];

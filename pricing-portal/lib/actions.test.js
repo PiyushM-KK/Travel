@@ -131,6 +131,11 @@ ok(!applyActions(SOURCES(), []).ok, "empty action list is not a valid change");
     ["images/goa.jpg", "https://evil.example/a.jpg", "a picture address"],
     ["color:red", "color:blue", "a style"], ["{{ name }}", "{{ other }}", "a page variable"], ["Chat now", 'Chat" href="x', "a quote that ends an attribute"],
   ]) ok(!fix(find, replace).ok, "replace_text refuses " + why);
+  // second review: a change that starts in text and runs on into a tag, with no more brackets than before
+  ok(!fix('<a href="https://wa.me/918866050291" title="Chat now">Chat on WhatsApp</a>', ' <script src=//evil.example/x.js></script>').ok, "replace_text refuses text that turns a link into a script");
+  ok(!fix('\n<a href="https://wa.me/918866050291"', '\n <a href="https://wa.me/919999999999"').ok, "replace_text refuses a changed number behind an extra space");
+  ok(!fix("< 6 days", "<b 6 days").ok && !fix("< 6 days", "<script src=x 6 days").ok, "replace_text refuses text that opens a tag at a loose < sign");
+  ok(!fix("North Goa", "javascript:alert(1)").ok && fix("North Goa", "Goa: north & south").ok, "a word and a colon is text, a scheme is not");
   ok(!fix("North Goa", "https://evil.example").ok, "replace_text refuses text that becomes an address");
   for (const [find, replace, why, all] of [
     ["Welcom to Goa", "Welcome to Goa", "a heading and its translation attribute together", true], ["Chat on WhatsApp", "Chat with us (free)", "the text of a link"],
@@ -138,6 +143,19 @@ ok(!applyActions(SOURCES(), []).ok, "empty action list is not a valid change");
     ["6 days", "7 days", "text after a loose < sign"],
   ]) ok(fix(find, replace, all).ok, "replace_text still allows " + why);
   ok(fix("Chat on WhatsApp", "Pay $& now").changed["Domestic.dc.html"].includes("Pay $& now"), "a $ sign in the new text stays as typed");
+}
+
+{
+  // second review: prices with an end date, and the name in the approval
+  const S = () => ({ ...SOURCES(), "International.dc.html": ["const packages = [",
+    "  { id: 't-vie', slug: 'vietnam', name: 'Vietnam Discovery', price: '₹35,900', until: '2027-04-01T00:00:00+05:30' },",
+    "  { id: 't-bali', slug: 'bali', name: 'Bali Honeymoon', price: '₹46,000' },", "];"].join("\n") });
+  for (const a of [{ type: "set_place_price", slug: "vietnam" }, { type: "set_package_price", id: "t-vie" }, { type: "set_destination_price", slug: "vietnam" }, { type: "set_tier_price", id: "t-vie", tier: 4 }]) {
+    const r = applyActions(S(), [{ ...a, price: "39900" }]);
+    ok(!r.ok && /end date/.test(r.results[0].error), `${a.type} is refused for a price with an end date`);
+  }
+  const r = applyActions(S(), [{ type: "set_package_price", id: "t-bali", name: "Goa Getaway", price: "50000" }]);
+  ok(r.ok && /Bali Honeymoon \[t-bali\]/.test(r.results[0].diff) && !/Goa/.test(r.results[0].diff), "the approval names the package that really changes");
 }
 
 console.log(`\nACTIONS PASS: typed proposals routed to the right file + writer, bounded diffs, all-or-nothing batches, text-only edit guard. (${pass} checks)`);

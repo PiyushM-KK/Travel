@@ -131,6 +131,17 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
     }
     ok(true, `opening line and place: one strip at the top on at most ${(100 * most).toFixed(1)}% of the picture, glass included, and nothing below it`);
   }
+  {
+    // The owner can type any 28-letter place for a photo Reel, and a route can be long: the words must stay on the glass.
+    // So nothing solid and bright may sit in the side margins, beside the glass.
+    for (const st of S.STYLES) for (const [label, region] of [["Andaman And Nicobar Islands", ""], ["MUMBAI MAHABALESHWAR WAYANAD", ""], ["Andaman And Nicobar Islands", "kerala"]]) for (const phase of ["hook", "main", "close"]) {
+      if (st.layout === "postcard") continue;
+      const im = await Jimp.read(await makeStyledOverlay({ layout: st.layout, phase, accent: st.accent, region, hook: S.hookFor(st, label), headline: label, subtitle: "Thiruvananthapuram · Mahabaleshwar · Visakhapatnam · Rameswaram", phone: "+91 88660 50291" }));
+      const low = phase === "close" ? 528 : 410; // above the note
+      for (let y = 270; y < low; y += 2) for (const x of [1018, 1024, 1040, 1060, 1078, 2, 30, 50]) { const i = (y * 1080 + x) * 4, d = im.bitmap.data; assert.ok(!(d[i + 3] > 190 && d[i] > 200), `${st.id}/${phase}: "${label}" leaves the picture's safe width at ${x},${y}`); }
+    }
+    ok(true, "long typed places and long routes stay inside the side margins in every phase");
+  }
   await assert.rejects(makeStyledOverlay({ layout: "nope", phase: "main" }));
   ok(true, "an unknown layout is an error, not a blank overlay");
 

@@ -294,14 +294,17 @@ const lineWidth = (text, px) => px * [...String(text)].reduce((n, c) => n + (/[ 
 /** The strip for the opening line and for the place: the region's object, one line, and the route when there is one. */
 function strip(o, text, max, sub) {
   const room = 948, obj = o.object ? 118 : 0, pad = 40, end = 58; // `end`: the sign's point needs more air than a straight edge
-  const px = Math.max(30, Math.min(max, Math.floor(max * (room - obj - pad - end) / lineWidth(text, max))));
-  const subPx = 24, inner = Math.max(lineWidth(text, px), sub ? lineWidth(sub, subPx) : 0);
+  const free = room - obj - pad - end, fitPx = (s, top) => Math.min(top, Math.floor(top * free / lineWidth(s, top)));
+  // A long opening line (the owner can type a 28-letter place) goes on two lines; nothing ever leaves the glass.
+  const one = fitPx(text, max), two = !sub && one < 34, longest = String(text).split(" ").reduce((a, b) => (lineWidth(b, 1) > lineWidth(a, 1) ? b : a), "");
+  const px = two ? fitPx(longest, 34) : one;
+  const subPx = sub ? fitPx(sub, 24) : 0, inner = two ? free : Math.max(lineWidth(text, px), sub ? lineWidth(sub, subPx) : 0);
   const w = Math.min(room, Math.ceil(inner + obj + pad + end)), h = sub ? STRIP_H : 104, y = topOf(o) + STRIP_H - h;
   const x = SIDE[o.layout] === "center" ? Math.round((VW - w) / 2) : SIDE[o.layout] === "right" ? VW - SAFE.side - w : SAFE.side;
   return { x, y, w, h, nodes: [
     shape("glass", x, y, w, h, { form: GLASS_FORM[o.layout], water: sub ? 0.88 : 0.74, tint: 1.5 }), sit(o, x + 24, y + h - 10, 112),
-    words(x + pad + obj - (obj ? 14 : 0), y, w - pad - obj, h, {}, [
-      txt({ fontSize: `${px}px`, fontWeight: 700, lineHeight: 1.1, whiteSpace: "nowrap", ...LIT }, text),
+    words(x + pad + obj - (obj ? 14 : 0), y, w - pad - obj - (two ? end - 14 : 0), h, {}, [
+      txt({ fontSize: `${px}px`, fontWeight: 700, lineHeight: 1.1, ...(two ? {} : { whiteSpace: "nowrap" }), ...LIT }, text),
       sub ? txt({ fontSize: `${subPx}px`, fontWeight: 600, marginTop: "4px", whiteSpace: "nowrap", ...LIT }, sub) : box({}),
     ]),
   ] };
@@ -342,12 +345,12 @@ function mainBlock(o) {
  */
 function closeBlock(o) {
   const pc = o.layout === "postcard", x = pc ? 100 : SAFE.side, w = pc ? 880 : 948, h = CLOSE_H, y = topOf(o);
-  const title = `Plan your ${o.headline} trip`;
+  const title = `Plan your ${o.headline} trip`, roomy = (w - lineWidth(title, parseInt(fit(title, 44, 1500, 34), 10))) / 2; // free space left of the title, for the object
   return [
     ...(pc ? [words(96, 300, 500, 190, {}, [txt({ fontSize: fit(title, 58, 1300, 40), fontWeight: 700, color: DARK, lineHeight: 1.12 }, title)]),
       shape("postmark", 610, 310, 260, 120), shape("stamp", 790, 298, 184, 190, { accent: o.accent }), thing(o, 802, 313, 160)] : []),
     smallLogo(o.logo, { left: pc ? "114px" : `${SAFE.side}px`, top: `${underOf(o)}px` }),
-    shape("glass", x, y, w, h, { form: GLASS_FORM[o.layout], tint: 1.5 }), ...(pc ? [] : [thing(o, x + 34, y + 10, 72)]),
+    shape("glass", x, y, w, h, { form: GLASS_FORM[o.layout], tint: 1.5 }), ...(pc || roomy < 118 ? [] : [thing(o, x + 34, y + 10, 72)]),
     words(x + (pc ? 8 : 30), y + 6, w - (pc ? 16 : 60), h - 12, { alignItems: "center" }, [
       txt({ fontSize: pc ? "36px" : fit(title, 44, 1500, 34), fontWeight: 700, lineHeight: 1.1, textAlign: "center", ...LIT }, pc ? "Your trip, planned with you" : title),
       box({ alignItems: "center", marginTop: "12px" }, [pill(o.cta || "WhatsApp us to plan", { padding: "9px 24px 9px 18px" }, 30),

@@ -1,0 +1,14 @@
+{
+  "note": "Every track a Reel may use. Add a file here only with its source and licence, and the same facts in CREDITS.md. moods: see MOODS in automation/reel-styles.js.",
+  "tracks": [
+    {
+      "id": "hindi-travel",
+      "file": "reel-bed.mp3",
+      "moods": ["heritage", "desert"],
+      "title": "Hindi Travel",
+      "creator": "HappinessInMusic (Pixabay)",
+      "source": "https://pixabay.com/music/india-hindi-travel-538258/",
+      "licence": "Pixabay Content License"
+    }
+  ]
+}

@@ -239,6 +239,168 @@ async function makeVideoOverlay(opts = {}) {
   return new Resvg(svg, { fitTo: { mode: "width", value: VW }, background: "rgba(0,0,0,0)" }).render().asPng();
 }
 
+/* ------------------------------------------------------------------------------------------------------
+ * STYLED REEL OVERLAYS (2026-12-29) - five layouts so neighbouring Reels do not look the same.
+ *
+ * A single-place Reel shows three overlays in turn: "hook" (the opening line), "main" (the place) and
+ * "close" (how to book). Everything a viewer must read stays inside SAFE: Meta's ads guide asks for about
+ * 14% of the top, 35% of the bottom and 6% of each side free of text and logos, because the app's own
+ * buttons and caption sit there. The classic overlay above puts its whole text block in that bottom 35%.
+ * ---------------------------------------------------------------------------------------------------- */
+const SAFE = { top: 270, bottom: 1248, side: 66 };
+const DARK = "#2A1510";
+const SHADOW = "0 2px 10px rgba(0,0,0,0.65)"; // white words must stay readable over a bright sky
+// The postcard layout shows the footage in this window instead of full screen (video-branding scales it in).
+const POSTCARD_WINDOW = { x: 90, y: 500, w: 900, h: 1080 };
+const LAYOUTS = ["corner", "route", "headline", "postcard", "ticket"];
+
+const abs = (style, children) => box({ position: "absolute", ...style }, children);
+const shade = (top, height, stops) => abs({ top: `${top}px`, left: 0, width: `${VW}px`, height: `${height}px`, background: `linear-gradient(to bottom, ${stops})` });
+const fit = (text, max, perChar, min) => `${Math.max(min, Math.min(max, Math.floor(perChar / Math.max(1, String(text).length))))}px`;
+const logoChip = (logo, style) => (logo ? abs({ background: "white", borderRadius: "16px", padding: "10px 16px", ...style }, [img(logo, { width: "190px", height: "64px", objectFit: "contain" })]) : box({}));
+const badgeRow = (badges, color, justify) => box({ flexWrap: "wrap", justifyContent: justify || "flex-start" }, badges.map((b) => badge(b.icon, b.label)));
+const pill = (text, extra) => box({ backgroundColor: "#25D366", borderRadius: "44px", padding: "18px 34px 18px 28px", alignItems: "center", ...extra }, [
+  img(whatsappIcon("white"), { width: "40px", height: "40px", marginRight: "14px" }),
+  txt({ fontSize: "34px", fontWeight: 600, color: "white" }, text),
+]);
+
+/** The opening line. Same words for one style, but its place, colour and shape belong to the layout. */
+function hookBlock(o) {
+  const size = fit(o.hook, 96, 2150, 62);
+  if (o.layout === "postcard") return [
+    abs({ left: "90px", right: "90px", top: "288px", height: "196px", alignItems: "center", justifyContent: "center" }, [
+      txt({ fontSize: fit(o.hook, 64, 1500, 44), fontWeight: 700, color: DARK, textAlign: "center" }, o.hook)]),
+  ];
+  if (o.layout === "headline") return [
+    shade(420, 620, "rgba(0,0,0,0) 0%, rgba(0,0,0,0.45) 50%, rgba(0,0,0,0) 100%"),
+    abs({ left: "66px", right: "66px", top: "600px", height: "260px", alignItems: "center", justifyContent: "center" }, [
+      txt({ fontSize: size, fontWeight: 700, color: "white", textShadow: SHADOW, textAlign: "center", lineHeight: 1.12 }, o.hook)]),
+  ];
+  if (o.layout === "ticket") return [
+    shade(760, 1160, "rgba(0,0,0,0) 0%, rgba(0,0,0,0.6) 45%, rgba(0,0,0,0.6) 100%"),
+    abs({ left: "66px", right: "120px", bottom: `${VH - SAFE.bottom + 70}px`, flexDirection: "column" }, [
+      box({ width: "120px", height: "10px", backgroundColor: o.accent, marginBottom: "26px" }),
+      txt({ fontSize: size, fontWeight: 700, color: "white", textShadow: SHADOW, lineHeight: 1.1 }, o.hook)]),
+  ];
+  if (o.layout === "route") return [
+    shade(0, 1000, "rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.42) 55%, rgba(0,0,0,0) 100%"),
+    abs({ left: "66px", right: "120px", top: "400px" }, [
+      txt({ fontSize: size, fontWeight: 700, color: "white", textShadow: SHADOW, lineHeight: 1.1 }, o.hook)]),
+  ];
+  return [ // corner: a solid label, like a sticker
+    abs({ left: "66px", right: "66px", top: "430px" }, [
+      txt({ backgroundColor: o.accent, color: DARK, borderRadius: "22px", padding: "24px 34px", fontSize: fit(o.hook, 76, 1750, 50), fontWeight: 700, lineHeight: 1.12 }, o.hook)]),
+  ];
+}
+
+/** The place: name, real route (blank when the catalogue has none) and the service badges. */
+function mainBlock(o) {
+  const stops = String(o.subtitle || "").split("·").map((x) => x.trim()).filter(Boolean).slice(0, 4);
+  const name = o.headline;
+  if (o.layout === "postcard") return [
+    abs({ left: "90px", right: "90px", top: "284px", height: "204px", justifyContent: "space-between", alignItems: "center" }, [
+      box({ flexDirection: "column", flexGrow: 1, flexShrink: 1 }, [
+        txt({ fontSize: fit(name, 88, 780, 56), fontWeight: 700, color: DARK, lineHeight: 1.05 }, name),
+        stops.length ? txt({ fontSize: "27px", fontWeight: 400, color: "#5A3A30", marginTop: "6px" }, stops.join(" · ")) : box({}),
+      ]),
+      o.logo ? box({ border: `4px solid ${o.accent}`, padding: "12px", marginLeft: "20px", backgroundColor: "white" }, [img(o.logo, { width: "170px", height: "104px", objectFit: "contain" })]) : box({}),
+    ]),
+  ];
+  if (o.layout === "headline") return [
+    shade(0, 900, "rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.52) 60%, rgba(0,0,0,0) 100%"),
+    abs({ left: "66px", right: "66px", top: "300px", flexDirection: "column", alignItems: "center" }, [
+      txt({ fontSize: fit(name, 190, 1210, 84), fontWeight: 700, color: "white", textShadow: SHADOW, letterSpacing: "4px", lineHeight: 1 }, name.toUpperCase()),
+      box({ width: "160px", height: "8px", backgroundColor: "#F4A21E", marginTop: "24px", marginBottom: "22px" }),
+      stops.length ? txt({ fontSize: "32px", fontWeight: 600, color: "white", textAlign: "center", textShadow: SHADOW }, stops.join(" · ")) : box({}),
+      o.logo ? box({ background: "white", borderRadius: "16px", padding: "10px 16px", marginTop: "28px" }, [img(o.logo, { width: "190px", height: "64px", objectFit: "contain" })]) : box({}),
+    ]),
+  ];
+  if (o.layout === "ticket") return [
+    abs({ left: "66px", right: "66px", top: "930px", height: "270px", borderRadius: "26px", backgroundColor: CREAM }, [
+      box({ flexDirection: "column", justifyContent: "center", flexGrow: 1, flexShrink: 1, padding: "0 36px" }, [
+        txt({ fontSize: "24px", fontWeight: 600, color: RED, letterSpacing: "3px" }, "YOUR NEXT TRIP"),
+        txt({ fontSize: fit(name, 96, 760, 58), fontWeight: 700, color: DARK, lineHeight: 1.05 }, name),
+        stops.length ? txt({ fontSize: "25px", fontWeight: 400, color: "#5A3A30", marginTop: "8px" }, stops.join(" · ")) : box({}),
+      ]),
+      box({ width: "0px", borderLeft: `5px dashed ${o.accent}`, marginTop: "26px", marginBottom: "26px" }),
+      box({ width: "250px", alignItems: "center", justifyContent: "center" }, [o.logo ? img(o.logo, { width: "200px", height: "110px", objectFit: "contain" }) : box({})]),
+    ]),
+  ];
+  if (o.layout === "route") return [
+    shade(0, 1300, "rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.38) 70%, rgba(0,0,0,0) 100%"),
+    logoChip(o.logo, { left: "66px", top: "290px" }),
+    abs({ left: "66px", right: "120px", top: "410px", flexDirection: "column" }, [
+      txt({ fontSize: fit(name, 120, 1100, 72), fontWeight: 700, color: "white", textShadow: SHADOW, lineHeight: 1.05, marginBottom: "26px" }, name),
+      ...stops.map((s, i) => box({ alignItems: "center", marginBottom: "18px" }, [
+        box({ width: "26px", height: "26px", borderRadius: "13px", border: `6px solid ${o.accent}`, backgroundColor: i === 0 ? o.accent : "rgba(0,0,0,0)", marginRight: "20px" }),
+        txt({ fontSize: "38px", fontWeight: 600, color: "white", textShadow: SHADOW }, s),
+      ])),
+    ]),
+  ];
+  return [ // corner: name low and left, footage above it untouched
+    shade(740, 1180, "rgba(0,0,0,0) 0%, rgba(0,0,0,0.62) 42%, rgba(0,0,0,0.62) 100%"),
+    logoChip(o.logo, { left: "66px", top: "290px" }),
+    abs({ left: "66px", right: "66px", bottom: `${VH - SAFE.bottom + 52}px`, flexDirection: "column" }, [
+      txt({ fontSize: fit(name, 116, 1100, 72), fontWeight: 700, color: "white", textShadow: SHADOW, lineHeight: 1.05 }, name),
+      stops.length ? txt({ fontSize: "31px", fontWeight: 400, color: CREAM, marginTop: "6px", marginBottom: "22px" }, stops.join(" · ")) : box({ marginBottom: "16px" }),
+      badgeRow(o.badges),
+    ]),
+  ];
+}
+
+/** The last seconds: how to book. Wording is the same on every Reel; position and colour follow the layout. */
+function closeBlock(o) {
+  const card = o.layout === "postcard" || o.layout === "ticket";
+  const ink = card ? DARK : "white", soft = card ? "#5A3A30" : CREAM;
+  const low = o.layout === "corner" || o.layout === "ticket";
+  const darkIcons = card ? { backgroundColor: DARK, borderRadius: "18px", padding: "14px 0 14px 24px" } : {};
+  return [
+    card ? box({}) : shade(0, VH, "rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.58) 50%, rgba(0,0,0,0.45) 100%"),
+    abs({ left: "66px", right: "66px", top: `${o.layout === "postcard" ? SAFE.top : o.layout === "ticket" ? 540 : low ? 600 : 440}px`, flexDirection: "column", alignItems: "center",
+      ...(card ? { backgroundColor: CREAM, borderRadius: o.layout === "postcard" ? "0px" : "26px", padding: "40px 30px" } : {}),
+      ...(o.layout === "postcard" ? { height: "760px", justifyContent: "center" } : {}) }, [
+      o.logo ? box({ background: "white", borderRadius: "18px", padding: "14px 22px", marginBottom: "26px" }, [img(o.logo, { width: "270px", height: "92px", objectFit: "contain" })]) : box({}),
+      txt({ fontSize: fit(`Plan your ${o.headline} trip`, 62, 1500, 44), fontWeight: 700, color: ink, textAlign: "center", marginBottom: "26px" }, `Plan your ${o.headline} trip`),
+      pill(o.cta || "WhatsApp us to plan"),
+      txt({ fontSize: "40px", fontWeight: 700, color: ink, marginTop: "22px" }, o.phone || ""),
+      txt({ fontSize: "27px", fontWeight: 600, color: soft, marginTop: "6px", marginBottom: "24px" }, o.handle || "@skylinetravelplanner"),
+      box({ justifyContent: "center", ...darkIcons }, [badgeRow(o.badges, "white", "center")]),
+    ]),
+  ];
+}
+
+/**
+ * One transparent 1080x1920 PNG for one phase of a styled Reel.
+ * @param opts { layout, phase: "hook"|"main"|"close", accent, hook, headline, subtitle, cta, phone, handle,
+ *               logoPath, badges, credit }
+ */
+async function makeStyledOverlay(opts = {}) {
+  if (!LAYOUTS.includes(opts.layout)) throw new Error(`unknown Reel layout "${opts.layout}"`);
+  const satori = require("satori").default || require("satori");
+  const { Resvg } = require("@resvg/resvg-js");
+  const o = { accent: SAFFRON, ...opts, headline: String(opts.headline || ""), hook: String(opts.hook || ""),
+    logo: opts.logoPath ? dataUri(opts.logoPath, "image/jpeg") : "", badges: opts.badges && opts.badges.length ? opts.badges : VIDEO_BADGES };
+  const block = { hook: hookBlock, main: mainBlock, close: closeBlock }[o.phase];
+  if (!block) throw new Error(`unknown Reel phase "${o.phase}"`);
+  const w = POSTCARD_WINDOW, pc = o.layout === "postcard";
+  const tree = box({ position: "relative", width: `${VW}px`, height: `${VH}px`, fontFamily: "Poppins" }, [
+    // postcard: a cream card around the footage window (the window itself is left see-through). The words sit
+    // above the picture, because the lower part of the screen belongs to the app's caption and buttons.
+    ...(pc ? [
+      abs({ left: `${w.x - 24}px`, top: `${SAFE.top}px`, width: `${w.w + 48}px`, height: `${w.y - SAFE.top}px`, backgroundColor: CREAM }),
+      abs({ left: `${w.x - 24}px`, top: `${w.y}px`, width: "24px", height: `${w.h}px`, backgroundColor: CREAM }),
+      abs({ left: `${w.x + w.w}px`, top: `${w.y}px`, width: "24px", height: `${w.h}px`, backgroundColor: CREAM }),
+      abs({ left: `${w.x - 24}px`, top: `${w.y + w.h}px`, width: `${w.w + 48}px`, height: "24px", backgroundColor: CREAM }),
+    ] : []),
+    ...block(o),
+    // AI disclosure on every phase, inside the safe area and at the 24 px STYLE-TRENDS.md asks for.
+    abs({ right: `${SAFE.side}px`, top: `${SAFE.bottom - 40}px`, ...(pc ? { right: "106px" } : {}) }, [
+      txt({ fontSize: "24px", fontWeight: 600, color: "white", backgroundColor: "rgba(0,0,0,0.45)", borderRadius: "8px", padding: "2px 12px" }, String(o.credit || "AI-generated · illustrative"))]),
+  ]);
+  const svg = await satori(tree, { width: VW, height: VH, fonts: loadFonts() });
+  return new Resvg(svg, { fitTo: { mode: "width", value: VW }, background: "rgba(0,0,0,0)" }).render().asPng();
+}
+
 /** jimp fallback so a render failure never blocks a post. */
 async function renderFallback(opts) {
   const { Jimp, loadFont } = require("jimp");
@@ -283,4 +445,4 @@ function pickPhoto(fsMod, dir, slug) {
   return path.join(dir, pool[Math.floor(Math.random() * pool.length)]);
 }
 
-module.exports = { makeCard, makeVideoOverlay, pickPhoto, renderSatori, renderFallback, decorBackgroundUri, W, H, VW, VH };
+module.exports = { makeCard, makeVideoOverlay, makeStyledOverlay, LAYOUTS, SAFE, POSTCARD_WINDOW, pickPhoto, renderSatori, renderFallback, decorBackgroundUri, W, H, VW, VH };

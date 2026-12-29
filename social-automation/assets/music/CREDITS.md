@@ -1,6 +1,10 @@
-# Reel music bed
+# Reel music
 
-`reel-bed.mp3` is muxed under every AI video Reel (automation/video-branding.js; the clips themselves are silent).
+Every track a Reel may use is listed in `tracks.json` (what the code reads) and here (where it came from and why we
+may use it). `automation/reel-styles.js` picks one that suits the place and was not on the previous Reel. While only
+one track is installed, every Reel still gets that one.
+
+## `reel-bed.mp3` (id `hindi-travel`)
 
 | Field | Value |
 |---|---|
@@ -13,4 +17,13 @@
 | Mastering | two-pass loudnorm to -14 LUFS / -1 dBTP (measured -14.2 LUFS, peak -3.1 dBFS), MP3 192 kbps 48 kHz; sha256 2117e3cdd9e9 |
 | In a Reel | full level + 1 s fade-in + 1.5 s fade-out + limiter 0.89: a 10 s test mix measured -12.8 LUFS, peak -1.9 dBFS |
 
-To change the track: same rules (Pixabay, not Content ID registered, owner's choice), master to -14 LUFS, update this table.
+## Adding a track
+1. Instrumental, 15 s or longer, with a licence that covers a client's commercial Instagram and Facebook posts, and the
+   owner's choice. Pixabay (not "Content ID Registered") is one source. Not allowed: songs from Instagram's own music
+   library, or Canva Pro music (BLOCKED.md, B-MUSIC).
+2. Start it at its strongest point: a Reel is only 8 s long.
+3. Master to -14 LUFS / -1 dBTP, MP3 192 kbps.
+4. Add it to `tracks.json` with its `moods`, and add its source and licence here. `tests/check_reel_styles.js` fails if
+   a file, its manifest entry or its credit is missing.
+
+Wanted: 3 mountain, 2 water, 1 beach, 1 desert, 1 heritage (the sound of each mood is in `MOODS`, reel-styles.js).

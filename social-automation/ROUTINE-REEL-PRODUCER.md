@@ -44,21 +44,26 @@ and the failure modes that have already been diagnosed — do not re-derive them
    `gh run list --repo PiyushM-KK/Travel --workflow=video-post.yml --limit 5`.
    If a Reel already exists for today, stop and say so — the Action de-dups on `video-<date>` anyway.
 
-2. **Pick ONE destination**, rotating and avoiding the last few. `social-automation/automation/video-scenes.js`
-   holds the list (`SCENES`); recent picks are recorded in each Airtable row's `sceneMeta.slugs`.
-   **One destination per Reel** — never label a clip with a place that is not in that footage.
+2. **Get this week's plan** from `main` (it generates nothing and spends nothing):
+   `cd social-automation && node automation/reel-styles.js --date <today, YYYY-MM-DD>`
+   It prints `place`, `style`, `opening`, `musicMood`, `clipSeconds` and two `prompts`. Use them as printed:
+   do not hand-write a prompt and do not swap the place or the style. They rotate so that neighbouring Reels
+   differ in place, camera work, light, opening line, layout and music.
+   **One destination per Reel** — both shots show the same place, and nothing else may be labelled.
 
-3. **Build the prompt** with `buildVideoPrompt([scene])` from `video-scenes.js` — do not hand-write it.
-   It already specifies the slow, unhurried drone motion the owner asked for.
+3. If that command fails, stop and report. Do not fall back to an older prompt.
 
 4. **Generate via the Higgsfield connector:**
-   `generate_video` with `model: "veo3_1_lite"`, `duration: 8`, `aspect_ratio: "9:16"`,
-   `generate_audio: true`, `use_unlim: false`.
-   - **Preflight with `get_cost: true` first** and stop if it exceeds **15 credits**.
-   - Poll with `jobs_wait` until terminal, then take `result_url`.
+   TWO clips, one per prompt, in the printed order: `generate_video` with `model: "veo3_1_lite"`,
+   `duration: 4`, `aspect_ratio: "9:16"`, `generate_audio: true`, `use_unlim: false`.
+   - **Preflight each with `estimate_video_cost` first** and stop if the two together exceed **15 credits**
+     (measured 2026-12-29: 6 credits each, 12 for both - the same as one 8 s clip).
+   - Poll with `jobs_wait` until both are terminal, then take both `result_url`s, in order.
+   - If one clip fails, retry that one once. If it fails again, stop and report.
    - If it fails with **`not_enough_boost_credits`** (a 429), that is the premium-model quota, NOT the
-     credit balance. Do not retry in a loop. Fall back to `model: "kling3_0"`, `duration: 8`,
-     `aspect_ratio: "9:16"`, `sound: "on"` — preflight it too and stop if it exceeds 35 credits.
+     credit balance. Do not retry in a loop. Fall back to `model: "kling3_0"`, `duration: 4`,
+     `aspect_ratio: "9:16"`, `sound: "on"` for BOTH clips — preflight them too and stop if everything spent
+     and planned in this run exceeds 35 credits.
      If that also fails, stop and report; do not fall back to the silent API path.
 
 5. **Hand the clip to the pipeline** — it does the branding, QA, hosting, notification and approval.
@@ -68,7 +73,7 @@ and the failure modes that have already been diagnosed — do not re-derive them
    ```
    git fetch origin main
    gh workflow run video-post.yml --repo PiyushM-KK/Travel --ref main \
-     -f clip_url="<result_url>" -f place="<scene label, e.g. Himachal>"
+     -f clip_url="<result_url 1>,<result_url 2>" -f place="<place>" -f style="<style>"
    ```
    Then CONFIRM the run really built from main before trusting it:
    ```
@@ -80,15 +85,15 @@ and the failure modes that have already been diagnosed — do not re-derive them
 
 6. **Verify.** Watch the run to completion. A good run ends `"status":"pending_approval"` with a
    `videoUrl`, and logs `{"evt":"video_notify","kind":"awaiting_approval","sent":true}`.
-   It also logs `{"evt":"video_overlays","n":1,"places":["<Place>"]}` - one overlay per scene. If `n`
-   does not match the number of places, stop and report rather than approving.
+   It also logs `{"evt":"video_overlays","n":1,"places":["<Place>"],"layers":3,"style":"<style>","music":"<track>"}`.
+   If `n` is not 1, or the place or the style is not the one you planned, stop and report rather than approving.
 
-7. **Report** in 3-4 lines: destination, credits spent, the Reel URL, and whether WhatsApp delivered.
+7. **Report** in 3-4 lines: destination, style, music track, credits spent, the Reel URL, and whether WhatsApp delivered.
 
-**Branding is automatic - do not rebuild it.** The Action composites a transparent PNG rendered by the
-SAME satori template as the feed cards (`engine/card.js` -> `makeVideoOverlay`): white Skyline logo chip,
-the place name, the route line, the four service badges, the green "WhatsApp us to plan" pill, handle +
-tagline, phone, and the AI-generated disclosure. **There is deliberately NO PRICE on the video** (owner's
+**Branding is automatic - do not rebuild it.** The Action joins the two shots, picks a music track that suits
+the place and was not on the last Reel, and composites the style's own overlay (`engine/card.js` ->
+`makeStyledOverlay`): the opening line, then the place name, route and Skyline logo, then "WhatsApp us to
+plan" with the phone, handle and service badges. The AI-generated disclosure is on screen throughout. **There is deliberately NO PRICE on the video** (owner's
 call). The route line is read from the real catalogue and is left BLANK where a destination has no package
 (Ladakh has none). Do not add a price, do not write a route, do not hand-edit the overlay.
 

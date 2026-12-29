@@ -28,7 +28,11 @@ on:
         required: false
         default: ""
       clip_url:
-        description: "Brand+publish a PRE-GENERATED clip at this https URL instead of generating one (used for Veo/Kling clips made via the connector, which have native audio and 9:16). Leave blank normally."
+        description: "Brand+publish a PRE-GENERATED clip at this https URL instead of generating one (used for Veo/Kling clips made via the connector, which have native audio and 9:16). Two links, separated by a comma, = two shots of the SAME place, joined. Leave blank normally."
+        required: false
+        default: ""
+      style:
+        description: "Look of this Reel: arrive, details, postcard, sweep or dusk (automation/reel-styles.js). With clip_url give the look the clip was filmed in. Blank = the look used longest ago. 'classic' = the single overlay used before 2026-12-29."
         required: false
         default: ""
       place:
@@ -73,6 +77,7 @@ jobs:
           SOCIAL_VIDEO_RETRY: ${{ inputs.retry }}
           SOCIAL_VIDEO_CLIP_URL: ${{ inputs.clip_url }}
           SOCIAL_VIDEO_PLACE: ${{ inputs.place }}
+          SOCIAL_VIDEO_STYLE: ${{ inputs.style }}
           HF_CREDENTIALS: ${{ secrets.HF_CREDENTIALS }}
           # higgsfield.js accepts EITHER the joined form above OR these two halves.
           # Forward both, so setting only the split pair can't silently skip the run.

@@ -374,6 +374,11 @@ async function runJob(opts = {}) {
     try { const vq = require("./video-qa"); assessVideo = (f, o) => vq.assessVideoFile(f, o); } catch { /* video-qa optional */ }
     // a Reel the owner asked for on WhatsApp (job reel-request) always waits for the owner's approve
     const live = !opts.forceHold && (opts.live === true || process.env.SOCIAL_VIDEO_LIVE === "true");
+    const clipUrls = opts.generateVideo ? [] : String(process.env.SOCIAL_VIDEO_CLIP_URL || "").split(/[\s,]+/).filter(Boolean);
+    if (clipUrls.length > 2 || clipUrls.some((u) => !/^https:\/\//.test(u))) throw new Error("clip_url takes one or two https links");
+    const styleId = opts.generateVideo ? "" : String(process.env.SOCIAL_VIDEO_STYLE || "").trim().toLowerCase();
+    if (styleId && styleId !== "classic" && !require("./reel-styles").STYLE_BY_ID.has(styleId)) throw new Error(`unknown Reel style "${styleId}" (nothing was generated)`);
+    if (clipUrls.length > 1 && !process.env.SOCIAL_VIDEO_PLACE) throw new Error("two clips need the place they both show");
     const out = await runVideoPost(store, {
       client: client.id, now,
       // PRE-GENERATED CLIP: the models with native audio + native 9:16 (Veo 3.1, Kling 3.0) live on
@@ -398,8 +403,14 @@ async function runJob(opts = {}) {
             return hits.length ? { scenes: hits } : {}; })()
         : {}),
       generateVideo: opts.generateVideo
-        || (process.env.SOCIAL_VIDEO_CLIP_URL ? async () => ({ url: String(process.env.SOCIAL_VIDEO_CLIP_URL) }) : null)
+        || (clipUrls.length ? async () => ({ url: clipUrls[0] }) : null)
         || resolveHiggsfieldText(),
+      // Two ready-made shots of the SAME place are joined; anything the Action films itself is a styled pair.
+      ...(clipUrls.length ? { clipUrls } : opts.generateVideo ? {} : { shotPair: true }),
+      ...(styleId ? { style: styleId } : {}),
+      // The clip's own sound is kept only when it was filmed from a style's prompt, which asks for natural
+      // sound and no music. An older clip may already contain music, and two tunes at once is worse than none.
+      naturalSound: Boolean(clipUrls.length && styleId && styleId !== "classic"),
       // the owner's own photo (reel-request) is not AI footage: the AI-video QA does not apply to it
       assessVideo: opts.skipQa ? null : assessVideo,
       ...(opts.download ? { download: opts.download } : {}),

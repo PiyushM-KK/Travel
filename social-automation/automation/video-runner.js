@@ -14,24 +14,42 @@ const os = require("os");
 const path = require("path");
 const { pickScenes, buildVideoPrompt } = require("./video-scenes");
 const { resolveCuts, hasRealCuts, concatClips, probeDuration } = require("./video-branding");
+const { STYLE_BY_ID, DEFAULT_TRACK, pickStyle, pickTrack, buildShotPrompts, hookFor } = require("./reel-styles");
 const { allPackages, priceNum } = require("./packages");
 const { redact } = require("../engine/publish"); // secret-safe error text on the failure paths
 
 function dateKey(now) { return (now || new Date()).toISOString().slice(0, 10); }
 
-/** Slugs used by the most recent video Reels, so pickScenes can avoid repeating them. Best-effort. */
-async function recentSceneSlugs(store, limit = 6) {
-  const slugs = [];
+/** sceneMeta of the most recent video Reels, newest first. Best-effort: no history is not an error. */
+async function recentReels(store, limit = 12) {
   try {
     const rows = [];
     for (const st of ["published", "pending_approval", "failed"]) {
       if (typeof store.listByStatus === "function") rows.push(...(await store.listByStatus(st)));
     }
-    rows.filter((r) => r.source === "video-post" && r.sceneMeta && Array.isArray(r.sceneMeta.slugs))
+    return rows.filter((r) => r.source === "video-post" && r.sceneMeta && Array.isArray(r.sceneMeta.slugs))
       .sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")))
-      .forEach((r) => { for (const s of r.sceneMeta.slugs) if (slugs.length < limit) slugs.push(s); });
-  } catch { /* best-effort */ }
-  return slugs;
+      .slice(0, limit).map((r) => r.sceneMeta);
+  } catch { return []; }
+}
+
+/** Slugs used by the most recent video Reels, so pickScenes can avoid repeating them. Best-effort. */
+async function recentSceneSlugs(store, limit = 6) {
+  return (await recentReels(store)).flatMap((m) => m.slugs).slice(0, limit);
+}
+
+/**
+ * When each overlay of a styled single-place Reel is on screen: the opening line, then the place, then how
+ * to book. A clip under 5 s has no room for the closing card, so the place stays up to the end.
+ */
+function stylePhases(duration) {
+  const d = Number(duration) || 8, r = (x) => Math.round(x * 1000) / 1000;
+  const hookEnd = r(Math.min(2, d * 0.28));
+  const closeAt = d >= 5 ? r(d - (d >= 7 ? 2.3 : 1.7)) : null;
+  // 0.02 s short of the next start: ffmpeg's between() includes both ends, which would draw two at once
+  return [{ phase: "hook", start: 0, end: r(hookEnd - 0.02) },
+    { phase: "main", start: hookEnd, ...(closeAt ? { end: r(closeAt - 0.02) } : {}) },
+    ...(closeAt ? [{ phase: "close", start: closeAt }] : [])];
 }
 
 /** The brand-intro caption — grounded in the REAL destinations shown; honest AI-visuals disclaimer. */
@@ -120,19 +138,29 @@ async function runVideoPost(store, ctx = {}) {
     return { status: "skipped", reason: "video generation not configured — set Higgsfield creds (HF_CREDENTIALS)" };
   }
 
-  const recent = await recentSceneSlugs(store);
+  const history = await recentReels(store);
+  const recent = history.flatMap((m) => m.slugs).slice(0, 6);
   // ctx.scenes pins the destination - required when branding a PRE-GENERATED clip, because the label
   // must name the place actually in that footage rather than whatever the rotation would have picked.
   let scenes = (Array.isArray(ctx.scenes) && ctx.scenes.length ? ctx.scenes
     : pickScenes({ now, count: ctx.count || 1, recent })); // ONE destination per Reel - label must match footage // `let`: the honesty gate below may narrow this to one
-  const prompt = buildVideoPrompt(scenes); // kept for the row/caption record: what the Reel is meant to show
+  // THE LOOK. ctx.style names one (the routine passes the look it filmed); otherwise take the one used longest
+  // ago, so neighbouring Reels always differ. "classic" is the old single overlay, kept as an off switch.
+  if (ctx.style && ctx.style !== "classic" && !STYLE_BY_ID.has(ctx.style)) throw new Error(`unknown Reel style "${ctx.style}"`);
+  const style = ctx.style === "classic" ? null
+    : ctx.style ? STYLE_BY_ID.get(ctx.style) : pickStyle({ now, recent: history.map((m) => m.style).filter(Boolean) });
+  // THE MUSIC. One that suits the place and was not on the previous Reel. A Reel from before the track list
+  // existed carried the original bed, so an entry with no music id counts as that one.
+  const track = ctx.musicPath ? null : pickTrack({ slug: scenes[0].slug, recent: history.map((m) => m.music || DEFAULT_TRACK) });
+  // TWO SHOTS of the same place when we film it ourselves (ctx.shotPair), for the price of one long shot.
+  const shotPrompts = ctx.shotPair && style && scenes.length === 1 ? buildShotPrompts(style, scenes[0]) : [];
   // TRUE MONTAGE: one generation PER destination, joined locally. Kling's duration is an enum (5|10), so
   // 3 places x 5s = a 15s Reel. `duration` is the WHOLE montage; perClip is what we ask the model for.
   // A single-destination Reel (the default since 77cdf41) gets Kling's full 10 s clip; only a montage
   // splits into 5 s clips. Before 2026-10-22 the 5 s montage value applied to single Reels too, so every
   // Reel came out 5 s long - half what higgsfield.js DEFAULT_DURATION and the original 10 s Reel assumed.
-  const perClip = ctx.perClip || (scenes.length === 1 ? 10 : 5);
-  const duration = ctx.duration || perClip * scenes.length;
+  const perClip = ctx.perClip || (scenes.length === 1 && shotPrompts.length < 2 ? 10 : 5);
+  const duration = ctx.duration || perClip * Math.max(scenes.length, shotPrompts.length);
 
   const row = await store.create({
     status: "planned", source: "video-post", sourceMessageId: smid, client: ctx.client || "skyline",
@@ -159,15 +187,19 @@ async function runVideoPost(store, ctx = {}) {
       // different place names stamped over it. Generating each place separately costs more (3 x 5s
       // instead of 1 x 10s) and is the only way a label can be guaranteed to sit over its own footage.
       const files = [];
-      for (const sc of scenes) {
-        const g = await generateVideo(buildVideoPrompt([sc]), { ...(ctx.videoGenOpts || {}), duration: perClip });
+      // Shots to fetch: ready-made clips of the one pinned place, else a styled pair, else one per place.
+      const jobs = ctx.clipUrls && ctx.clipUrls.length ? ctx.clipUrls.map((url) => ({ url }))
+        : shotPrompts.length ? shotPrompts.map((prompt) => ({ prompt }))
+          : scenes.map((sc) => ({ prompt: buildVideoPrompt([sc]) }));
+      for (const job of jobs) {
+        const g = job.url ? { url: job.url } : await generateVideo(job.prompt, { ...(ctx.videoGenOpts || {}), duration: perClip });
         const u = g && (g.url || g);
         if (!u) break;
         const cf = path.join(tmp, `vclip-${smid}-${attempt}-${files.length}.mp4`);
         await download(u, cf);
         files.push(cf);
       }
-      if (files.length !== scenes.length) { rejected.push(`generator returned ${files.length}/${scenes.length} clips`); continue; }
+      if (files.length !== jobs.length) { rejected.push(`generator returned ${files.length}/${jobs.length} clips`); continue; }
       clipUrl = files.length === 1 ? files[0] : "";
       rawFile = path.join(tmp, `vraw-${smid}-${attempt}.mp4`);
       // Cuts come from the join itself - we made the boundaries, so we know them exactly and never
@@ -176,8 +208,8 @@ async function runVideoPost(store, ctx = {}) {
       // A single clip needs no join - skip the extra re-encode and use it as-is.
       const joined = files.length === 1
         ? { outPath: (rawFile = files[0]), cuts: [], duration: await probeDuration(files[0]) }
-        : await concat(files, rawFile, { cwd: ctx.cwd });
-      cuts = joined.cuts;
+        : await concat(files, rawFile, { cwd: ctx.cwd, keepAudio: scenes.length === 1 });
+      cuts = scenes.length === 1 ? [] : joined.cuts; // a cut between two shots of ONE place changes no label
       montageDuration = joined.duration || duration;
       // Safety net: if probing failed and we could not derive real boundaries, do NOT fall back to even
       // splits across several place names - narrow to a single label instead.
@@ -209,6 +241,26 @@ async function runVideoPost(store, ctx = {}) {
     const pkgs = ctx.packages || allPackages();
     const overlays = [];
     if (ctx.overlays) { overlays.push(...ctx.overlays); }
+    else if (style) {
+      const { makeStyledOverlay } = require("../engine/card");
+      for (let i = 0; i < scenes.length; i++) {
+        const sc = scenes[i];
+        // one place: opening line -> place -> how to book. Several places: just each name over its own footage.
+        const phases = scenes.length === 1 ? stylePhases(montageDuration)
+          : [{ phase: "main", start: i === 0 ? 0 : cuts[i - 1], ...(i < scenes.length - 1 ? { end: cuts[i] } : {}) }];
+        for (const ph of phases) {
+          const png = await makeStyledOverlay({
+            layout: style.layout, phase: ph.phase, accent: style.accent, hook: hookFor(style, sc.label),
+            headline: sc.label, subtitle: sc.route || routeForLabel(sc.label, pkgs),
+            cta: "WhatsApp us to plan", phone: ctx.phone, handle: ctx.handle, logoPath: ctx.logoPath,
+            ...(ctx.visualNote ? { credit: String(ctx.visualNote).replace(/^\(|\)$/g, "") } : {}),
+          });
+          const op = path.join(tmp, `vov-${smid}-${i}-${ph.phase}.png`);
+          fs.writeFileSync(op, png);
+          overlays.push({ path: op, start: ph.start, ...(ph.end != null ? { end: ph.end } : {}) });
+        }
+      }
+    }
     else {
       const { makeVideoOverlay } = require("../engine/card");
       for (let i = 0; i < scenes.length; i++) {
@@ -228,12 +280,14 @@ async function runVideoPost(store, ctx = {}) {
         overlays.push({ path: op, ...(scenes.length > 1 ? { start: i === 0 ? 0 : cuts[i - 1], ...(i < scenes.length - 1 ? { end: cuts[i] } : {}) } : {}) });
       }
     }
-    try { console.log(JSON.stringify({ evt: "video_overlays", n: overlays.length, places: scenes.map((x) => x.label) })); } catch { /* ignore */ }
+    try { console.log(JSON.stringify({ evt: "video_overlays", n: style ? scenes.length : overlays.length, places: scenes.map((x) => x.label), layers: overlays.length, style: style ? style.id : "classic", music: track ? track.id : "" })); } catch { /* ignore */ }
     await brand({ inputPath: rawFile, logoPath: ctx.logoPath, outPath: brandedFile, scenes, cuts, overlays, phone: ctx.phone,
       cwd: ctx.cwd, fontDir: ctx.fontDir,
       // Music is muxed HERE: no video model enabled on this account produces audio, so every clip
       // arrives silent and a silent Reel performs badly. Missing track -> silent, never a failure.
-      musicPath: ctx.musicPath || path.join(__dirname, "..", "assets", "music", "reel-bed.mp3"),
+      musicPath: ctx.musicPath || (track && track.path) || path.join(__dirname, "..", "assets", "music", "reel-bed.mp3"),
+      ...(style ? { musicFadeIn: 0.15, naturalSound: ctx.naturalSound === true } : {}),
+      ...(style && style.layout === "postcard" ? { window: require("../engine/card").POSTCARD_WINDOW } : {}),
       // The clips are silent, so the bed is the ONLY sound: play the (pre-mastered, -14 LUFS) track at
       // full level. brandVideo's own 0.35 default was set for a bed under other audio.
       musicVolume: ctx.musicVolume != null ? ctx.musicVolume : 1,
@@ -241,7 +295,8 @@ async function runVideoPost(store, ctx = {}) {
     const hosted = await hostVideo(fs.readFileSync(brandedFile), `video-reel-${smid}`, ctx.hostOpts || {});
     videoUrl = hosted.url;
     caption = buildCaption(scenes, ctx);
-    sceneMeta = { slugs: scenes.map((s) => s.slug), labels: scenes.map((s) => s.label), cuts };
+    sceneMeta = { slugs: scenes.map((s) => s.slug), labels: scenes.map((s) => s.label), cuts,
+      style: style ? style.id : "classic", music: track ? track.id : "" };
   } catch (e) {
     const msg = redact(String((e && e.message) || e));
     await store.update(row.id, { status: "held", lastError: "video generation/branding error: " + msg });
@@ -274,4 +329,4 @@ Reply "approve ${code}" to post it to Instagram + Facebook, or "reject ${code}" 
   return { status: "pending_approval", id: row.id, videoUrl, scenes: sceneMeta.labels };
 }
 
-module.exports = { runVideoPost, buildCaption, recentSceneSlugs, dateKey, hostVideo: defaultHostVideo };
+module.exports = { runVideoPost, buildCaption, recentSceneSlugs, recentReels, stylePhases, dateKey, hostVideo: defaultHostVideo };

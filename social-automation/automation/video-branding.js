@@ -78,6 +78,16 @@ async function probeDuration(file, opts = {}) {
   } catch { return 0; }
 }
 
+/** Does this clip carry a sound track? false when unreadable, so a caller never maps a stream that is not there. */
+async function hasAudio(file, opts = {}) {
+  const bin = opts.ffprobe || process.env.FFPROBE_PATH || "ffprobe";
+  const run = opts.run || defaultRun;
+  try {
+    const { stdout } = await run(bin, ["-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", file]);
+    return /\d/.test(String(stdout));
+  } catch { return false; }
+}
+
 /**
  * Which spelling of "read the filtergraph from a FILE" does this ffmpeg understand?
  *
@@ -114,12 +124,17 @@ async function concatClips(files, outPath, opts = {}) {
 
   const norm = files.map((_, i) =>
     `[${i}:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,setsar=1,fps=${fps}[c${i}]`);
-  const chain = files.map((_, i) => `[c${i}]`).join("");
-  const graph = `${norm.join(";")};${chain}concat=n=${files.length}:v=1:a=0[vout]`;
+  // opts.keepAudio: two shots of one place keep their own natural sound, but only if EVERY clip has some
+  // (ffmpeg's concat needs the same streams in each part).
+  let audio = Boolean(opts.keepAudio);
+  if (audio) for (const f of files) if (!(await hasAudio(f, opts))) { audio = false; break; }
+  const anorm = audio ? files.map((_, i) => `[${i}:a]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo[s${i}]`) : [];
+  const chain = files.map((_, i) => `[c${i}]${audio ? `[s${i}]` : ""}`).join("");
+  const graph = `${[...norm, ...anorm].join(";")};${chain}concat=n=${files.length}:v=1:a=${audio ? 1 : 0}[vout]${audio ? "[aout]" : ""}`;
 
   const args = ["-y", "-hide_banner", "-loglevel", "error"];
   for (const f of files) args.push("-i", f);
-  args.push("-filter_complex", graph, "-map", "[vout]",
+  args.push("-filter_complex", graph, "-map", "[vout]", ...(audio ? ["-map", "[aout]", "-c:a", "aac", "-b:a", "192k"] : []),
     "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-pix_fmt", "yuv420p", "-movflags", "+faststart", outPath);
   const r = await run(ffmpeg, args, { cwd: opts.cwd });
   if (!opts.run && !fs.existsSync(outPath)) {
@@ -199,8 +214,12 @@ function buildBrandFilter(opts = {}) {
  * colon an escaping hazard. The PNG comes from the same satori template as the feed cards, so a Reel
  * and a post look like the same brand.
  */
-function buildOverlayFilter(overlays) {
-  const p = ["[0:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,setsar=1[b0]"];
+function buildOverlayFilter(overlays, opts = {}) {
+  // opts.window {x,y,w,h}: the postcard look shows the footage in a frame, the rest is a plain dark ground.
+  const w = opts.window;
+  const p = [w
+    ? `[0:v]scale=${w.w}:${w.h}:force_original_aspect_ratio=increase:flags=lanczos,crop=${w.w}:${w.h},setsar=1,pad=1080:1920:${w.x}:${w.y}:color=0x2A1510[b0]`
+    : "[0:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,setsar=1[b0]"];
   overlays.forEach((ov, i) => {
     const inp = `[b${i}]`, out = i === overlays.length - 1 ? "[vout]" : `[b${i + 1}]`;
     // input 1 is the logo in the legacy path; here overlay PNGs start at input 1.
@@ -220,12 +239,21 @@ async function brandVideoOverlay(opts = {}) {
   const musicWanted = opts.musicPath || process.env.REEL_MUSIC_PATH || "";
   const musicPath = musicWanted && (opts.run || fs.existsSync(musicWanted)) ? musicWanted : "";
   const total = Number(opts.duration) || 0;
-  let filter = buildOverlayFilter(overlays);
+  let filter = buildOverlayFilter(overlays, { window: opts.window });
+  // opts.naturalSound: keep the clip's own waves, birds or wind quietly under the music.
+  const natural = Boolean(musicPath && opts.naturalSound && (await hasAudio(inputPath, opts)));
   if (musicPath) {
     const vol = Number.isFinite(opts.musicVolume) ? opts.musicVolume : 0.35;
     const outAt = total > 3 ? Math.round((total - 1.5) * 1000) / 1000 : 0;
     const aIdx = overlays.length + 1; // after the video and every overlay input
-    filter += `;[${aIdx}:a]volume=${vol},afade=t=in:st=0:d=1` + (outAt ? `,afade=t=out:st=${outAt}:d=1.5` : "") +
+    // A styled Reel opens on a hook, so its music must be there from the first beat, not fade in over 1 s.
+    const fadeIn = Number.isFinite(opts.musicFadeIn) ? opts.musicFadeIn : 1;
+    const fades = (inn) => `afade=t=in:st=0:d=${inn}` + (outAt ? `,afade=t=out:st=${outAt}:d=1.5` : "");
+    if (natural) filter += `;[0:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=0.5,${fades(fadeIn)}[nat]` +
+      `;[${aIdx}:a]aresample=44100,aformat=sample_fmts=fltp:channel_layouts=stereo,volume=${vol},${fades(fadeIn)}[mus]` +
+      ";[mus][nat]amix=inputs=2:duration=first:normalize=0";
+    else filter += `;[${aIdx}:a]volume=${vol},${fades(fadeIn)}`;
+    filter +=
       // limiter: the bed is the only sound and plays at full level, so a hot track must not clip
       ",alimiter=limit=0.89,aformat=sample_fmts=fltp:sample_rates=44100:channel_layouts=stereo[aout]";
   }
@@ -293,4 +321,4 @@ async function brandVideo(opts = {}) {
   }
 }
 
-module.exports = { detectCuts, resolveCuts, hasRealCuts, concatClips, probeDuration, filterFileFlag, brandVideoOverlay, buildOverlayFilter, buildBrandFilter, brandVideo, defaultRun, fgClean };
+module.exports = { detectCuts, resolveCuts, hasRealCuts, concatClips, probeDuration, hasAudio, filterFileFlag, brandVideoOverlay, buildOverlayFilter, buildBrandFilter, brandVideo, defaultRun, fgClean };

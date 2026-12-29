@@ -1,0 +1,157 @@
+/**
+ * check_reel_styles.js - neighbouring Reels must not look or sound the same (owner, 2026-12-29). Offline: no
+ * network, no keys, nothing generated or posted. The last block renders one real Reel when ffmpeg is present.
+ */
+const assert = require("assert");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
+const { execFileSync, spawnSync } = require("child_process");
+const S = require("../automation/reel-styles");
+const { SCENES } = require("../automation/video-scenes");
+const { runVideoPost, stylePhases } = require("../automation/video-runner");
+const { buildOverlayFilter, brandVideoOverlay, concatClips } = require("../automation/video-branding");
+const { makeStyledOverlay, LAYOUTS, SAFE } = require("../engine/card");
+const { InMemoryStore } = require("../automation/store");
+
+let pass = 0;
+const ok = (c, m) => { assert.ok(c, m); console.log("  ok -", m); pass++; };
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rstyle-"));
+const LOGO = path.join(__dirname, "..", "assets", "Skyline_Logo.jpg");
+const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
+
+(async () => {
+  // ---------- the looks and the places ----------
+  ok(S.STYLES.length === 5 && new Set(S.STYLES.map((s) => s.layout)).size === 5 && new Set(S.STYLES.map((s) => s.hook)).size === 5
+    && new Set(S.STYLES.map((s) => s.light)).size === 5, "five looks, each with its own layout, opening line and light");
+  ok(S.STYLES.every((s) => LAYOUTS.includes(s.layout)), "every look names a layout the card engine can draw");
+  ok(SCENES.every((s) => S.VIEWS[s.slug] && S.MOODS[S.VIEWS[s.slug].mood] && ["wide", "ground", "detail"].every((v) => S.VIEWS[s.slug][v])), "every destination has three views and a music mood");
+  ok(S.WEEK_ORDER.slice().sort().join() === SCENES.filter((s) => !s.pinOnly).map((s) => s.slug).sort().join(), "the weekly order holds every rotation place once, and no pin-only place");
+  ok(!/fort|palace|temple/i.test(JSON.stringify(S.VIEWS)), "no fort, palace or temple the model would have to invent");
+  ok(!/₹|rs\.?\s?\d|free|discount|24\/7|guarantee/i.test(S.STYLES.map((s) => s.hook).join(" ")), "no opening line states a price, an offer or a support claim");
+
+  // ---------- two years of Mondays ----------
+  const plans = Array.from({ length: 104 }, (_, i) => S.weeklyPlan({ now: weekOf(i) }));
+  for (let i = 1; i < plans.length; i++) {
+    const a = plans[i - 1], b = plans[i];
+    assert.ok(a.scene.slug !== b.scene.slug && a.style.id !== b.style.id && a.mood !== b.mood && a.style.light !== b.style.light, `weeks ${i - 1}/${i} are too alike`);
+  }
+  ok(true, "104 Mondays: neighbours always differ in place, look, light and music mood");
+  ok(new Set(plans.slice(0, 50).map((p) => p.scene.slug + p.style.id)).size === 50, "50 weeks pass before any place repeats a look");
+  ok(S.weeklyPlan({ now: new Date("2027-01-04T14:03:00Z") }).style.id !== "sweep", "the first new Reel is not the old golden aerial look");
+  ok(S.weeklyPlan({ now: new Date("2026-12-01T00:00:00Z") }).scene, "a date before the start still gives a plan");
+  assert.throws(() => S.weeklyPlan({ place: "Atlantis" })); assert.throws(() => S.weeklyPlan({ style: "nope" }));
+  ok(true, "an unknown place or look is refused");
+
+  // ---------- prompts ----------
+  for (const p of plans) {
+    assert.ok(p.prompts.length === 2 && p.prompts[0] !== p.prompts[1], "two different shots");
+    for (const t of p.prompts) assert.ok(/no text, no logos/i.test(t) && /no music, no voices/i.test(t) && t.includes(p.style.light), t);
+  }
+  ok(true, "each plan films two shots of one place, asks for natural sound only and bans text and logos");
+
+  // ---------- music ----------
+  const T = [{ id: "m1", moods: ["mountain"] }, { id: "m2", moods: ["mountain"] }, { id: "w1", moods: ["water"] }, { id: "b1", moods: ["beach"] }, { id: "d1", moods: ["desert", "heritage"] }];
+  let hist = [];
+  for (const p of plans) {
+    const t = S.pickTrack({ slug: p.scene.slug, recent: hist, tracks: T });
+    assert.ok(t.id !== hist[0], "the same track twice in a row");
+    assert.ok(t.moods.includes(p.mood), `${p.scene.slug} got ${t.id}`);
+    hist = [t.id, ...hist].slice(0, 12);
+  }
+  ok(true, "104 Reels: never the same track twice in a row, and always one that suits the place");
+  ok(S.pickTrack({ slug: "goa", recent: ["b1"], tracks: T }).id !== "b1", "the only beach track is not repeated back to back");
+  ok(S.pickTrack({ slug: "goa", recent: ["x"], tracks: [{ id: "x", moods: ["beach"] }] }).id === "x", "with one track installed it is still used (never silent)");
+  const manifest = JSON.parse(fs.readFileSync(path.join(S.MUSIC_DIR, "tracks.json"), "utf8")).tracks;
+  const credits = fs.readFileSync(path.join(S.MUSIC_DIR, "CREDITS.md"), "utf8");
+  const files = fs.readdirSync(S.MUSIC_DIR).filter((f) => /\.(mp3|m4a|wav)$/i.test(f));
+  ok(files.every((f) => manifest.some((t) => t.file === f)) && manifest.every((t) => files.includes(t.file)), "music files and tracks.json match one to one");
+  ok(manifest.every((t) => t.id && t.source && t.licence && t.moods.length && t.moods.every((m) => S.MOODS[m]) && credits.includes(t.file)), "every track has a source, a licence, a known mood and a CREDITS.md entry");
+
+  // ---------- overlays ----------
+  const { Jimp } = require("jimp");
+  for (const st of S.STYLES) for (const phase of ["hook", "main", "close"]) {
+    const png = await makeStyledOverlay({ layout: st.layout, phase, accent: st.accent, hook: S.hookFor(st, "Dharamshala"), headline: "Dharamshala",
+      subtitle: "Shillong · Cherrapunji · Dawki · Mawlynnong", cta: "WhatsApp us to plan", phone: "+91 88660 50291", logoPath: LOGO });
+    const im = await Jimp.read(png);
+    assert.ok(im.width === 1080 && im.height === 1920);
+    const alpha = (x, y) => im.bitmap.data[(y * 1080 + x) * 4 + 3];
+    // Words and logos are (nearly) opaque; shades never go past 0.7. Nothing opaque may sit in the app's own area.
+    for (let y = 0; y < 1920; y += 3) for (let x = 0; x < 1080; x += 3) {
+      const inside = y >= SAFE.top && y <= SAFE.bottom && x >= SAFE.side - 2 && x <= 1080 - SAFE.side + 2;
+      const frame = st.layout === "postcard" && y > SAFE.bottom; // the postcard's plain cream border, no words
+      if (!inside && !frame && alpha(x, y) > 190) assert.fail(`${st.id}/${phase}: something solid at ${x},${y}`);
+    }
+  }
+  ok(true, "15 overlays (longest names): all words and logos stay out of the top 14%, bottom 35% and side margins");
+  await assert.rejects(makeStyledOverlay({ layout: "nope", phase: "main" }));
+  ok(true, "an unknown layout is an error, not a blank overlay");
+
+  // ---------- timing ----------
+  for (const d of [4, 5, 8, 10]) {
+    const ph = stylePhases(d);
+    assert.ok(ph[0].start === 0 && ph.every((p, i) => i === 0 || (p.start > ph[i - 1].end && p.start - ph[i - 1].end < 0.05)) && ph[ph.length - 1].end == null, `gaps at ${d}s`);
+  }
+  ok(stylePhases(8).length === 3 && stylePhases(4).length === 2, "opening line, place, how to book; a very short clip drops the closing card");
+
+  // ---------- filters ----------
+  ok(/crop=900:1080/.test(buildOverlayFilter([{ path: "a" }], { window: { x: 90, y: 500, w: 900, h: 1080 } })) && /crop=1080:1920/.test(buildOverlayFilter([{ path: "a" }])), "postcard puts the footage in its window; the rest stay full screen");
+  const seen = [];
+  const run = (audio) => async (bin, args) => { seen.push(args); return { stdout: /ffprobe/.test(bin) ? (audio ? "1\n" : "") : "", stderr: "" }; };
+  await brandVideoOverlay({ inputPath: "a.mp4", outPath: "o.mp4", overlays: [{ path: "p" }], musicPath: "m.mp3", musicVolume: 1, naturalSound: true, musicFadeIn: 0.15, duration: 8, run: run(true) });
+  ok(/amix=inputs=2/.test(seen[seen.length - 1].join(" ")) && /d=0.15/.test(seen[seen.length - 1].join(" ")), "natural sound is mixed under the music, and the music starts with the opening line");
+  await brandVideoOverlay({ inputPath: "a.mp4", outPath: "o.mp4", overlays: [{ path: "p" }], musicPath: "m.mp3", naturalSound: true, duration: 8, run: run(false) });
+  ok(!/amix/.test(seen[seen.length - 1].join(" ")), "a silent clip gets music only");
+  await concatClips(["a", "b"], "o.mp4", { keepAudio: true, run: run(false) });
+  ok(seen.some((a) => a.join(" ").includes("concat=n=2:v=1:a=0")), "two shots join without sound when one is silent");
+
+  // ---------- the pipeline ----------
+  const ctx = (over = {}) => ({ client: "skyline", now: weekOf(0), tmpDir: tmp, logoPath: LOGO, duration: 8, phone: "+91 88660 50291",
+    scenes: [SCENES.find((s) => s.slug === "goa")], generateVideo: async () => ({ url: "https://clip.test/x.mp4" }),
+    download: async (u, d) => { fs.writeFileSync(d, u); return d; },
+    concatClips: async (f, o) => { fs.writeFileSync(o, "j"); return { outPath: o, cuts: [4], duration: 8 }; },
+    brand: async (o) => { fs.writeFileSync(o.outPath, "b"); return o.outPath; }, hostVideo: async () => ({ url: "https://blob/r.mp4" }), notify: false, ...over });
+  {
+    const store = new InMemoryStore(); const looks = [];
+    for (let i = 0; i < 12; i++) {
+      const out = await runVideoPost(store, ctx({ now: weekOf(i), smid: "r" + i }));
+      const row = await store.get(out.id); row.createdAt = weekOf(i).toISOString(); store.rows.get(out.id).createdAt = row.createdAt;
+      looks.push(row.sceneMeta.style);
+    }
+    ok(looks.every((l, i) => i === 0 || l !== looks[i - 1]) && new Set(looks.slice(0, 5)).size === 5, "with no look named, the pipeline still never repeats one: " + looks.slice(0, 6).join(", "));
+  }
+  {
+    const store = new InMemoryStore(); const got = []; let b = null;
+    const out = await runVideoPost(store, ctx({ style: "postcard", clipUrls: ["https://c/1.mp4", "https://c/2.mp4"], naturalSound: true, duration: undefined,
+      download: async (u, d) => { got.push(u); fs.writeFileSync(d, u); return d; }, brand: async (o) => { b = o; fs.writeFileSync(o.outPath, "b"); return o.outPath; } }));
+    const row = await store.get(out.id);
+    ok(out.status === "pending_approval" && got.join() === "https://c/1.mp4,https://c/2.mp4", "two ready-made shots are joined into one Reel, held for approval");
+    ok(b.window && b.naturalSound && b.overlays.length === 3 && row.sceneMeta.style === "postcard" && row.sceneMeta.music && row.sceneMeta.cuts.length === 0, "the named look and the track are applied and recorded");
+  }
+  {
+    const prompts = []; const store = new InMemoryStore();
+    await runVideoPost(store, ctx({ shotPair: true, style: "dusk", duration: undefined, generateVideo: async (p, o) => { prompts.push([p, o.duration]); return { url: "https://c/x.mp4" }; } }));
+    ok(prompts.length === 2 && prompts[0][0] !== prompts[1][0] && prompts.every((p) => p[1] === 5 && /blue hour/.test(p[0])), "when the Action films it: two 5 s shots in the chosen look (same seconds as one 10 s shot)");
+  }
+  {
+    let b = null; const store = new InMemoryStore();
+    await runVideoPost(store, ctx({ style: "classic", brand: async (o) => { b = o; fs.writeFileSync(o.outPath, "b"); return o.outPath; } }));
+    ok(b.overlays.length === 1 && b.musicFadeIn === undefined, "style \"classic\" is the old overlay, unchanged (off switch)");
+    await assert.rejects(runVideoPost(new InMemoryStore(), ctx({ style: "nope" })));
+    ok(true, "an unknown look stops the run before anything is made");
+  }
+
+  // ---------- one real render ----------
+  if (spawnSync("ffmpeg", ["-version"]).status === 0) {
+    const clip = (n, src, hz) => { const f = path.join(tmp, n); execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "lavfi", "-i", `${src}=s=360x640:r=24:d=4`, "-f", "lavfi", "-i", `sine=f=${hz}:d=4`, "-pix_fmt", "yuv420p", "-c:a", "aac", f]); return f; };
+    const src = { "https://c/1.mp4": clip("a.mp4", "testsrc", 300), "https://c/2.mp4": clip("b.mp4", "testsrc2", 500) };
+    let final = null;
+    await runVideoPost(new InMemoryStore(), ctx({ style: "postcard", clipUrls: Object.keys(src), naturalSound: true, duration: undefined, concatClips: undefined, brand: undefined,
+      download: async (u, d) => { fs.copyFileSync(src[u], d); return d; }, hostVideo: async (buf) => { final = path.join(tmp, "final.mp4"); fs.writeFileSync(final, buf); return { url: "https://blob/r.mp4" }; } }));
+    ok(final, "ffmpeg rendered the Reel");
+    const info = String(execFileSync("ffprobe", ["-v", "error", "-show_entries", "stream=codec_type,width,height:format=duration", "-of", "csv=p=0", final]));
+    ok(/video,1080,1920/.test(info) && /audio/.test(info) && Math.abs(parseFloat(info.trim().split("\n").pop()) - 8) < 0.25, "1080x1920, with sound, 8 s: " + info.trim().replace(/\n/g, " "));
+  } else console.log("  (no ffmpeg here - the real render was skipped)");
+
+  console.log(`\nREEL-STYLES PASS: five looks, place-matched music, safe text areas, two shots per Reel, history-aware rotation. (${pass} checks)`);
+})().catch((e) => { console.error("FAIL:", e); process.exit(1); });

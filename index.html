@@ -75,8 +75,19 @@
     .destcard:hover .destimg { transform: scale(1.08) }
     .destcard:hover .destview { background: rgba(255,255,255,.30) !important; border-color: rgba(255,255,255,.5) !important }
     @media (prefers-reduced-motion: reduce) { .destcard, .destimg { transition: none } }
-    /* International cards: same width as the Indian destination cards */
+    /* International cards */
     .sky-intl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 18px }
+    /* seven cards close into full rows: 4 + 3 on a desktop, 2 + 2 + 3 on a tablet (any other number keeps the plain grid) */
+    @media (min-width: 960px) {
+      .sky-intl-grid:has(> :nth-child(7):last-child) { grid-template-columns: repeat(12, 1fr); grid-auto-rows: 1fr }
+      .sky-intl-grid:has(> :nth-child(7):last-child) > * { grid-column: span 3 }
+      .sky-intl-grid:has(> :nth-child(7):last-child) > :nth-child(n+5) { grid-column: span 4; aspect-ratio: auto !important }
+    }
+    @media (min-width: 760px) and (max-width: 959px) {
+      .sky-intl-grid:has(> :nth-child(7):last-child) { grid-template-columns: repeat(6, 1fr) }
+      .sky-intl-grid:has(> :nth-child(7):last-child) > * { grid-column: span 3; aspect-ratio: 16/9 !important }
+      .sky-intl-grid:has(> :nth-child(7):last-child) > :nth-child(n+5) { grid-column: span 2; aspect-ratio: 4/3 !important }
+    }
       /* Phone header (2026-09-26): at phone width nothing in the header may be wider than the screen - an
        overflowing header widened the whole page, so it scrolled sideways and fixed buttons sat off-screen.
        Classes, not inline @media (the DC runtime ignores those). */

@@ -99,6 +99,19 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
     const [a, b, plain] = [await one({ layout: "corner", region: "goa" }), await one({ layout: "corner", region: "assam" }), await one({ layout: "corner" })];
     ok(!a.equals(b) && !a.equals(plain) && plain.length > 1000, "the object follows the region, and a place without one still gets its banner");
   }
+  {
+    // Owner, 2026-12-29: the last banner "covers entire view". It is now a low band of clear glass and no veil.
+    for (const st of S.STYLES) {
+      const im = await Jimp.read(await makeStyledOverlay({ layout: st.layout, phase: "close", accent: st.accent, region: "kumaon", headline: "Kumaon", cta: "WhatsApp us to plan", phone: "+91 88660 50291", logoPath: LOGO }));
+      const pc = st.layout === "postcard", X = pc ? [92, 988] : [0, 1080], Y = pc ? [502, 1578] : [0, 1920]; // postcard: judge its picture, not the paper
+      let n = 0, hidden = 0, band = 0, solid = 0;
+      for (let y = Y[0]; y < Y[1]; y += 4) for (let x = X[0]; x < X[1]; x += 4) { const a = im.bitmap.data[(y * 1080 + x) * 4 + 3]; n++; if (a > 64) hidden++; if (y > 840 && y < 1176 && x > 110 && x < 960) { band++; if (a > 190) solid++; } }
+      assert.ok(hidden / n < (pc ? 0.36 : 0.2), `${st.id}: the closing banner hides ${(100 * hidden / n).toFixed(0)}% of the view`);
+      assert.ok(solid / band < 0.4, `${st.id}: the glass itself is ${(100 * solid / band).toFixed(0)}% solid`);
+      if (!pc) for (const y of [120, 560, 1500, 1850]) assert.ok(im.bitmap.data[(y * 1080 + 540) * 4 + 3] === 0, `${st.id}: a veil at ${y}`);
+    }
+    ok(true, "the closing banner is clear glass in a low band: the rest of the view is untouched, in all five looks");
+  }
   await assert.rejects(makeStyledOverlay({ layout: "nope", phase: "main" }));
   ok(true, "an unknown layout is an error, not a blank overlay");
 

@@ -352,31 +352,27 @@ function mainBlock(o) {
   ];
 }
 
-/** The last seconds: how to book. The same words on every Reel, on the look's own shape. */
+/**
+ * The last seconds: how to book. One low band of clear water glass in the look's own outline, and no dark veil, so the
+ * place stays in view to the end (owner, 2026-12-29: the old board "covers entire view").
+ */
+const GLASS_FORM = { corner: "tag", route: "sign", headline: "drop", postcard: "stamp", ticket: "pass" };
 function closeBlock(o) {
-  const L = o.layout, light = L === "postcard" || L === "ticket", soft = light ? "#5A3A30" : CREAM;
-  const ink = light ? DARK : L === "corner" ? KRAFT : "white";
-  const [y, h] = { corner: [300, 880], route: [490, 700], headline: [300, 880], postcard: [500, 700], ticket: [290, 900] }[L];
-  const back = {
-    corner: () => [shape("tag", 126, y, 828, h, { up: true })],
-    route: () => [shape("pole", 176, 400, 44, 820), shape("pole", 860, 400, 44, 820), shape("plank", 66, y, 948, h, { dir: "none" })],
-    headline: () => [shade(0, VH, "rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.6) 50%, rgba(0,0,0,0.45) 100%"), shape("medallion", 410, 290, 260, 260, { accent: o.accent }), shape("ribbon", 66, 580, 948, 150, { color: RIBBON })],
-    postcard: () => [abs({ left: "90px", top: "500px", width: "900px", height: "700px", backgroundColor: CREAM }), shape("postmark", 610, 310, 260, 120), shape("stamp", 790, 298, 184, 190, { accent: o.accent })],
-    ticket: () => [shape("pass", 126, y, 828, h, { accent: o.accent, cut: 280, down: true })],
-  }[L]();
-  const obj = { corner: [430, 368, 220], headline: [448, 328, 184], postcard: [802, 313, 160], ticket: [440, 355, 200] }[L];
+  const pc = o.layout === "postcard", x = pc ? 100 : 66, w = pc ? 880 : 948, y = 828, h = 360;
+  const lit = { color: "white", textShadow: "0 0 3px rgba(0,18,38,0.95), 0 2px 9px rgba(0,18,38,0.95)" }; // clear glass: the words carry their own contrast
   const title = `Plan your ${o.headline} trip`;
-  const top = { corner: 600, route: 566, headline: 604, postcard: 540, ticket: 610 }[L];
   return [
-    ...(L === "headline" || L === "postcard" ? [] : [shade(0, VH, "rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.35) 100%")]), ...back, L === "route" ? sit(o, 410, y + 5, 230) : thing(o, ...obj),
-    ...(L === "postcard" ? [words(96, 300, 500, 190, {}, [txt({ fontSize: fit(title, 58, 1300, 40), fontWeight: 700, color: DARK, lineHeight: 1.12 }, title)])] : []),
-    abs({ left: "150px", right: "150px", top: `${top}px`, flexDirection: "column", alignItems: "center" }, [
-      ...(L === "postcard" ? [] : [txt({ fontSize: fit(title, 56, 1330, 36), fontWeight: 700, color: ink, textAlign: "center", marginBottom: L === "headline" ? "70px" : "22px" }, title)]),
-      o.logo ? box({ background: "white", borderRadius: "18px", padding: "12px 20px", marginBottom: "22px" }, [img(o.logo, { width: "240px", height: "80px", objectFit: "contain" })]) : box({}),
-      pill(o.cta || "WhatsApp us to plan"),
-      txt({ fontSize: "42px", fontWeight: 700, color: ink, marginTop: "18px" }, o.phone || ""),
-      txt({ fontSize: "27px", fontWeight: 600, color: soft, marginTop: "2px", marginBottom: "18px" }, o.handle || "@skylinetravelplanner"),
-      box({ justifyContent: "center", backgroundColor: L === "headline" ? "rgba(0,0,0,0)" : "rgba(42,21,16,0.92)", borderRadius: "18px", padding: "14px 0 14px 26px" }, [badgeRow(o.badges, "white", "center")]),
+    ...(pc ? [words(96, 300, 500, 190, {}, [txt({ fontSize: fit(title, 58, 1300, 40), fontWeight: 700, color: DARK, lineHeight: 1.12 }, title)]),
+      shape("postmark", 610, 310, 260, 120), shape("stamp", 790, 298, 184, 190, { accent: o.accent }), thing(o, 802, 313, 160)] : [sit(o, 92, y + 8, 190)]),
+    logoChip(o.logo, pc ? { left: "114px", top: "524px" } : { right: "66px", top: "290px" }),
+    shape("glass", x, y, w, h, { form: GLASS_FORM[o.layout] }),
+    words(x + (pc ? 8 : 36), y + 14, w - (pc ? 16 : 72), h - 28, { alignItems: "center" }, [
+      txt({ fontSize: pc ? "40px" : fit(title, 54, 1500, 38), fontWeight: 700, lineHeight: 1.1, textAlign: "center", ...lit }, pc ? "Your trip, planned with you" : title),
+      box({ alignItems: "center", marginTop: "20px" }, [pill(o.cta || "WhatsApp us to plan", { padding: "13px 26px 13px 20px" }),
+        box({ flexDirection: "column", marginLeft: "24px" }, [
+          txt({ fontSize: pc ? "34px" : "38px", fontWeight: 700, lineHeight: 1.15, ...lit }, o.phone || ""),
+          txt({ fontSize: "24px", fontWeight: 600, lineHeight: 1.2, ...lit }, o.handle || "@skylinetravelplanner")])]),
+      box({ justifyContent: "center", marginTop: "20px" }, [badgeRow(o.badges, "white", "center")]),
     ]),
   ];
 }

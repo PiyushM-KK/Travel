@@ -77,6 +77,37 @@ const SHAPES = {
 <g mask="url(#m)"><rect width="${w}" height="${h}" fill="#FFF7EC" filter="url(#paper)"/><rect width="${w}" height="58" fill="${accent}"/><path d="${down ? `M34 ${cut} H${w - 34}` : `M${cut} 34 V${h - 34}`}" stroke="#2a1510" stroke-width="4" stroke-dasharray="4 13" stroke-linecap="round"/></g>`);
   },
 };
+/**
+ * The closing banner (owner, 2026-12-29: the last one "covers entire view ... use glass water banner design or any
+ * more transparent"): the look's own outline in clear glass, part filled with water. The view shows through it.
+ */
+const GLASS = {
+  tag: (w, h) => `M58 0 H${w - 34} Q${w} 0 ${w} 34 V${h - 34} Q${w} ${h} ${w - 34} ${h} H58 L0 ${h - 58} V58 Z`,
+  sign: (w, h) => `M22 0 H${w - 66} L${w} ${h / 2} L${w - 66} ${h} H22 Q0 ${h} 0 ${h - 22} V22 Q0 0 22 0 Z`,
+  drop: (w, h) => `M${h / 4} 0 H${w - h / 4} A${h / 4} ${h / 4} 0 0 1 ${w} ${h / 4} V${h * 0.75} A${h / 4} ${h / 4} 0 0 1 ${w - h / 4} ${h} H${h / 4} A${h / 4} ${h / 4} 0 0 1 0 ${h * 0.75} V${h / 4} A${h / 4} ${h / 4} 0 0 1 ${h / 4} 0 Z`,
+  stamp: (w, h) => { // scalloped all round, like a stamp's edge
+    const r = 13, side = (len) => { const k = Math.round(len / 38); return [k, len / k]; }, [a, p] = side(w), [b, q] = side(h);
+    const run = (k, s, dx, dy) => Array.from({ length: k }, () => `l${n(dx * (s / 2 - r))} ${n(dy * (s / 2 - r))} a${r} ${r} 0 0 0 ${2 * r * dx} ${2 * r * dy} l${n(dx * (s / 2 - r))} ${n(dy * (s / 2 - r))}`).join(" ");
+    return `M0 0 ${run(a, p, 1, 0)} ${run(b, q, 0, 1)} ${run(a, p, -1, 0)} ${run(b, q, 0, -1)} Z`;
+  },
+  pass: (w, h) => { const R = 34, c = h * 0.36, r = 22; return `M${R} 0 H${w - R} Q${w} 0 ${w} ${R} V${c - r} a${r} ${r} 0 0 0 0 ${2 * r} V${h - R} Q${w} ${h} ${w - R} ${h} H${R} Q0 ${h} 0 ${h - R} V${c + r} a${r} ${r} 0 0 0 0 ${-2 * r} V${R} Q0 0 ${R} 0 Z`; },
+};
+SHAPES.glass = (w, h, { form = "drop", water = 0.65 } = {}) => {
+  const d = GLASS[form](w, h), y = h * water, wave = (dy, a) => `M0 ${n(y + dy)} ${Array.from({ length: 6 }, (_, i) => `q${n(w / 24)} ${i % 2 ? a : -a} ${n(w / 12)} 0 t${n(w / 12)} 0`).join(" ")}`;
+  const bubbles = [[0.12, 0.93, 6], [0.15, 0.9, 3], [0.33, 0.94, 4], [0.52, 0.93, 6], [0.71, 0.94, 4], [0.88, 0.92, 7], [0.91, 0.945, 3]]
+    .map(([a, b, r]) => `<g transform="translate(${n(a * w)} ${n(b * h)})"><circle r="${r}" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-opacity=".75" stroke-width="1.6"/><circle cx="${-r / 3}" cy="${-r / 3}" r="${r / 4}" fill="#fff"/></g>`).join("");
+  return doc(w, h, `<clipPath id="g"><path d="${d}"/></clipPath>
+<linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2d44" stop-opacity=".16"/><stop offset="1" stop-color="#06263d" stop-opacity=".24"/></linearGradient>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#38c6f4" stop-opacity=".26"/><stop offset="1" stop-color="#0a5fd0" stop-opacity=".42"/></linearGradient>
+<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#d8f3ff" stop-opacity=".45"/><stop offset=".65" stop-color="#8fdcff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity=".9"/></linearGradient>
+<linearGradient id="gleam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<g clip-path="url(#g)"><path d="${d}" fill="url(#body)"/>
+<path d="${wave(-9, 13)} V${h} H0 Z" fill="#8be4ff" opacity=".22"/><path d="${wave(0, 10)} V${h} H0 Z" fill="url(#water)"/><path d="${wave(0, 10)}" fill="none" stroke="#e6fbff" stroke-width="3" opacity=".85"/>
+<rect width="${w}" height="${n(h * 0.17)}" fill="url(#gleam)"/>${bubbles}
+<path d="${d}" fill="none" stroke="#03304f" stroke-opacity=".45" stroke-width="26"/><path d="${d}" fill="none" stroke="url(#rim)" stroke-width="15"/></g>
+<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2.5"/>
+<path d="M${n(w * 0.1)} 17 H${n(w * 0.34)} M${n(w * 0.365)} 17 H${n(w * 0.39)}" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".9"/>`);
+};
 function n4(v) { return Number(v.toFixed(4)); }
 
 const cache = new Map();

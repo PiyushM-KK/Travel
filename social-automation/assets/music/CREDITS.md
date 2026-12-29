@@ -27,7 +27,8 @@ documentation promises files for only 7 days (docs.higgsfield.ai, read 2026-12-2
 its Higgsfield address, run `video-post.yml` with `keep_tracks=true`, and put the printed address in the list.
 `image-host.deleteHosted` refuses that folder, so no clean-up can remove a track.
 
-`waiting.json` holds the 11 regional instrumentals: kept, NOT approved, and never read when a Reel picks its music.
+`waiting.json` holds the 10 regional instrumentals still waiting: kept, NOT approved, and never read when a Reel picks
+its music. Ladakh's moved to `tracks.json` on 2026-12-29, when the owner chose it.
 
 ## Adding a track
 1. Instrumental, 15 s or longer, with a licence that covers a client's commercial Instagram and Facebook posts, and the
@@ -44,12 +45,13 @@ the region listen before the track goes on a Reel: music models know little Indi
 
 ## Made and waiting for a local listener (2026-12-29) - NOT for a public Reel yet
 Original 30 s instrumentals, ElevenLabs Music v2.5 through the owner's Higgsfield account, 4.36 credits each. The owner
-asked that a local person hears each one first. After that yes: move its entry from `waiting.json` to
+asked that a local person hears each one first. The owner chose Ladakh's for the 2027-01-04 Reel without that check, so no
+Ladakhi listener has heard it yet. After a yes: move its entry from `waiting.json` to
 `tracks.json`, with title, source and licence, and add its row here.
 
 | Region | Higgsfield job | Level as made (LUFS) |
 |---|---|---|
-| ladakh | 3e7875da-7fa0-430c-b46d-7c45c48d4f3c | -13.6 |
+| ladakh (`ladakh-instrumental`, chosen by the owner 2026-12-29, in use) | 3e7875da-7fa0-430c-b46d-7c45c48d4f3c | -13.6 |
 | meghalaya | 0e41b2e8-4933-4fb8-b12a-9645e453ea58 | -19.0 |
 | rajasthan | 4ce26fcb-5875-4006-b3a0-ff57c5914cec | -13.9 |
 | sikkim | f1d7a753-2f2e-4e4d-be00-d22ee39e2995 | -16.2 |

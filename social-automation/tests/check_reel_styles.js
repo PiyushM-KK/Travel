@@ -74,6 +74,8 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
   ok(files.every((f) => manifest.some((t) => t.file === f)) && manifest.filter((t) => !t.url).every((t) => files.includes(t.file)), "music files and tracks.json match one to one");
   ok(manifest.filter((t) => t.url).every((t) => !t.file && /^https:\/\//.test(t.url) && /^[0-9a-f]{64}$/.test(t.sha256)), "every track kept by address has an https link and the approved file's fingerprint");
   ok(S.pickTrack({ slug: "kumaon" }).id === "kumaon-flute" && S.pickTrack({ slug: "kumaon", recent: ["kumaon-flute"] }).id === "kumaon-jhoda" && S.pickTrack({ slug: "kumaon", recent: ["kumaon-jhoda", "kumaon-flute"] }).id === "kumaon-flute", "Kumaon: the flute song first, then the jhoda, in turns");
+  const jan4 = S.weeklyPlan({ now: new Date("2027-01-04T14:03:00Z") });
+  ok(jan4.region === "ladakh" && S.pickTrack({ slug: jan4.scene.slug }).id === "ladakh-instrumental", "Monday Jan 4 2027 is Ladakh, with the Ladakhi track the owner chose");
   ok(manifest.every((t) => t.id && t.source && t.licence && t.regions.length && t.regions.every((m) => m === "any" || S.MUSIC[m]) && credits.includes(t.file || `\`${t.id}\``)), "every track has a source, a licence, a known region and a CREDITS.md entry");
 
   // ---------- overlays ----------
@@ -197,7 +199,7 @@ const weekOf = (i) => new Date(S.WEEK_ZERO + i * 7 * 86400000 + 14 * 3600000);
   {
     const K = require("../automation/keep-tracks"), { deleteHosted } = require("../automation/image-host"), crypto = require("crypto");
     const waiting = JSON.parse(fs.readFileSync(path.join(S.MUSIC_DIR, "waiting.json"), "utf8")).tracks;
-    ok(waiting.length === 11 && new Set(waiting.map((t) => t.sha256)).size === 11 && waiting.every((t) => t.approved === false && S.MUSIC[t.regions[0]] && !S.loadTracks().some((x) => x.id === t.id || x.sha256 === t.sha256)), "the 11 regional tracks are kept, marked not approved, and no Reel can pick one");
+    ok(waiting.length === 10 && new Set(waiting.map((t) => t.sha256)).size === 10 && waiting.every((t) => t.approved === false && S.MUSIC[t.regions[0]] && !S.loadTracks().some((x) => x.id === t.id || x.sha256 === t.sha256)), "the 10 regional tracks still waiting are kept, marked not approved, and no Reel can pick one");
     const body = Buffer.from("song"), t = { id: "a", url: "https://h/a.mp3", sha256: crypto.createHash("sha256").update(body).digest("hex") };
     const store = new Map([[t.url, body], ["https://h/b.mp3", Buffer.from("other")]]); let puts = 0;
     const o = { sleep: async () => {}, fetchImpl: async (u) => ({ ok: store.has(u), status: store.has(u) ? 200 : 404, arrayBuffer: async () => store.get(u) }),

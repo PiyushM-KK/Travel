@@ -1,5 +1,5 @@
 {
-  "note": "Kept, NOT approved: no Reel may use these and no code picks from this file (only keep-tracks.js reads it). When a local listener has cleared one, move its entry to tracks.json.",
+  "note": "Kept, NOT approved: no Reel may use these and no code picks from this file (only keep-tracks.js reads it). When a local listener has cleared one, or the owner picks it, move its entry to tracks.json.",
   "tracks": [
     {
       "id": "kumaon-instrumental",
@@ -26,15 +26,6 @@
       "sha256": "74b3f29de0f153606bc6a773a94aa953e0c9e547f45c56a599799488fdaa5252",
       "regions": [
         "assam"
-      ]
-    },
-    {
-      "id": "ladakh-instrumental",
-      "approved": false,
-      "url": "https://zmvl8vstnuntz9rl.public.blob.vercel-storage.com/social/music/ladakh-instrumental-b26c10d52b61.mp3",
-      "sha256": "b26c10d52b61e2c785bb95b7910ccd791fbf779f14b5eaadff5976aa21a9b9c1",
-      "regions": [
-        "ladakh"
       ]
     },
     {

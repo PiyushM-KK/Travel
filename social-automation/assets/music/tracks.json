@@ -35,6 +35,18 @@
       "creator": "Original song, ElevenLabs Music v2.5 via the owner's Higgsfield account, own words",
       "source": "Higgsfield job c21d17ba-03fc-459d-8f3f-1fd5096d43e8",
       "licence": "Higgsfield: the account owner owns the output, commercial use allowed"
+    },
+    {
+      "id": "ladakh-instrumental",
+      "url": "https://zmvl8vstnuntz9rl.public.blob.vercel-storage.com/social/music/ladakh-instrumental-b26c10d52b61.mp3",
+      "sha256": "b26c10d52b61e2c785bb95b7910ccd791fbf779f14b5eaadff5976aa21a9b9c1",
+      "regions": [
+        "ladakh"
+      ],
+      "title": "Ladakh, lute and flute instrumental",
+      "creator": "Original instrumental, ElevenLabs Music v2.5 via the owner's Higgsfield account",
+      "source": "Higgsfield job 3e7875da-7fa0-430c-b46d-7c45c48d4f3c",
+      "licence": "Higgsfield: the account owner owns the output, commercial use allowed"
     }
   ]
 }

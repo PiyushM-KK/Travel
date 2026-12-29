@@ -173,7 +173,7 @@ of that day (row_31, Rajasthan) has an AAC audio track (1080x1920, 8 s). The his
 Cause: one track (`reel-bed.mp3`) replaced the sound of every clip, one prompt recipe filmed every place as a slow
 golden-hour aerial, and one overlay sat on all of them. Now: `automation/reel-styles.js` (five looks, two shots per
 Reel, weekly plan, track choice) + `makeStyledOverlay` in `engine/card.js` + the `style` input of `video-post.yml`.
-Off switch: `style=classic`. Kumaon has its two approved songs; the other regions still use the old track until the owner
+Off switch: `style=classic`. Kumaon has its two approved songs and Ladakh its instrumental; the other regions still use the old track until the owner
 clears theirs (`assets/music/waiting.json`).
 
 ### (history) Reels had NO audio; a licensed track was needed

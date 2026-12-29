@@ -132,7 +132,9 @@ function applyOne(work, a) {
       const broke = validateSiteFile(f, r.src);
       if (broke) return { error: `that change would break the page (${broke}) — not applied` };
       work[f] = r.src;
-      const s = (x) => JSON.stringify(String(x).slice(0, 70));
+      // Show the FULL find and replace in the diff. The owner approves what they can see, so a truncated
+      // preview could hide trailing content a crafted edit tried to slip past the approval step.
+      const s = (x) => JSON.stringify(String(x));
       return { file: f, diff: `${f}: ${s(a.find)} → ${s(a.replace)}${r.count > 1 ? ` (×${r.count})` : ""}` };
     }
     default:

@@ -64,4 +64,37 @@ ok(!applyActions(SOURCES(), [{ type: "set_package_price", id: "t-none", price: "
 ok(!applyActions(SOURCES(), [{ type: "frobnicate" }]).ok, "unknown action type rejected");
 ok(!applyActions(SOURCES(), []).ok, "empty action list is not a valid change");
 
-console.log(`\nACTIONS PASS: typed proposals routed to the right file + writer, bounded diffs, all-or-nothing batches. (${pass} checks)`);
+// replace_text — safe text fix, and markup/script injection is refused
+{
+  // a plain-text fix is allowed and the full text shows in the diff (not truncated)
+  const long = "North Goa — a long-standing favourite among couples who want quiet beaches and sunsets";
+  const src = { "Domestic.dc.html": `<p>${long}</p>` };
+  const r = applyActions(src, [{ type: "replace_text", file: "Domestic.dc.html", find: long, replace: long.replace("favourite", "favorite") }]);
+  ok(r.ok && r.results[0].diff.includes("sunsets"), "replace_text keeps the full text in the diff (no 70-char cut)");
+}
+{
+  // injecting a <script src> is refused
+  const src = { "Domestic.dc.html": "<p>Welcome to Skyline</p>" };
+  const r = applyActions(src, [{ type: "replace_text", file: "Domestic.dc.html", find: "Welcome to Skyline", replace: 'Welcome to Skyline<script src="https://evil.example/x.js"></script>' }]);
+  ok(!r.ok && /markup|tags/i.test(r.results[0].error) && Object.keys(r.changed).length === 0, "replace_text refuses an injected <script src> and commits nothing");
+}
+{
+  // injecting an inline event handler is refused
+  const src = { "Domestic.dc.html": '<img alt="map">' };
+  const r = applyActions(src, [{ type: "replace_text", file: "Domestic.dc.html", find: 'alt="map"', replace: 'alt="map" onerror="fetch(0)"' }]);
+  ok(!r.ok && /event handler/i.test(r.results[0].error), "replace_text refuses an added on…= handler");
+}
+{
+  // a javascript: url is refused
+  const src = { "Domestic.dc.html": '<a href="/book">Book</a>' };
+  const r = applyActions(src, [{ type: "replace_text", file: "Domestic.dc.html", find: '"/book"', replace: '"javascript:alert(1)"' }]);
+  ok(!r.ok && /javascript:/i.test(r.results[0].error), "replace_text refuses a javascript: URL");
+}
+{
+  // editing text INSIDE existing tags is still allowed (no new < or >)
+  const src = { "Domestic.dc.html": "<h1>Welcom</h1>" };
+  const r = applyActions(src, [{ type: "replace_text", file: "Domestic.dc.html", find: "Welcom", replace: "Welcome" }]);
+  ok(r.ok && /Welcome/.test(r.changed["Domestic.dc.html"]), "replace_text allows a text fix within existing markup");
+}
+
+console.log(`\nACTIONS PASS: typed proposals routed to the right file + writer, bounded diffs, all-or-nothing batches, text-only edit guard. (${pass} checks)`);

@@ -6,11 +6,9 @@
   var css = document.createElement('style');
   css.textContent = 'img,picture,video,canvas{-webkit-touch-callout:none;-webkit-user-drag:none;-webkit-user-select:none;user-select:none}';
   document.head.appendChild(css);
-  function picture(e) {
-    var t = e.target, list = document.elementsFromPoint && typeof e.clientX === 'number' ? document.elementsFromPoint(e.clientX, e.clientY).slice(0, 8) : [t];
-    if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return false;
-    return list.some(function (n) { return /^(IMG|PICTURE|VIDEO|CANVAS)$/.test(n.tagName); });
-  }
+  // the browser offers "Save image" only when the picture itself is under the pointer (also inside an <image-slot>), so links, buttons and
+  // words that lie over a picture keep their own menu
+  function picture(e) { var t = e.composedPath ? e.composedPath()[0] : e.target; return !!t && /^(IMG|PICTURE|VIDEO|CANVAS)$/.test(t.tagName); }
   document.addEventListener('contextmenu', function (e) { if (picture(e)) e.preventDefault(); });
-  document.addEventListener('dragstart', function (e) { if (e.target && /^(IMG|PICTURE|VIDEO|CANVAS)$/.test(e.target.tagName)) e.preventDefault(); });
+  document.addEventListener('dragstart', function (e) { if (picture(e)) e.preventDefault(); });
 })();

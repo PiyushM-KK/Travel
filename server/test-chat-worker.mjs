@@ -117,7 +117,7 @@ const NOTE_LINE_HI = '\n\n' + SITE_NOTE.hi, NOTE_LINE_GU = '\n\n' + SITE_NOTE.gu
 {
   const before = calls.length;
   const health = await (await worker.fetch(request('GET'), ENV)).json();
-  check('GET reports version anthropic-15', health.version === 'anthropic-15', JSON.stringify(health));
+  check('GET reports version anthropic-16', health.version === 'anthropic-16', JSON.stringify(health));
   check('GET reports model claude-sonnet-5-5', health.model === 'claude-sonnet-5-5', JSON.stringify(health));
   check('GET reports the key is present', health.ok === true && health.hasKey === true);
   check('GET reports a missing key', (await (await worker.fetch(request('GET'), {})).json()).hasKey === false);
@@ -961,6 +961,7 @@ async function chatSeq(userText, answers) {
   check(`T1: ${right.length} right replies pass (a destination named in the same sentence or the sentence before; a shorter trip of the destination's own length after its package; a new paragraph or bullet line starts afresh)`, flagged.length === 0, flagged.join(' | '));
 }
 {
+  check('A16: the train booking date in the chat is the one on the Offers page', /Train booking opens on 31 January\b/.test(site('offers-data.js')) && /Train booking opens on 31 January 2027/.test(site('server/anthropic-chat-worker.js')) && !/opens on 30 January/.test(site('offers-data.js') + site('server/anthropic-chat-worker.js')));
   // anthropic-15: Vietnam and Dubai have the owner's prices, each with an end date taken from the site's pages.
   const D30 = Date.parse('2026-12-30T12:00:00+05:30');
   const dated = international.filter((p) => p.until);

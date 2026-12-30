@@ -1302,7 +1302,7 @@ class Component extends DCLogic {
           'દ્વારકા: દરિયાકિનારે દ્વારકાધીશ મંદિર',
           'સોમનાથ: અરબી સમુદ્રના કિનારે જ્યોતિર્લિંગ મંદિર',
           'સ્ટેચ્યુ ઓફ યુનિટી, વિશ્વની સૌથી ઊંચી પ્રતિમા',
-          'કચ્છ: રણનું સફેદ મીઠાનું રણ',
+          'કચ્છ: રણનો સફેદ મીઠાનો વિસ્તાર',
           'કચ્છની કળા: ભરતકામ અને બાંધણી',
           'ગુજરાતી થાળી અને સ્થાનિક ભોજન'
         ],
@@ -1581,9 +1581,9 @@ class Component extends DCLogic {
 
     const PKG_PHOTOS = {
       'gujarat': [{ src: 'images/scenes/gujarat-1-1100.webp', place: 'Somnath' }, { src: 'images/scenes/gujarat-2-1100.webp', place: 'Dwarka' }, { src: 'images/scenes/gujarat-3-1100.webp', place: 'Statue of Unity' }, { src: 'images/scenes/gujarat-4-1100.webp', place: 'Rann of Kutch' }],
-      'sikkim': [{ src: 'images/dest-sikkim.jpg' }, { src: 'images/scenes/sikkim-3-1100.webp', place: 'MG Marg, Gangtok' }, { src: 'images/scenes/sikkim-2-1100.webp', place: 'Pelling' }, { src: 'images/scenes/sikkim-4-1100.webp', place: 'Yumthang Valley' }],
-      'sikkim-honeymoon': [{ src: 'images/places/sikkim-pelling.jpg', place: 'Kanchenjunga from Pelling' }, { src: 'images/places/sikkim-tsomgo-lake-and-nathu-la.jpg', place: 'Tsomgo Lake' }, { src: 'images/places/sikkim-gangtok.jpg', place: 'Gangtok' }, { src: 'images/dest-sikkim.jpg' }],
-      'gangtok-darjeeling': [{ src: 'images/scenes/darjeeling-1-1100.webp', place: 'Darjeeling Himalayan Railway' }, { src: 'images/scenes/darjeeling-2-1100.webp', place: 'Darjeeling tea garden' }, { src: 'images/dest-darjeeling.jpg', place: 'Darjeeling' }, { src: 'images/scenes/sikkim-3-1100.webp', place: 'MG Marg, Gangtok' }],
+      'sikkim': [{ src: 'images/scenes/sikkim-3-1100.webp', place: 'MG Marg, Gangtok' }, { src: 'images/scenes/sikkim-2-1100.webp', place: 'Pelling' }, { src: 'images/scenes/sikkim-4-1100.webp', place: 'Yumthang Valley' }],
+      'sikkim-honeymoon': [{ src: 'images/places/sikkim-pelling.jpg', place: 'Kanchenjunga from Pelling' }, { src: 'images/places/sikkim-tsomgo-lake-and-nathu-la.jpg', place: 'Tsomgo Lake' }, { src: 'images/places/sikkim-gangtok.jpg', place: 'Gangtok' }],
+      'gangtok-darjeeling': [{ src: 'images/scenes/darjeeling-1-1100.webp', place: 'Darjeeling Himalayan Railway' }, { src: 'images/scenes/darjeeling-2-1100.webp', place: 'Darjeeling tea garden' }, { src: 'images/scenes/sikkim-3-1100.webp', place: 'MG Marg, Gangtok' }],
       'south-temple': [{ src: 'images/scenes/south-temple-1-1100.webp', place: 'Meenakshi Amman Temple, Madurai' }, { src: 'images/scenes/south-temple-2-1100.webp', place: 'Ramanathaswamy Temple, Rameswaram' }, { src: 'images/scenes/south-temple-3-1100.webp', place: 'Kanyakumari' }],
       'shimla-manali': [{ src: 'images/dest-himachal.jpg' }, { src: 'images/places/himachal-shimla.jpg', place: 'Shimla' }, { src: 'images/places/himachal-manali.jpg', place: 'Manali' }, { src: 'images/places/himachal-kasol-and-parvati-valley.jpg', place: 'Parvati Valley' }],
       'spiti-valley': [{ src: 'images/places/spiti-valley.jpg', place: 'Spiti Valley' }, { src: 'images/places/spiti-key-monastery.jpg', place: 'Key Monastery' }, { src: 'images/places/spiti-chandratal.jpg', place: 'Chandratal' }, { src: 'images/places/spiti-kaza.jpg', place: 'Kaza' }],
@@ -1614,8 +1614,9 @@ class Component extends DCLogic {
     };
 
     // A link to a package that is not here goes to the list of tours. It used to show Rajasthan under the wrong name.
-    if (!packages[this.state.packageSlug] && !this._left) { this._left = true; window.location.replace('Domestic.dc.html'); }
-    const pkg = packages[this.state.packageSlug] || packages.rajasthan;
+    const slug = this.state.packageSlug, known = Object.prototype.hasOwnProperty.call(packages, slug);
+    if (!known && !this._left) { this._left = true; window.location.replace('Domestic.dc.html'); }
+    const pkg = known ? packages[slug] : packages.rajasthan;
 
     const pkgName = this.tr(pkg, 'name');
     const L = this.state.lang;
@@ -1628,7 +1629,7 @@ class Component extends DCLogic {
       .sort((a, b) => rupees(a) - rupees(b))[0] || '';
     // Real, credited photographs (shared with the Destination page) instead of the
     // empty editor upload slots that used to render here on the public site.
-    const photoSlots = (PKG_PHOTOS[this.state.packageSlug] || []).map((p, i) => ({
+    const photoSlots = ((known && PKG_PHOTOS[slug]) || []).map((p, i) => ({
       src: p.src,
       alt: p.place ? `${p.place} — ${pkgName}` : pkgName,
       // This grid sits near the top of the page, so lazy-loading the FIRST image only

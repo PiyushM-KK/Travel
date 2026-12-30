@@ -27,7 +27,7 @@
 <script src="guard.js?v=1"></script>
 <script src="offers-data.js"></script>
 <script src="card-pictures.js?v=2"></script>
-<script src="dest-scenes.js?v=3"></script>
+<script src="dest-scenes.js?v=4"></script>
 <script src="fest.js"></script>
 <link rel="stylesheet" href="hero-seat.css?v=1">
 <script src="hero-seat.js?v=1"></script>
@@ -548,7 +548,7 @@
           <span class="sky-cyc-layer" data-bg="{{ L.bg }}" style="{{ L.style }}"></span>
         </sc-for>
         <span class="sky-exp-shade"></span>
-        <span class="sky-cyc-label" aria-hidden="true" style="position: absolute; top: 10px; left: 10px; max-width: calc(100% - 20px); box-sizing: border-box; z-index: 2; background: rgba(12,18,30,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.22); color: #fff; font-weight: 600; font-size: 10.5px; line-height: 1.3; letter-spacing: .01em; padding: 3px 9px; border-radius: 999px; opacity: 0; transition: opacity .9s ease"></span>
+        <span class="sky-cyc-label" aria-hidden="true" style="position: absolute; top: 10px; left: 10px; max-width: calc(100% - 20px); box-sizing: border-box; z-index: 2; background: rgba(12,18,30,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.22); color: #fff; font-weight: 600; font-size: 10.5px; line-height: 1.3; letter-spacing: .01em; padding: 3px 9px; border-radius: 999px; opacity: 0; transition: opacity .4s ease"></span>
         <span class="sky-exp-text">
           <span class="sky-exp-name">{{ i.name }}</span>
           <span class="sky-exp-days">{{ i.meta }}</span>
@@ -580,7 +580,7 @@
           <div class="destimg sky-cyc-layer" data-bg="{{ L.bg }}" style="{{ L.style }}"></div>
         </sc-for>
         <div style="position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, transparent 45%, rgba(26,35,50,.85))"></div>
-        <span class="sky-cyc-label" aria-hidden="true" style="position: absolute; top: 10px; left: 10px; max-width: calc(100% - 20px); box-sizing: border-box; z-index: 2; background: rgba(12,18,30,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.22); color: #fff; font-weight: 600; font-size: 10.5px; line-height: 1.3; letter-spacing: .01em; padding: 3px 9px; border-radius: 999px; opacity: 0; transition: opacity .9s ease"></span>
+        <span class="sky-cyc-label" aria-hidden="true" style="position: absolute; top: 10px; left: 10px; max-width: calc(100% - 20px); box-sizing: border-box; z-index: 2; background: rgba(12,18,30,.6); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid rgba(255,255,255,.22); color: #fff; font-weight: 600; font-size: 10.5px; line-height: 1.3; letter-spacing: .01em; padding: 3px 9px; border-radius: 999px; opacity: 0; transition: opacity .4s ease"></span>
         <div style="position: relative; z-index: 2; padding: 20px; width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px">
           <div>
             <div style="font-weight: 700; font-size: 16px; color: #fff">{{ d.name }}</div>
@@ -879,20 +879,20 @@ class Component extends DCLogic {
         const paint = (idx) => {
           layers.forEach((el, i) => { el.style.opacity = i === idx ? '1' : '0'; });
           if (!calm.matches) layers[idx].classList.add('sky-cyc-on');
-          setTimeout(() => { if (card._cyc) layers.forEach((el, i) => { if (i !== card._cyc.idx) el.classList.remove('sky-cyc-on'); }); }, 3000);
+          setTimeout(() => { if (card._cyc) layers.forEach((el, i) => { if (i !== card._cyc.idx) el.classList.remove('sky-cyc-on'); }); }, 1400);
         };
         const say = (txt) => {
           if (!label || label._t === txt) return;
           const was = label.textContent; label._t = txt;
           label.style.opacity = '0';
-          setTimeout(() => { if (label._t === txt) { label.textContent = txt; label.style.opacity = txt ? '1' : '0'; } }, was ? 900 : 0);
+          setTimeout(() => { if (label._t === txt) { label.textContent = txt; label.style.opacity = txt ? '1' : '0'; } }, was ? 400 : 0);
         };
         if (!layers.length) return;
         if (!st) {   // new here, or a filter gave this card another destination: drop the old one's pictures and label at once
           layers.forEach((el, i) => { el.style.transition = 'none'; el.classList.remove('sky-cyc-on'); if (i) { el.style.backgroundImage = ''; el._bg = null; el._bad = 0; } });
-          setTimeout(() => { layers.forEach((el) => { el.style.transition = 'opacity 2.8s ease, transform .7s ease'; }); }, 60);
+          setTimeout(() => { layers.forEach((el) => { el.style.transition = 'opacity 1.2s ease, transform .7s ease'; }); }, 60);
           if (label) { label.textContent = ''; label.style.opacity = '0'; label._t = null; }
-          card._cyc = { slug, n: layers.length, idx: 0, due: now + 2500 + (ci % 6) * 1300 }; paint(0); say(cycText(slug, 0)); return; }
+          card._cyc = { slug, n: layers.length, idx: 0, due: now + 2500 + (ci % 6) * 600 }; paint(0); say(cycText(slug, 0)); return; }
         say(cycText(slug, st.idx));
         if (layers.length < 2 || calm.matches || document.hidden || document.documentElement.classList.contains('sky-paused')) return;
         const panel = card.parentElement.classList.contains('sky-exp');   // Beyond India: a panel opens when pointed at, so pointing does not stop its pictures
@@ -909,7 +909,8 @@ class Component extends DCLogic {
           im.src = src;
         }
         if (now < st.due || (src && !el._ok)) return;
-        st.idx = next; st.due = now + 7000; paint(next); say(cycText(slug, next));
+        st.idx = next; st.due = now + 3500;   /* a new picture every 3.5 to 4 seconds, a 1.2 second fade (owner, 2026-12-29; 7 and 2.8 before) */
+        paint(next); say(cycText(slug, next));
       });
     };
     this._cycNow = cycApply;
@@ -1140,7 +1141,7 @@ class Component extends DCLogic {
     // a card's pictures: its own photo(s), then its scenes; only the first is fetched with the page (cycApply brings the rest)
     const cardLayers = (d) => (d.imgs || [d.img]).concat(((window.SkyScenes || {})[d.slug] || []).map((s) => s.img)).map((src, li) => ({
       bg: li ? (window.SkyCards ? window.SkyCards.src(src) : src) : '',
-      style: Object.assign({ position: 'absolute', inset: 0, zIndex: 0, backgroundSize: 'cover', backgroundPosition: 'center', opacity: li ? 0 : 1, transition: 'opacity 2.8s ease, transform .7s ease' },
+      style: Object.assign({ position: 'absolute', inset: 0, zIndex: 0, backgroundSize: 'cover', backgroundPosition: 'center', opacity: li ? 0 : 1, transition: 'opacity 1.2s ease, transform .7s ease' },
         li ? {} : { backgroundColor: 'var(--sky-line,#dce6f2)', backgroundImage: window.SkyCards ? window.SkyCards.bg(src) : 'url("' + src + '")' }) }));
 
     // The festive offers menu link (offers-data.js): "<Festival> Offers" while one has a live offer, plain "Offers" otherwise.

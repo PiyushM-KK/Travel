@@ -152,7 +152,7 @@
     ]
   };
   // Changed a picture under its old name? Raise V here, and ?v= on this file in index.html: a browser keeps what it has for one address.
-  var V = 3;
+  var V = 4;
   var width = (window.devicePixelRatio || 1) <= 1.25 ? 640 : 1100, out = {};
   Object.keys(PLACES).forEach(function (slug) {
     out[slug] = PLACES[slug].map(function (p, i) {

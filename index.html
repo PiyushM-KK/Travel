@@ -24,6 +24,8 @@
 <script src="card-pictures.js?v=2"></script>
 <script src="dest-scenes.js?v=2"></script>
 <script src="fest.js"></script>
+<link rel="stylesheet" href="hero-seat.css?v=1">
+<script src="hero-seat.js?v=1"></script>
 <script src="fest-live.js" defer></script>
 <script src="fest-home.js" defer></script>
 <script src="./support.js"></script>
@@ -76,32 +78,6 @@
     .destcard:hover .destimg { transform: scale(1.08) }
     .destcard:hover .destview { background: rgba(255,255,255,.30) !important; border-color: rgba(255,255,255,.5) !important }
     @media (prefers-reduced-motion: reduce) { .destcard, .destimg { transition: none } }
-    /* The six service cards in the hero: a colour and an icon each, one line on what it is for, an arrow, and a dark enough
-       pane for the words to read over any hero photo. --g is the card's colour (r, g, b). */
-    .sky-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; max-width: 1180px; margin: 0 auto }
-    .sky-tiles .sky-svc.sky-svc.sky-svc { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 16px 16px 18px; border-radius: 18px; color: #fff; text-align: left; text-decoration: none;
-      background: radial-gradient(130% 100% at 0% 0%, rgba(var(--g), .34), rgba(var(--g), 0) 62%), rgba(10, 15, 26, .7) !important;
-      -webkit-backdrop-filter: blur(14px) saturate(1.1) !important; backdrop-filter: blur(14px) saturate(1.1) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18), 0 18px 34px -22px rgba(0,0,0,.75) !important }
-    .sky-svc--flights { --g: 56, 152, 248; --a: #4aa8ff; --b: #1f5fe0 } .sky-svc--trains { --g: 32, 190, 140; --a: #2fc796; --b: #0b7f5c }
-    .sky-svc--buses { --g: 250, 122, 60; --a: #ff8b4d; --b: #d24a12 } .sky-svc--cabs { --g: 250, 196, 40; --a: #ffd84d; --b: #f0a800; --i: #231a02 }
-    .sky-svc--hotels { --g: 236, 92, 150; --a: #f573a8; --b: #b92568 } .sky-svc--packages { --g: 240, 202, 128; --a: #fbe6b6; --b: #d9a441; --i: #2a1c04 }
-    .sky-svc-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 14px }
-    .sky-svc-ic { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 15px; color: var(--i, #fff); background: linear-gradient(150deg, var(--a), var(--b)); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 10px 18px -10px rgba(var(--g), .9); transition: transform .35s cubic-bezier(.2,.8,.2,1) }
-    .sky-svc-go { margin-top: 3px; opacity: .72; transition: transform .3s, opacity .3s }
-    .sky-svc-t { font-weight: 700; font-size: 17px; line-height: 1.25 }
-    .sky-svc-d { margin-top: 5px; font-size: 13px; line-height: 1.4; color: rgba(255,255,255,.86); text-wrap: balance }
-    .sky-tiles .sky-svc--packages.sky-svc.sky-svc { box-shadow: inset 0 0 0 1.5px rgba(240, 202, 128, .8), 0 18px 34px -20px rgba(0,0,0,.75) !important }
-    html .sky-tiles .sky-svc--packages.sky-svc.sky-svc.sky-svc.sky-svc:hover { box-shadow: inset 0 0 0 1.5px rgba(240, 202, 128, .8), 0 26px 44px -22px rgba(0,0,0,.75) !important }
-    html[data-fest] .sky-svc { transition: transform .3s } html[data-fest] .sky-svc:hover { transform: translateY(-4px) }
-    .sky-svc:hover .sky-svc-ic { transform: translateY(-3px) scale(1.06) } .sky-svc:hover .sky-svc-go { transform: translateX(4px); opacity: 1 }
-    .sky-svc:active .sky-svc-ic { transform: scale(.95) }
-    .sky-svc:focus-visible { outline: 3px solid #fff; outline-offset: 3px }
-    @media (max-width: 1080px) { .sky-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 760px } }
-    @media (max-width: 600px) { .sky-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px } .sky-tiles .sky-svc.sky-svc.sky-svc { padding: 13px 13px 14px; border-radius: 16px }
-      .sky-svc-top { margin-bottom: 10px } .sky-svc-ic { width: 44px; height: 44px; border-radius: 13px } .sky-svc-t { font-size: 16px } }
-    @media (prefers-reduced-motion: reduce) { .sky-svc-ic, .sky-svc-go { transition: none } .sky-svc:hover .sky-svc-ic, .sky-svc:hover .sky-svc-go, html[data-fest] .sky-svc:hover { transform: none } }
-    @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) { .sky-tiles .sky-svc.sky-svc.sky-svc { background: #0e121a !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important } }
-    @media (forced-colors: active) { .sky-tiles .sky-svc.sky-svc.sky-svc { border: 1px solid CanvasText } }
     /* the picture on show drifts very slowly; it holds still while the card is pointed at or focused */
     @keyframes skyDrift { from { scale: 1 } to { scale: 1.06 } }
     .sky-cyc-on { animation: skyDrift 16s ease-in-out infinite alternate }
@@ -477,52 +453,26 @@
 </div>
 
 <!-- ===== HERO: SEARCH CATEGORIES ===== -->
-<section class="sky-hero" style="position: relative; overflow: hidden; color: #fff; padding: 72px 24px">
-  <div style="position: absolute; inset: 0; z-index: 0">
-    <sc-for list="{{ heroSlides }}" as="s" hint-placeholder-count="0">
-      <div class="sky-hero-layer" style="{{ s.style }}"></div>
-    </sc-for>
-  </div>
-  <div style="position: absolute; inset: 0; z-index: 1; background: var(--sky-hero-veil,linear-gradient(180deg, rgba(6,28,60,.32) 0%, rgba(6,28,60,.12) 40%, rgba(6,28,60,.55) 100%))"></div>
+<!-- "Window seat": six aircraft windows on one view (hero-seat.css, hero-seat.js). fest-live.js measures h1, its p and .sky-tiles. -->
+<section class="sky-hero sky-seat" lang="{{ festLang }}">
   <div class="sky-fest-tint" aria-hidden="true"></div><canvas class="sky-live" aria-hidden="true"></canvas><div class="sky-hangs" aria-hidden="true"><i class="h1"></i><i class="h2"></i><i class="h3"></i></div><div class="sky-toran" aria-hidden="true"></div><div class="sky-twinkle" aria-hidden="true"></div><div class="sky-corner l" aria-hidden="true"></div><div class="sky-corner r" aria-hidden="true"></div>
-  <div style="position: relative; z-index: 2; max-width: 1280px; margin: 0 auto">
-    <div style="text-align: center; margin-bottom: 40px">
-      <h1 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: clamp(30px, 4.6vw, 48px); line-height: 1.12; margin: 0 auto; max-width: 900px; text-wrap: balance; letter-spacing: -.02em; text-shadow: 0 2px 24px rgba(0,0,0,.35)">{{ t_hero_headline }}</h1>
-      <p style="font-size: 18px; line-height: 1.5; color: var(--sky-hero-sub,rgba(255,255,255,.85)); margin: 16px 0 0; max-width: 640px; margin-left: auto; margin-right: auto">{{ t_hero_subheading }}</p>
+  <div class="ss-in">
+    <div class="ss-txt">
+      <h1>{{ t_hero_headline }}</h1>
+      <p>{{ t_hero_subheading }}</p>
     </div>
-    
-    <!-- Search Categories Grid -->
-    <div class="sky-tiles">
-      <a class="sky-svc sky-svc--flights sky-glass sky-glass--clear" href="Flights.dc.html">
-        <span class="sky-svc-top" aria-hidden="true"><span class="sky-svc-ic"><svg width="28" height="28" viewBox="0 0 24 24"><g transform="rotate(45 12 12)"><path d="M21.5 16.2 14 11.9V6a2 2 0 1 0-4 0v5.9l-7.5 4.3v2.1L10 16v3.4L7.8 21v1.5L12 21.4l4.2 1.1V21L14 19.4V16l7.500 2.3z" fill="currentColor"/></g></svg></span><svg class="sky-svc-go" width="18" height="18" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="sky-svc-t">{{ t_flights }}</span>
-        <span class="sky-svc-d">{{ t_flights_d }}</span>
-      </a>
-      <a class="sky-svc sky-svc--trains sky-glass sky-glass--clear" href="Trains.dc.html">
-        <span class="sky-svc-top" aria-hidden="true"><span class="sky-svc-ic"><svg width="28" height="28" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M8.500 2.500h7A3.500 3.500 0 0 1 19 6v8.500a3.500 3.500 0 0 1-3.500 3.500h-7A3.500 3.500 0 0 1 5 14.500V6a3.500 3.500 0 0 1 3.500-3.500zM8.500 6.200a1 1 0 0 0-1 1v2.600a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V7.200a1 1 0 0 0-1-1zM8.700 13.100a1.250 1.250 0 1 0 0 2.500 1.250 1.250 0 0 0 0-2.500zM15.300 13.100a1.250 1.250 0 1 0 0 2.500 1.250 1.250 0 0 0 0-2.500z" fill="currentColor"/><path d="M8.200 19 6 22M15.800 19 18 22M7.300 20.600h9.400" stroke-width="1.700" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><svg class="sky-svc-go" width="18" height="18" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="sky-svc-t">{{ t_trains }}</span>
-        <span class="sky-svc-d">{{ t_trains_d }}</span>
-      </a>
-      <a class="sky-svc sky-svc--buses sky-glass sky-glass--clear" href="Buses.dc.html">
-        <span class="sky-svc-top" aria-hidden="true"><span class="sky-svc-ic"><svg width="28" height="28" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4.200 5h14.100a2.800 2.800 0 0 1 2.700 2.100l1.200 4.700c.1.400.2.800.2 1.200v2.800a1.700 1.700 0 0 1-1.700 1.700h-.7a2.700 2.700 0 0 0-5.300 0H9.300a2.700 2.700 0 0 0-5.300 0h-.300A1.700 1.700 0 0 1 2 15.800V7.200A2.200 2.200 0 0 1 4.200 5zM4.700 7.500a.8.800 0 0 0-.8.800v2.900h3.900V7.500zM9.400 7.500v3.700h3.900V7.500zM14.900 7.500v3.700h4.900l-.7-2.800a1.200 1.200 0 0 0-1.200-.9z" fill="currentColor"/><circle cx="6.650" cy="17.900" r="1.700" fill="currentColor"/><circle cx="17.350" cy="17.900" r="1.700" fill="currentColor"/></svg></span><svg class="sky-svc-go" width="18" height="18" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="sky-svc-t">{{ t_buses }}</span>
-        <span class="sky-svc-d">{{ t_buses_d }}</span>
-      </a>
-      <a class="sky-svc sky-svc--cabs sky-glass sky-glass--clear" href="Cabs.dc.html">
-        <span class="sky-svc-top" aria-hidden="true"><span class="sky-svc-ic"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M9.700 3.200h4.600a.8.800 0 0 1 .8.800v1.700H8.900V4a.8.800 0 0 1 .8-.8z" fill="currentColor"/><path fill-rule="evenodd" d="M8.200 6.300h7.600a2.600 2.600 0 0 1 2.400 1.700l1.100 3.100a2.600 2.600 0 0 1 1.900 2.500v5.100a1.100 1.100 0 0 1-1.100 1.100h-1.400a1.100 1.100 0 0 1-1.100-1.100v-.8H6.400v.8a1.100 1.100 0 0 1-1.100 1.100H3.900a1.100 1.100 0 0 1-1.100-1.100v-5.100a2.600 2.600 0 0 1 1.900-2.500L5.800 8a2.600 2.600 0 0 1 2.400-1.700zM8.400 8.100a1 1 0 0 0-.9.700l-.8 2.200h10.600l-.8-2.200a1 1 0 0 0-.9-.7zM6.700 13.100a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600zM17.300 13.100a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600z" fill="currentColor"/></svg></span><svg class="sky-svc-go" width="18" height="18" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="sky-svc-t">{{ t_cabs }}</span>
-        <span class="sky-svc-d">{{ t_cabs_d }}</span>
-      </a>
-      <a class="sky-svc sky-svc--hotels sky-glass sky-glass--clear" href="Hotels.dc.html">
-        <span class="sky-svc-top" aria-hidden="true"><span class="sky-svc-ic"><svg width="28" height="28" viewBox="0 0 24 24"><path d="M2.900 4.500a1 1 0 0 1 1 1v8.200h16.200v-1.500a1 1 0 0 1 2 0v6.800a1 1 0 0 1-2 0v-2.300H3.900V19a1 1 0 0 1-2 0V5.500a1 1 0 0 1 1-1z" fill="currentColor"/><circle cx="7.300" cy="9.900" r="2.200" fill="currentColor"/><path d="M10.900 7.700h6.700a4 4 0 0 1 4 4v.700H10.900z" fill="currentColor"/></svg></span><svg class="sky-svc-go" width="18" height="18" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="sky-svc-t">{{ t_hotels }}</span>
-        <span class="sky-svc-d">{{ t_hotels_d }}</span>
-      </a>
-      <a class="sky-svc sky-svc--packages sky-glass sky-glass--clear" href="Customize.dc.html">
-        <span class="sky-svc-top" aria-hidden="true"><span class="sky-svc-ic"><svg width="28" height="28" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M9.600 2.500h4.800a2.300 2.300 0 0 1 2.300 2.300v1.700h1.800A2.500 2.500 0 0 1 21 9v9.500a2.500 2.500 0 0 1-2.500 2.500h-13A2.500 2.500 0 0 1 3 18.500V9a2.500 2.500 0 0 1 2.500-2.500h1.800V4.800a2.300 2.300 0 0 1 2.300-2.300zm-.3 4h5.400V4.900a.4.400 0 0 0-.4-.4H9.700a.4.400 0 0 0-.4.400zM12 9.300a3.400 3.400 0 0 0-3.400 3.400c0 2.500 3.400 5.700 3.400 5.700s3.400-3.200 3.400-5.700A3.400 3.400 0 0 0 12 9.300zm0 2.200a1.250 1.250 0 1 1 0 2.500 1.250 1.250 0 0 1 0-2.500z" fill="currentColor"/></svg></span><svg class="sky-svc-go" width="18" height="18" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2.200" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-        <span class="sky-svc-t">{{ t_packages }}</span>
-        <span class="sky-svc-d">{{ t_packages_d }}</span>
-      </a>
+    <div class="ss-bar">
+      <div class="ss-place"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 2a7.5 7.5 0 0 0-7.5 7.5C4.5 15 12 22 12 22s7.5-7 7.5-12.5A7.5 7.5 0 0 0 12 2zm0 4.8a2.7 2.7 0 1 1 0 5.4 2.7 2.7 0 0 1 0-5.4z"/></svg><span></span></div>
+      <div class="ss-dots" role="group"></div>
+      <button type="button" class="ss-pause"><svg class="p" width="16" height="16" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M2.5 1.5h2.6v9H2.5zM6.9 1.5h2.6v9H6.9z"/></svg><svg class="g" width="16" height="16" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M3 1.3v9.4L10.6 6z"/></svg></button>
+    </div>
+    <div class="sky-tiles ss-row">
+      <a class="ss-flights" href="Flights.dc.html" style="--n: 0"><span class="ss-bez"><span class="ss-gls"><img alt=""><span class="ss-sun"></span><span class="ss-shd"></span></span><span class="ss-obj"><img data-ob="flights" alt=""></span></span><span class="ss-lbl">{{ t_flights }}</span><span class="ss-dsc">{{ t_flights_d }}</span></a>
+      <a class="ss-trains" href="Trains.dc.html" style="--n: 1"><span class="ss-bez"><span class="ss-gls"><img alt=""><span class="ss-sun"></span><span class="ss-shd"></span></span><span class="ss-obj"><img data-ob="trains" alt=""></span></span><span class="ss-lbl">{{ t_trains }}</span><span class="ss-dsc">{{ t_trains_d }}</span></a>
+      <a class="ss-buses" href="Buses.dc.html" style="--n: 2"><span class="ss-bez"><span class="ss-gls"><img alt=""><span class="ss-sun"></span><span class="ss-shd"></span></span><span class="ss-obj"><img data-ob="buses" alt=""></span></span><span class="ss-lbl">{{ t_buses }}</span><span class="ss-dsc">{{ t_buses_d }}</span></a>
+      <a class="ss-cabs" href="Cabs.dc.html" style="--n: 3"><span class="ss-bez"><span class="ss-gls"><img alt=""><span class="ss-sun"></span><span class="ss-shd"></span></span><span class="ss-obj"><img data-ob="cabs" alt=""></span></span><span class="ss-lbl">{{ t_cabs }}</span><span class="ss-dsc">{{ t_cabs_d }}</span></a>
+      <a class="ss-hotels" href="Hotels.dc.html" style="--n: 4"><span class="ss-bez"><span class="ss-gls"><img alt=""><span class="ss-sun"></span><span class="ss-shd"></span></span><span class="ss-obj"><img data-ob="hotels" alt=""></span></span><span class="ss-lbl">{{ t_hotels }}</span><span class="ss-dsc">{{ t_hotels_d }}</span></a>
+      <a class="ss-packages" href="Customize.dc.html" style="--n: 5"><span class="ss-bez"><span class="ss-gls"><img alt=""><span class="ss-sun"></span><span class="ss-shd"></span></span><span class="ss-obj"><img data-ob="packages" alt=""></span></span><span class="ss-lbl">{{ t_packages }}</span><span class="ss-dsc">{{ t_packages_d }}</span></a>
     </div>
 
     <!-- FESTIVAL CARD (fest.js): the nine nights of Navratri, then the Diwali days; tap a stop to read about it -->
@@ -787,17 +737,6 @@ class Component extends DCLogic {
     livePaused: (function(){ try { return localStorage.getItem('skyline_fest_paused') === '1'; } catch (e) { return false; } })(),
     cookieChoice: null,
     mobileOpen: false,
-    heroImages: [
-      'images/dest-maldives.webp',
-      'images/dest-kashmir.webp',
-      'images/dest-kerala.webp',
-      'images/dest-rajasthan.jpg',
-      'images/dest-bali.jpg',
-      'images/dest-himachal.jpg',
-      'images/dest-uttarakhand.jpg',
-      'images/dest-thailand.jpg',
-      'images/dest-goa.jpg'
-    ],
     destFilter: 'all',
     destinations: [
       { id: 'raj', slug: 'rajasthan', name: 'Rajasthan', name_hi: 'राजस्थान', name_gu: 'રાજસ્થાન', duration: '4-7 days', price: '₹18,000', tags: ['heritage'], img: 'images/dest-rajasthan-4k.webp', imgs: ['images/dest-rajasthan-4k.webp', 'images/dest-rajasthan-dunes-4k.webp'], spots: ['Jaipur', 'Jaisalmer'], spots_hi: ['जयपुर', 'जैसलमेर'], spots_gu: ['જયપુર', 'જેસલમેર'], ai: true },
@@ -884,22 +823,20 @@ class Component extends DCLogic {
       const c = localStorage.getItem('skyline_cookie_consent');
       if (c) this.setState({ cookieChoice: c });
     } catch (e) {}
-    // Preload hero images, then start the crossfade slideshow (not under the festive homepage, which has its own hero)
-    if (!this._fhOn) this._preload();
+    if (window.SkySeat) window.SkySeat.sync();   // the hero's windows (hero-seat.js)
     this._timers();
   }
 
   // the festive homepage (FestiveHome.dc.html) can give way to this page at the end of a festival without a reload
   componentDidUpdate() {
+    if (window.SkySeat) window.SkySeat.sync();
     if (this._cycNow) this._cycNow();
     const on = this._festHomeOn();
     if (this._fhOn && !on) { let p = false; try { p = localStorage.getItem('skyline_fest_paused') === '1'; } catch (e) {}
       document.documentElement.classList.toggle('sky-paused', p); if (p !== !!this.state.livePaused) this.setState({ livePaused: p });
-      this._watch(); this._preload(); }
+      this._watch(); }
     this._fhOn = on;
   }
-
-  _preload() { this.state.heroImages.forEach((src) => { const im = new Image(); im.src = src; }); }
 
   // the below-hero objects move only while their section is on screen (html.fx-<section>); the hanging lamps pause off screen
   _watch() {
@@ -916,22 +853,6 @@ class Component extends DCLogic {
   }
 
   _timers() {
-    const N = this.state.heroImages.length;
-    const PERIOD = 5000;
-    this._hi = Math.floor(Date.now() / PERIOD) % N;
-    const apply = () => {
-      const idx = Math.floor(Date.now() / PERIOD) % N;
-      if (idx === this._hi) return;
-      this._hi = idx;
-      const layers = document.querySelectorAll('.sky-hero-layer');
-      layers.forEach((el, i) => {
-        el.style.opacity = i === idx ? '1' : '0';
-        el.style.transform = i === idx ? 'scale(1.06)' : 'scale(1)';
-      });
-    };
-    if (window.__skyHeroTimer) clearInterval(window.__skyHeroTimer);
-    window.__skyHeroTimer = this._heroTimer = setInterval(apply, 600);
-
     // Living destination cards: the real photo(s) first, then the destination's scenes (dest-scenes.js), crossfaded.
     // A scene is fetched only when its card is on screen and its turn is next. The label names the place; the line
     // under the cards says that some pictures are AI-made. Nothing moves with reduced motion, in a hidden tab, or while a card is pointed at or focused.
@@ -1022,8 +943,6 @@ class Component extends DCLogic {
     document.documentElement.classList.remove('sky-still', 'sky-paused', 'fx-dest', 'fx-intl', 'fx-styles', 'fx-steps', 'fx-why', 'fx-cta');
     if (this._secIO) this._secIO.disconnect();
     if (this._festOff) { this._festOff(); this._festOff = null; }
-    if (this._heroTimer) clearInterval(this._heroTimer);
-    if (window.__skyHeroTimer) { clearInterval(window.__skyHeroTimer); window.__skyHeroTimer = null; }
     if (this._cycTimer) clearInterval(this._cycTimer);
     if (window.__skyCycTimer) { clearInterval(window.__skyCycTimer); window.__skyCycTimer = null; }
   }
@@ -1299,18 +1218,6 @@ class Component extends DCLogic {
       goToTrains: (e) => { e.preventDefault(); alert('Redirect to trains'); },
       goBuses: (e) => { e.preventDefault(); alert('Redirect to buses'); },
       goHotels: (e) => { e.preventDefault(); alert('Redirect to hotels'); },
-      heroSlides: this.state.heroImages.map((src, idx) => ({
-        style: {
-          position: 'absolute', inset: 0,
-          backgroundColor: '#0a3a78',
-          backgroundImage: 'url("' + src + '")',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          opacity: idx === (this._hi || 0) ? 1 : 0,
-          transform: idx === (this._hi || 0) ? 'scale(1.06)' : 'scale(1)',
-          transition: 'opacity 1.4s ease, transform 5.5s ease'
-        }
-      })),
       filters: [
         ['all', t.t_f_all],
         ['mountains', t.t_f_mountains],

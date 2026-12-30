@@ -83,7 +83,7 @@
   <!-- Image Gallery -->
   <div style="margin-bottom: 48px">
     <h2 style="font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800; font-size: 32px; margin: 0 0 24px"><span data-en="Photos of" data-hi="तस्वीरें:" data-gu="ફોટા:">Photos of</span> {{ packageName }}</h2>
-    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 18px">
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min({{ photoMin }}, 100%), 1fr)); gap: 18px">
       <sc-for list="{{ photoSlots }}" as="slot" hint-placeholder-count="6">
         <div class="sky-glass sky-glass--photo" style="border-radius: 14px; overflow: hidden"><img src="{{ slot.src }}" alt="{{ slot.alt }}" loading="{{ slot.loading }}" fetchpriority="{{ slot.priority }}" decoding="async" width="800" height="533" style="width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; border-radius: 14px; display: block; background: var(--sky-line,#EAEFF3)"></div>
       </sc-for>
@@ -563,6 +563,7 @@ class Component extends DCLogic {
         ],
       },
       kausani: {
+        ai: true,
         name: 'Kausani & Kumaon',
         name_hi: 'कौसानी और कुमाऊँ',
         name_gu: 'કૌસાની અને કુમાઉં',
@@ -1020,6 +1021,7 @@ class Component extends DCLogic {
         ]
       },
       'vietnam-delight': {
+        ai: true,
         name: 'Vietnam Delight',
         name_hi: 'वियतनाम डिलाइट',
         name_gu: 'વિયેતનામ ડિલાઇટ',
@@ -1194,6 +1196,7 @@ class Component extends DCLogic {
         ],
       },
       'nainital-corbett': {
+        ai: true,
         name: 'Nainital · Mussoorie · Jim Corbett',
         name_hi: 'नैनीताल · मसूरी · जिम कॉर्बेट',
         name_gu: 'નૈનીતાલ · મસૂરી · જિમ કોર્બેટ',
@@ -1232,6 +1235,7 @@ class Component extends DCLogic {
         ],
       },
       'ooty-coorg-mysore': {
+        ai: true,
         name: 'Ooty · Coorg · Mysore',
         name_hi: 'ऊटी · कूर्ग · मैसूर',
         name_gu: 'ઊટી · કૂર્ગ · મૈસૂર',
@@ -1348,6 +1352,7 @@ class Component extends DCLogic {
         ai: true
       },
       'sikkim-honeymoon': {
+        ai: true,
         name: 'Sikkim Honeymoon',
         name_hi: 'सिक्किम हनीमून',
         name_gu: 'સિક્કિમ હનીમૂન',
@@ -1464,6 +1469,7 @@ class Component extends DCLogic {
         ai: true
       },
       'sikkim-darjeeling': {
+        ai: true,
         name: 'Sikkim · Darjeeling',
         name_hi: 'सिक्किम · दार्जिलिंग',
         name_gu: 'સિક્કિમ · દાર્જિલિંગ',
@@ -1502,6 +1508,7 @@ class Component extends DCLogic {
         ],
       },
       'shimla-manali': {
+        ai: true,
         name: 'Shimla · Manali',
         name_hi: 'शिमला · मनाली',
         name_gu: 'શિમલા · મનાલી',
@@ -1580,16 +1587,16 @@ class Component extends DCLogic {
     };
 
     const PKG_PHOTOS = {
-      'gujarat': [{ src: 'images/scenes/gujarat-1-1100.webp', place: 'Somnath' }, { src: 'images/scenes/gujarat-2-1100.webp', place: 'Dwarka' }, { src: 'images/scenes/gujarat-3-1100.webp', place: 'Statue of Unity' }, { src: 'images/scenes/gujarat-4-1100.webp', place: 'Rann of Kutch' }],
-      'sikkim': [{ src: 'images/scenes/sikkim-3-1100.webp', place: 'MG Marg, Gangtok' }, { src: 'images/scenes/sikkim-2-1100.webp', place: 'Pelling' }, { src: 'images/scenes/sikkim-4-1100.webp', place: 'Yumthang Valley' }],
-      'sikkim-honeymoon': [{ src: 'images/places/sikkim-pelling.jpg', place: 'Kanchenjunga from Pelling' }, { src: 'images/places/sikkim-tsomgo-lake-and-nathu-la.jpg', place: 'Tsomgo Lake' }, { src: 'images/places/sikkim-gangtok.jpg', place: 'Gangtok' }],
-      'gangtok-darjeeling': [{ src: 'images/scenes/darjeeling-1-1100.webp', place: 'Darjeeling Himalayan Railway' }, { src: 'images/scenes/darjeeling-2-1100.webp', place: 'Darjeeling tea garden' }, { src: 'images/scenes/sikkim-3-1100.webp', place: 'MG Marg, Gangtok' }],
+      'gujarat': [{ src: 'images/scenes/gujarat-1-1100.webp', place: 'Somnath' }, { src: 'images/scenes/gujarat-2-1100.webp', place: 'Dwarka' }, { src: 'images/scenes/gujarat-3-1100.webp', place: 'Statue of Unity' }, { src: 'images/scenes/gujarat-5-1100.webp', place: 'Garba on the Rann of Kutch' }, { src: 'images/scenes/gujarat-6-1100.webp', place: 'A craft village in Kutch' }, { src: 'images/scenes/gujarat-4-1100.webp', place: 'Rann of Kutch at sunset' }],
+      'sikkim': [{ src: 'images/scenes/sikkim-trip-1-1100.webp', place: 'MG Marg, Gangtok' }, { src: 'images/scenes/sikkim-trip-2-1100.webp', place: 'Pelling Skywalk' }, { src: 'images/scenes/sikkim-trip-3-1100.webp', place: 'Yumthang Valley' }],
+      'sikkim-honeymoon': [{ src: 'images/scenes/sikkim-honeymoon-1-1100.webp', place: 'Tsomgo Lake' }, { src: 'images/scenes/sikkim-honeymoon-2-1100.webp', place: 'Sunrise in Pelling' }, { src: 'images/scenes/sikkim-honeymoon-3-1100.webp', place: 'Dinner above Gangtok' }],
+      'gangtok-darjeeling': [{ src: 'images/scenes/darjeeling-3-1100.webp', place: 'The Darjeeling Himalayan Railway at Ghum' }, { src: 'images/scenes/gangtok-1-1100.webp', place: 'Tashi View Point, Gangtok' }, { src: 'images/scenes/darjeeling-2-1100.webp', place: 'Darjeeling tea garden' }],
       'south-temple': [{ src: 'images/scenes/south-temple-1-1100.webp', place: 'Meenakshi Amman Temple, Madurai' }, { src: 'images/scenes/south-temple-2-1100.webp', place: 'Ramanathaswamy Temple, Rameswaram' }, { src: 'images/scenes/south-temple-3-1100.webp', place: 'Kanyakumari' }],
-      'shimla-manali': [{ src: 'images/dest-himachal.jpg' }, { src: 'images/places/himachal-shimla.jpg', place: 'Shimla' }, { src: 'images/places/himachal-manali.jpg', place: 'Manali' }, { src: 'images/places/himachal-kasol-and-parvati-valley.jpg', place: 'Parvati Valley' }],
+      'shimla-manali': [{ src: 'images/scenes/shimla-1-1100.webp', place: 'The Ridge, Shimla' }, { src: 'images/scenes/kullu-1-1100.webp', place: 'Rafting in Kullu' }, { src: 'images/scenes/solang-1-1100.webp', place: 'Solang Valley' }],
       'spiti-valley': [{ src: 'images/places/spiti-valley.jpg', place: 'Spiti Valley' }, { src: 'images/places/spiti-key-monastery.jpg', place: 'Key Monastery' }, { src: 'images/places/spiti-chandratal.jpg', place: 'Chandratal' }, { src: 'images/places/spiti-kaza.jpg', place: 'Kaza' }],
-      'nainital-corbett': [{ src: 'images/dest-uttarakhand.jpg' }, { src: 'images/places/uttarakhand-nainital.jpg', place: 'Nainital' }, { src: 'images/places/uttarakhand-mukteshwar.jpg', place: 'Mukteshwar' }, { src: 'images/places/uttarakhand-jim-corbett.jpg', place: 'Jim Corbett' }],
-      'sikkim-darjeeling': [{ src: 'images/dest-sikkim.jpg' }, { src: 'images/places/sikkim-gangtok.jpg', place: 'Gangtok' }, { src: 'images/places/sikkim-tsomgo-lake-and-nathu-la.jpg', place: 'Tsomgo Lake' }, { src: 'images/places/sikkim-lachung-and-yumthang.jpg', place: 'Yumthang Valley' }, { src: 'images/dest-darjeeling.jpg', place: 'Darjeeling' }],
-      'ooty-coorg-mysore': [{ src: 'images/dest-ooty.webp' }, { src: 'images/places/ooty-ooty.jpg', place: 'Ooty' }, { src: 'images/places/ooty-tea-estates.jpg', place: 'Nilgiri Tea Estates' }, { src: 'images/places/mysuru-coorg.jpg', place: 'Coorg' }, { src: 'images/places/mysuru-mysore-palace.jpg', place: 'Mysore Palace' }],
+      'nainital-corbett': [{ src: 'images/scenes/mussoorie-1-1100.webp', place: 'Mussoorie' }, { src: 'images/places/uttarakhand-nainital.jpg', place: 'Nainital' }, { src: 'images/places/uttarakhand-jim-corbett.jpg', place: 'Jim Corbett' }],
+      'sikkim-darjeeling': [{ src: 'images/scenes/sikkim-trip-4-1100.webp', place: 'Tsomgo Lake' }, { src: 'images/scenes/darjeeling-4-1100.webp', place: 'Sunrise at Tiger Hill' }, { src: 'images/scenes/darjeeling-5-1100.webp', place: 'Peace Pagoda, Darjeeling' }, { src: 'images/places/sikkim-gangtok.jpg', place: 'Gangtok' }],
+      'ooty-coorg-mysore': [{ src: 'images/scenes/mysore-1-1100.webp', place: 'Mysore Palace' }, { src: 'images/scenes/coorg-1-1100.webp', place: 'Coorg coffee estate' }, { src: 'images/scenes/ooty-lake-1-1100.webp', place: 'Ooty Lake' }],
       rajasthan: [{ src: 'images/places/rajasthan-jaipur.jpg', place: 'Jaipur' }, { src: 'images/places/rajasthan-udaipur.jpg', place: 'Udaipur' }, { src: 'images/places/rajasthan-jodhpur.jpg', place: 'Jodhpur' }, { src: 'images/places/rajasthan-jaisalmer.jpg', place: 'Jaisalmer' }],
       himachal: [{ src: 'images/dest-himachal.jpg' }, { src: 'images/places/himachal-shimla.jpg', place: 'Shimla' }, { src: 'images/places/himachal-manali.jpg', place: 'Manali' }, { src: 'images/places/himachal-dharamshala-and-mcleodganj.jpg', place: 'Dharamshala & McLeodganj' }, { src: 'images/places/himachal-kasol-and-parvati-valley.jpg', place: 'Kasol & Parvati Valley' }],
       kashmir: [{ src: 'images/dest-kashmir.webp' }, { src: 'images/places/kashmir-srinagar.jpg', place: 'Srinagar' }, { src: 'images/places/kashmir-gulmarg.jpg', place: 'Gulmarg' }, { src: 'images/places/kashmir-pahalgam.jpg', place: 'Pahalgam' }, { src: 'images/places/kashmir-sonamarg.jpg', place: 'Sonamarg' }],
@@ -1607,10 +1614,10 @@ class Component extends DCLogic {
       thailand: [{ src: 'images/dest-thailand.jpg' }, { src: 'images/places/thailand-bangkok.jpg', place: 'Bangkok' }, { src: 'images/places/thailand-phuket-and-krabi.jpg', place: 'Phuket & Krabi' }, { src: 'images/places/thailand-pattaya.jpg', place: 'Pattaya' }, { src: 'images/places/thailand-chiang-mai.jpg', place: 'Chiang Mai' }],
       bali: [{ src: 'images/dest-bali.jpg' }, { src: 'images/places/bali-ubud.jpg', place: 'Ubud' }, { src: 'images/places/bali-seminyak-and-kuta.jpg', place: 'Kuta' }, { src: 'images/places/bali-uluwatu.jpg', place: 'Uluwatu' }],
       vietnam: [{ src: 'images/dest-vietnam-4k.webp' }, { src: 'images/scenes/vietnam-3-1100.webp', place: 'Hanoi' }, { src: 'images/scenes/vietnam-2-1100.webp', place: 'Hoi An' }, { src: 'images/scenes/vietnam-1-1100.webp', place: 'Golden Bridge, Da Nang' }],
-      'vietnam-delight': [{ src: 'images/scenes/vietnam-4-1100.webp', place: 'Ho Chi Minh City' }, { src: 'images/scenes/vietnam-2-1100.webp', place: 'Hoi An' }, { src: 'images/scenes/vietnam-1-1100.webp', place: 'Golden Bridge, Da Nang' }, { src: 'images/scenes/vietnam-3-1100.webp', place: 'Hanoi' }],
+      'vietnam-delight': [{ src: 'images/scenes/vietnam-6-1100.webp', place: 'Hoi An' }, { src: 'images/scenes/vietnam-5-1100.webp', place: 'Ha Long Bay' }, { src: 'images/scenes/vietnam-4-1100.webp', place: 'Ho Chi Minh City' }],
       dubai: [{ src: 'images/dest-dubai-4k.webp' }, { src: 'images/scenes/dubai-1-1100.webp', place: 'Downtown Dubai' }, { src: 'images/scenes/dubai-2-1100.webp', place: 'Desert safari' }, { src: 'images/scenes/dubai-3-1100.webp', place: 'Dubai Marina' }],
       maldives: [{ src: 'images/dest-maldives.webp' }, { src: 'images/places/maldives-male-atolls.jpg', place: 'Male Atolls' }, { src: 'images/places/maldives-resort-islands.jpg', place: 'Resort Islands' }, { src: 'images/places/maldives-maafushi.jpg', place: 'Maafushi' }, { src: 'images/places/maldives-house-reefs.jpg', place: 'House Reefs' }],
-      kausani: [{ src: 'images/dest-kausani.jpg' }, { src: 'images/places/uttarakhand-nainital.jpg', place: 'Nainital' }, { src: 'images/places/uttarakhand-kausani.jpg', place: 'Kausani' }, { src: 'images/places/uttarakhand-mukteshwar.jpg', place: 'Mukteshwar' }, { src: 'images/places/uttarakhand-jim-corbett.jpg', place: 'Jim Corbett' }]
+      'kausani': [{ src: 'images/dest-kausani.jpg' }, { src: 'images/places/uttarakhand-kausani.jpg', place: 'Kausani' }, { src: 'images/scenes/baijnath-1-1100.webp', place: 'Baijnath' }]
     };
 
     // A link to a package that is not here goes to the list of tours. It used to show Rajasthan under the wrong name.
@@ -1652,6 +1659,7 @@ class Component extends DCLogic {
       packageFor: this.tr(pkg, 'for'),
       highlights: this.tr(pkg, 'highlights'),
       photoSlots: photoSlots,
+      photoMin: photoSlots.length === 4 ? '270px' : '340px',   // four pictures stand in one row, three or six in rows of three
       // The flyer sections (Bali, 2026-10-05): shown only for a package that carries them.
       hasFrom: !!fromPrice,
       // Built from the lowest hotel option, so the line can never show a figure the options no longer hold.

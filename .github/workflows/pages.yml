@@ -34,6 +34,8 @@ jobs:
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: '22'
+      - name: Every tour card has its own page, and no picture is repeated
+        run: node tools/check-tours.mjs
       - name: Collect the public files only
         run: node tools/build-site.mjs "$RUNNER_TEMP/site"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

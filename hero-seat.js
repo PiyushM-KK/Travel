@@ -28,7 +28,7 @@
   function Seat(root) {
     var row = root.querySelector('.ss-row'), links = [].slice.call(row.children), views = [].slice.call(row.querySelectorAll('.ss-gls img')), objs = [].slice.call(row.querySelectorAll('img[data-ob]'));
     var chip = root.querySelector('.ss-place'), name = chip.querySelector('span'), dots = root.querySelector('.ss-dots'), btn = root.querySelector('.ss-pause');
-    var k = 0, turn = 0, busy = false, dead = false, seen = false, met = false, held = false, hover = false, t = 0, said = '', worn = null, wear = 0, mx = 0, my = 0, tx = 0, ty = 0, run = 0, timers = [];
+    var k = 0, turn = 0, busy = false, want = -1, dead = false, seen = false, met = false, held = false, hover = false, t = 0, said = '', worn = null, wear = 0, mx = 0, my = 0, tx = 0, ty = 0, run = 0, timers = [];
     var lap = document.createElement('i'); lap.className = 'ss-lap'; lap.setAttribute('aria-hidden', 'true'); lap.appendChild(document.createElement('b'));
     function later(f, ms) { timers.push(setTimeout(function () { if (!dead) f(); }, ms)); if (timers.length > 40) timers.splice(0, 20); }
 
@@ -55,15 +55,16 @@
       links[k].querySelector('.ss-bez').appendChild(lap); root.style.setProperty('--ss-lit', p.lit);
     }
     function open() { row.classList.remove('shut', 'gleam'); void row.offsetWidth; row.classList.add('gleam'); }
-    // the blinds close only when the next picture is ready; a picture that will not load is passed over
+    // the blinds close only when the next picture is ready; a picture that will not load is passed over; a dot pressed meanwhile is next
+    function done() { busy = false; t = 0; var n = want; want = -1; if (n >= 0) to(n); }
     function to(n, skipped) {
-      if (busy || n === k) return; busy = true; var mine = ++turn;
+      if (busy) { want = n; return; } if (n === k) return; busy = true; var mine = ++turn;
       ready(view(PLACES[n]), function (ok) {
         if (dead || mine !== turn) return;
-        if (!ok) { busy = false; t = 0; if (!skipped) to((n + 1) % PLACES.length, true); return; }
-        if (calm.matches) { k = n; put(); words(); busy = false; return; }
+        if (!ok) { if (skipped || want >= 0) done(); else { busy = false; to((n + 1) % PLACES.length, true); if (!busy) t = 0; } return; }
+        if (calm.matches) { k = n; put(); words(); done(); return; }
         row.classList.add('shut'); chip.classList.add('up');
-        later(function () { k = n; put(); chip.classList.remove('up'); chip.classList.add('dn'); words(); later(function () { open(); chip.classList.remove('dn'); busy = false; t = 0; }, 170); }, 1090);
+        later(function () { k = n; put(); chip.classList.remove('up'); chip.classList.add('dn'); words(); later(function () { open(); chip.classList.remove('dn'); done(); }, 170); }, 1090);
       });
     }
     function drift() { mx += (tx - mx) * .08; my += (ty - my) * .08; row.style.setProperty('--mx', mx.toFixed(2) + 'px'); row.style.setProperty('--my', my.toFixed(2) + 'px'); run = !dead && Math.abs(tx - mx) + Math.abs(ty - my) > .05 ? requestAnimationFrame(drift) : 0; }
@@ -100,7 +101,7 @@
     this.theme = wearTheme;
     this.tick = function (ms) {
       if (lang() !== said) words();
-      rest(); if (!root.classList.contains('ss-rest') && !hover && !row.contains(document.activeElement) && !document.hidden && !calm.matches && (t += ms) >= HOLD) to((k + 1) % PLACES.length);
+      rest(); if (!root.classList.contains('ss-rest') && !hover && !row.contains(document.activeElement) && !document.hidden && !calm.matches && !busy && (t += ms) >= HOLD) to((k + 1) % PLACES.length);
     };
     this.words = words; this.to = to; this.state = function () { return PLACES[k].id; };
     this.end = function () { dead = true; timers.forEach(clearTimeout); if (ro) ro.disconnect(); else removeEventListener('resize', lay); if (io) io.disconnect(); btn.removeEventListener('click', press); root.removeEventListener('pointermove', move); };

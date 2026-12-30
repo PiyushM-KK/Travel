@@ -209,6 +209,7 @@ function applyLang(){
   d.classList.remove('lang-pending');
 }
 function setLang(l){ if(LANGS.indexOf(l)<0||l===lang) return; lang=l;
+  window.dispatchEvent(new CustomEvent('skyline-lang',{detail:l}));   // the chat button follows
   try{ localStorage.setItem('skyline_lang',l); }catch(e){}
   try{ var u=new URL(location.href); if(u.searchParams.has('lang')){ u.searchParams.delete('lang'); history.replaceState(null,'',u.pathname+u.search+u.hash); } }catch(e){}
   applyLang(); }

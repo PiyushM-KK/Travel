@@ -1151,7 +1151,7 @@ class Component extends DCLogic {
       from: x.o.from ? ({ en: 'from ', hi: 'शुरुआती कीमत ', gu: 'શરૂઆતની કિંમત ' })[lang] || 'from ' : '', price: x.o.price, priceNote: tr(x.o, 'priceNote') }));
 
     const festHome = this._festHomeOn();
-    const pickLang = (code) => { try { localStorage.setItem('skyline_lang', code); } catch (e) {} this.setState({ lang: code }); };
+    const pickLang = (code) => { try { localStorage.setItem('skyline_lang', code); } catch (e) {} this.setState({ lang: code }); window.dispatchEvent(new CustomEvent('skyline-lang', { detail: code })); };
     return {
       year: new Date().getFullYear(),
       festHome, classicHome: !festHome,
@@ -1212,6 +1212,7 @@ class Component extends DCLogic {
         pick: () => {
           try { if (document.activeElement) document.activeElement.blur(); } catch (e) {}
           try { localStorage.setItem('skyline_lang', o.code); } catch (e) {} this.setState({ lang: o.code });
+          window.dispatchEvent(new CustomEvent('skyline-lang', { detail: o.code }));   // the chat button follows
         }
       })),
       goToFlights: (e) => { e.preventDefault(); alert('Redirect to flights'); },

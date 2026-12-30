@@ -276,7 +276,9 @@ class Component extends DCLogic {
     if (open) setTimeout(() => { this.inputEl && this.inputEl.focus(); this.scrollDown(); }, 60);
   };
 
-  componentWillUnmount() { try { document.documentElement.classList.remove('sk-open'); } catch (e) {} }
+  // the page's own language buttons (index.html, offers.html) say so with this event; the chat follows, its own buttons still work
+  componentDidMount() { this._onLang = (e) => { const l = e.detail; if (this.T[l] && l !== this.state.lang) this.setState({ lang: l }); }; window.addEventListener('skyline-lang', this._onLang); }
+  componentWillUnmount() { if (this._onLang) window.removeEventListener('skyline-lang', this._onLang); try { document.documentElement.classList.remove('sk-open'); } catch (e) {} }
 
   scrollDown() { if (this.scrollEl) this.scrollEl.scrollTop = this.scrollEl.scrollHeight; }
   componentDidUpdate() { this.applyLang(); this.scrollDown(); }

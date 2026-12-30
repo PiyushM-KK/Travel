@@ -10,11 +10,11 @@
 <meta property="og:site_name" content="Skyline Travel Planner">
 <meta property="og:title" content="Domestic Tours across India | Skyline Travel Planner">
 <meta property="og:description" content="Curated, customizable India tour packages — Rajasthan, Kerala, Kashmir, Goa, North-East and more.">
-<meta property="og:image" content="https://skylinetravelplanner.com/images/share-skyline.jpg">
+<meta property="og:image" content="https://skylinetravelplanner.com/images/share-skyline-2.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Skyline Travel Planner: six aircraft windows over a Maldives lagoon, for flights, trains, buses, cabs, hotels and tour packages">
+<meta property="og:image:alt" content="Skyline Travel Planner: a plane, a hotel and a suitcase in front of three aircraft windows over a Maldives lagoon">
 <meta property="og:url" content="https://skylinetravelplanner.com/Domestic.dc.html">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
@@ -24,6 +24,7 @@
 <link rel="stylesheet" href="glass.css?v=3">
 <script src="glass.js?v=2"></script>
 <script src="theme.js?v=3"></script>
+<script src="guard.js?v=1"></script>
 <script src="offers-data.js"></script>
 <script src="card-pictures.js?v=2"></script>
 <script src="fest.js"></script>
@@ -232,14 +233,14 @@ class Component extends DCLogic {
         { id: 't-spiti', slug: 'spiti-valley', img: 'images/dest-himachal.jpg', name: 'Untouched Spiti Valley', name_hi: 'अछूती स्पीति घाटी', name_gu: 'અસ્પૃશ્ય સ્પિતિ ખીણ', route: 'Narkanda · Sangla · Chitkul · Tabo · Kaza · Kalpa', route_hi: 'नारकंडा · सांगला · छितकुल · ताबो · काज़ा · कल्पा', route_gu: 'નારકંડા · સાંગલા · છિતકુલ · તાબો · કાઝા · કલ્પા', duration: '8N / 9D', tag: 'Adventure', tag_hi: 'रोमांच', tag_gu: 'સાહસ', price: 'On request' },
       ]},
       { key: 'west', region: 'Western India', region_hi: 'पश्चिम भारत', region_gu: 'પશ્ચિમ ભારત', accent: '#FF6A3D', note: 'Gujarat · Goa', note_hi: 'गुजरात · गोवा', note_gu: 'ગુજરાત · ગોવા', packages: [
-        { id: 't-guj', slug: 'gujarat', img: 'images/dest-rajasthan.jpg', name: 'Gujarat Darshan', name_hi: 'गुजरात दर्शन', name_gu: 'ગુજરાત દર્શન', route: 'Dwarka · Somnath · Statue of Unity · Kutch', route_hi: 'द्वारका · सोमनाथ · स्टैच्यू ऑफ यूनिटी · कच्छ', route_gu: 'દ્વારકા · સોમનાથ · સ્ટેચ્યુ ઓફ યુનિટી · કચ્છ', duration: '6N / 7D', tag: 'Religious', tag_hi: 'धार्मिक', tag_gu: 'ધાર્મિક', price: '₹22,400' },
+        { id: 't-guj', slug: 'gujarat', ai: true, img: 'images/scenes/gujarat-1-1100.webp', name: 'Gujarat Darshan', name_hi: 'गुजरात दर्शन', name_gu: 'ગુજરાત દર્શન', route: 'Dwarka · Somnath · Statue of Unity · Kutch', route_hi: 'द्वारका · सोमनाथ · स्टैच्यू ऑफ यूनिटी · कच्छ', route_gu: 'દ્વારકા · સોમનાથ · સ્ટેચ્યુ ઓફ યુનિટી · કચ્છ', duration: '6N / 7D', tag: 'Religious', tag_hi: 'धार्मिक', tag_gu: 'ધાર્મિક', price: '₹22,400' },
         { id: 't-goa', slug: 'goa', img: 'images/dest-goa.jpg', name: 'Goa Getaway', name_hi: 'गोवा गेटअवे', name_gu: 'ગોવા ગેટવે', route: 'North Goa · South Goa · Beaches', route_hi: 'उत्तर गोवा · दक्षिण गोवा · समुद्र तट', route_gu: 'ઉત્તર ગોવા · દક્ષિણ ગોવા · દરિયાકિનારા', duration: '4N / 5D', tag: 'Couples', tag_hi: 'जोड़ों के लिए', tag_gu: 'યુગલો માટે', price: '₹9,999' },
         { id: 't-up', slug: 'agra', img: 'images/dest-agra.jpg', name: 'Braj & Agra Yatra', name_hi: 'ब्रज और आगरा यात्रा', name_gu: 'બ્રજ અને આગ્રા યાત્રા', route: 'Mathura · Vrindavan · Gokul · Agra', route_hi: 'मथुरा · वृंदावन · गोकुल · आगरा', route_gu: 'મથુરા · વૃંદાવન · ગોકુલ · આગ્રા', duration: '3N / 4D', tag: 'Spiritual', tag_hi: 'आध्यात्मिक', tag_gu: 'આધ્યાત્મિક', price: '₹12,500' },
       ]},
       { key: 'east', region: 'East India', region_hi: 'पूर्व भारत', region_gu: 'પૂર્વ ભારત', accent: '#1DA66B', note: 'Sikkim & the Himalayas', note_hi: 'सिक्किम और हिमालय', note_gu: 'સિક્કિમ અને હિમાલય', packages: [
         { id: 't-sik', slug: 'sikkim', img: 'images/dest-sikkim.jpg', name: 'Sikkim Discovery', name_hi: 'सिक्किम खोज', name_gu: 'સિક્કિમ શોધ', route: 'Gangtok · Pelling · Lachung · North Sikkim', route_hi: 'गंगटोक · पेलिंग · लाचुंग · उत्तर सिक्किम', route_gu: 'ગંગટોક · પેલિંગ · લાચુંગ · ઉત્તર સિક્કિમ', duration: '6N / 7D', tag: 'Mountains', tag_hi: 'पर्वत', tag_gu: 'પર્વતો', price: '₹25,600' },
-        { id: 't-sikh', slug: 'sikkim', img: 'images/dest-sikkim-tsomgo.jpg', name: 'Sikkim Honeymoon', name_hi: 'सिक्किम हनीमून', name_gu: 'સિક્કિમ હનીમૂન', route: 'Gangtok · Tsomgo Lake · Pelling', route_hi: 'गंगटोक · त्सोमगो झील · पेलिंग', route_gu: 'ગંગટોક · ત્સોમ્ગો તળાવ · પેલિંગ', duration: '5N / 6D', tag: 'Honeymoon', tag_hi: 'हनीमून', tag_gu: 'હનીમૂન', price: '₹23,200' },
-        { id: 't-darj', slug: 'sikkim', img: 'images/dest-darjeeling.jpg', name: 'Gangtok & Darjeeling', name_hi: 'गंगटोक और दार्जिलिंग', name_gu: 'ગંગટોક અને દાર્જિલિંગ', route: 'Darjeeling · Gangtok · Tea gardens', route_hi: 'दार्जिलिंग · गंगटोक · चाय बागान', route_gu: 'દાર્જિલિંગ · ગંગટોક · ચાના બગીચા', duration: '6N / 7D', tag: 'Scenic', tag_hi: 'मनोरम', tag_gu: 'મનોહર', price: '₹24,100' },
+        { id: 't-sikh', slug: 'sikkim-honeymoon', img: 'images/dest-sikkim-tsomgo.jpg', name: 'Sikkim Honeymoon', name_hi: 'सिक्किम हनीमून', name_gu: 'સિક્કિમ હનીમૂન', route: 'Gangtok · Tsomgo Lake · Pelling', route_hi: 'गंगटोक · त्सोमगो झील · पेलिंग', route_gu: 'ગંગટોક · ત્સોમ્ગો તળાવ · પેલિંગ', duration: '5N / 6D', tag: 'Honeymoon', tag_hi: 'हनीमून', tag_gu: 'હનીમૂન', price: '₹23,200' },
+        { id: 't-darj', slug: 'gangtok-darjeeling', img: 'images/dest-darjeeling.jpg', name: 'Gangtok & Darjeeling', name_hi: 'गंगटोक और दार्जिलिंग', name_gu: 'ગંગટોક અને દાર્જિલિંગ', route: 'Darjeeling · Gangtok · Tea gardens', route_hi: 'दार्जिलिंग · गंगटोक · चाय बागान', route_gu: 'દાર્જિલિંગ · ગંગટોક · ચાના બગીચા', duration: '6N / 7D', tag: 'Scenic', tag_hi: 'मनोरम', tag_gu: 'મનોહર', price: '₹24,100' },
         { id: 't-skd', slug: 'sikkim-darjeeling', img: 'images/dest-sikkim-tsomgo.jpg', name: 'Sikkim & Darjeeling', name_hi: 'सिक्किम और दार्जिलिंग', name_gu: 'સિક્કિમ અને દાર્જિલિંગ', route: 'Gangtok · Tsomgo Lake · Baba Mandir · Darjeeling', route_hi: 'गंगटोक · त्सोमगो झील · बाबा मंदिर · दार्जिलिंग', route_gu: 'ગંગટોક · ત્સોમ્ગો તળાવ · બાબા મંદિર · દાર્જિલિંગ', duration: '5N / 6D', tag: 'Scenic', tag_hi: 'मनोरम', tag_gu: 'મનોહર', price: 'On request' },
       ]},
       { key: 'northeast', region: 'Northeast India', region_hi: 'पूर्वोत्तर भारत', region_gu: 'ઉત્તરપૂર્વ ભારત', accent: '#0FA3A3', note: 'Meghalaya · Assam · Arunachal · Nagaland · Manipur · Mizoram', note_hi: 'मेघालय · असम · अरुणाचल · नागालैंड · मणिपुर · मिज़ोरम', note_gu: 'મેઘાલય · આસામ · અરુણાચલ · નાગાલેન્ડ · મણિપુર · મિઝોરમ', packages: [
@@ -253,7 +254,7 @@ class Component extends DCLogic {
       { key: 'south', region: 'South India', region_hi: 'दक्षिण भारत', region_gu: 'દક્ષિણ ભારત', accent: '#7C5CFF', note: 'Kerala · Karnataka & the Nilgiris · Tamil Nadu', note_hi: 'केरल · कर्नाटक और नीलगिरि · तमिलनाडु', note_gu: 'કેરળ · કર્ણાટક અને નીલગિરિ · તમિલનાડુ', packages: [
         { id: 't-ker', slug: 'kerala', img: 'images/dest-kerala.webp', name: 'Kerala Backwaters', name_hi: 'केरल बैकवाटर्स', name_gu: 'કેરળ બેકવોટર્સ', route: 'Kochi · Munnar · Thekkady · Alappuzha', route_hi: 'कोच्चि · मुन्नार · थेक्कडी · अलाप्पुझा', route_gu: 'કોચી · મુન્નાર · થેક્કડી · અલપ્પુઝા', duration: '6N / 7D', tag: 'Family', tag_hi: 'परिवार', tag_gu: 'કુટુંબ', price: '₹23,900' },
         { id: 't-mys', slug: 'mysuru', ai: true, img: 'images/dest-mysuru-4k.webp', name: 'Mysuru–Coorg–Ooty', name_hi: 'मैसूर–कूर्ग–ऊटी', name_gu: 'મૈસૂર–કૂર્ગ–ઊટી', route: 'Bengaluru · Mysuru · Coorg · Ooty', route_hi: 'बेंगलुरु · मैसूर · कूर्ग · ऊटी', route_gu: 'બેંગલુરુ · મૈસૂર · કૂર્ગ · ઊટી', duration: '6N / 7D', tag: 'Hill stations', tag_hi: 'हिल स्टेशन', tag_gu: 'હિલ સ્ટેશન', price: '₹20,800' },
-        { id: 't-temple', slug: 'south-temple', img: 'images/dest-ooty.webp', name: 'South Temple Trail', name_hi: 'दक्षिण मंदिर यात्रा', name_gu: 'દક્ષિણ મંદિર માર્ગ', route: 'Madurai · Rameswaram · Kanyakumari', route_hi: 'मदुरै · रामेश्वरम · कन्याकुमारी', route_gu: 'મદુરાઈ · રામેશ્વરમ · કન્યાકુમારી', duration: '5N / 6D', tag: 'Religious', tag_hi: 'धार्मिक', tag_gu: 'ધાર્મિક', price: '₹19,400' },
+        { id: 't-temple', slug: 'south-temple', ai: true, img: 'images/scenes/south-temple-1-1100.webp', name: 'South Temple Trail', name_hi: 'दक्षिण मंदिर यात्रा', name_gu: 'દક્ષિણ મંદિર માર્ગ', route: 'Madurai · Rameswaram · Kanyakumari', route_hi: 'मदुरै · रामेश्वरम · कन्याकुमारी', route_gu: 'મદુરાઈ · રામેશ્વરમ · કન્યાકુમારી', duration: '5N / 6D', tag: 'Religious', tag_hi: 'धार्मिक', tag_gu: 'ધાર્મિક', price: '₹19,400' },
         { id: 't-ocm', slug: 'ooty-coorg-mysore', img: 'images/dest-ooty.webp', name: 'Ooty · Coorg · Mysore', name_hi: 'ऊटी · कूर्ग · मैसूर', name_gu: 'ઊટી · કૂર્ગ · મૈસૂર', route: 'Mysore · Coorg · Ooty · Coonoor', route_hi: 'मैसूर · कूर्ग · ऊटी · कुन्नूर', route_gu: 'મૈસૂર · કૂર્ગ · ઊટી · કુન્નૂર', duration: '5N / 6D', tag: 'Hill stations', tag_hi: 'हिल स्टेशन', tag_gu: 'હિલ સ્ટેશન', price: 'On request' },
       ]},
     ];

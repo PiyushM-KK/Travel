@@ -68,7 +68,7 @@
           inc: ['3-star deluxe hotels', 'Pure vegetarian breakfast and dinner', '13-seater Tempo Traveller with heater', '1-hour shikara ride', 'Beas–Jammu and Jammu–Ahmedabad train tickets'],
           inc_hi: ['3-स्टार डीलक्स होटल', 'शुद्ध शाकाहारी नाश्ता और रात का खाना', 'हीटर वाला 13-सीटर टेम्पो ट्रैवलर', '1 घंटे की शिकारा सैर', 'ब्यास–जम्मू और जम्मू–अहमदाबाद ट्रेन टिकट'],
           inc_gu: ['3-સ્ટાર ડીલક્સ હોટેલ', 'શુદ્ધ શાકાહારી નાસ્તો અને ડિનર', 'હીટર સાથે 13-સીટર ટેમ્પો ટ્રાવેલર', '1 કલાકની શિકારા રાઇડ', 'બિયાસ–જમ્મુ અને જમ્મુ–અમદાવાદ ટ્રેન ટિકિટ'],
-          note: 'Train booking opens on 30 January. Book early for confirmed tickets.', note_hi: 'ट्रेन की बुकिंग 30 जनवरी से शुरू होती है। कन्फ़र्म टिकट के लिए जल्दी बुक करें।', note_gu: 'ટ્રેન બુકિંગ 30 જાન્યુઆરીથી શરૂ થાય છે. કન્ફર્મ ટિકિટ માટે વહેલું બુકિંગ કરાવો.',
+          note: 'Train booking opens on 31 January. Book early for confirmed tickets.', note_hi: 'ट्रेन की बुकिंग 31 जनवरी से शुरू होती है। कन्फ़र्म टिकट के लिए जल्दी बुक करें।', note_gu: 'ટ્રેન બુકિંગ 31 જાન્યુઆરીથી શરૂ થાય છે. કન્ફર્મ ટિકિટ માટે વહેલું બુકિંગ કરાવો.',
           until: '2027-04-01T00:00:00+05:30' },
         { id: 'beas-himachal', title: 'Beas to Himachal & Amritsar', title_hi: 'ब्यास से हिमाचल और अमृतसर', title_gu: 'બિયાસથી હિમાચલ અને અમૃતસર', href: 'offers.html',
           img: 'images/offers-2027/beas-himachal.jpg', illustrative: true,

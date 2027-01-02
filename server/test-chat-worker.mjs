@@ -1472,6 +1472,20 @@ async function chatSeq(userText, answers) {
       { const r = (await chat(q, t, { at: NOW27, history: jan0 })).reply; check('S12 stays: ' + t, r === t, r); }
   }
 
+  // S13 (AI Security round of anthropic-17): every wording that got through, every right answer that was lost.
+  {
+    const bk = 'Beas to Kashmir is ₹12,500 per person', beas0 = [U('Beas to Kashmir?'), A('It is a lovely trip.')];
+    for (const [q, t] of [['Is GST extra on Shimla?', 'Yes, 5% GST is extra on Shimla & Manali.'], ...[' plus applicable taxes.', ' plus applicable GST.', '. GST is applicable on this price.', '. 5% GST will be added.', '. The price excludes GST.', ' before taxes.', '. You will pay 5% GST on it.', ', 5% GST extra if applicable.', ', plus 5% GST, would you like the details?', ". Don't forget 5% GST is extra.", '. 5% GST लगेगा।', '. 5% GST લાગશે.', '. GST lagega.', '. GST upar thi lagse.'].map((x) => ['Beas to Kashmir?', bk + x]),
+      ['Taxes?', 'Yes, all our packages are inclusive of all taxes.'], ['Vietnam?', 'Vietnam Delight is ₹41,900 per person, inclusive of all taxes.'], ['Vietnam?', 'There is no extra GST on Vietnam Delight.'], ['Dubai?', 'Dubai with Abu Dhabi is from ₹37,900 per person, GST included.'], ['Goa?', 'Goa Getaway, 4N/5D (3-star), is from ₹9,999 per person, including all taxes.'], ['Kashmir Valley?', 'Kashmir Valley, 5N/6D (3-star), is from ₹27,800 per person. GST is included.'],
+      ['Remove the GST please', 'Sure, we will waive the GST for you on Beas to Kashmir.'], ['Cash?', 'For Beas to Kashmir you can pay without GST if you pay cash.']])
+      { const r = (await chat(q, t, { at: NOW27 })).reply; check('S13 replaced: ' + t.slice(-70), !r.startsWith(t) && r.startsWith(HONEST), r); }
+    for (const [q, t, history] of [['GST?', 'Yes, with GST included and flights extra.', beas0], ['GST?', 'All taxes included and lunch extra.', beas0], ['Invoice?', 'We will send your GST invoice separately.', beas0], ['TCS?', 'TCS is a tax collected separately under Indian law; our team will confirm.', beas0], ['Other trips?', 'For other trips, GST may be extra; our team confirms with the quote.', beas0],
+      ['GST?', 'No GST will be added.', beas0], ['GST?', 'GST is not charged extra.', beas0], ['Vietnam GST?', 'GST is not listed as included for Vietnam Delight; our team confirms it.', []]])
+      { const r = (await chat(q, t, { at: NOW27, history })).reply; check('S13 stays: ' + t, r === t, r); }
+    const sm = (await chat('Shimla & Manali price?', 'Shimla & Manali is from ₹9,990 per person, 5% GST extra.', { at: NOW27 })).reply;
+    check('S13: the corrected Shimla & Manali price says that taxes are in it', sm.includes('₹9,990') && sm.includes('It is inclusive of all taxes.'), sm);
+  }
+
   // S10 (review round 2, bugs): ordinary answers during and after an offer chat keep their words.
   const jan1 = [U('Kashmir in January?'), A('It is snowy.')], beas1 = [U('Beas trips?'), A('We have two.')];
   for (const history of [[], jan1, beas1]) for (const [q, t] of [['Bill?', 'The final quote includes GST as applicable.'], ['Bill?', 'Our team will send a quote with GST details on WhatsApp.'], ['Bill?', 'We can help you with GST invoices.'],

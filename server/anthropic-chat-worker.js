@@ -1238,23 +1238,35 @@ const SIX_ADULTS = /\b(?:6|six)\s+(?:adults?|people|persons?|pax|travell?ers|gue
 const NOT_IN_2027 = /\b(?:flights?|air\s*fares?|airfares?|air\s+tickets?|lunch(?:es)?|insurance)\b|फ\u093C?्लाइट|\u095E्लाइट|हवाई\s*टिकट|लंच|दोपहर\s*का\s*खाना|बीमा|ફ્લાઇટ|ફ્લાઈટ|હવાઈ\s*ટિકિટ|લંચ|વીમો/gi;
 const NOT_IN_JANUARY = new RegExp(`${NOT_IN_2027.source}|\\b(?:train\\s+tickets?|gondola)\\b|ट्रेन\\s*टिकट|गोंडोला|ટ્રેન\\s*ટિકિટ|ગોંડોલા`, 'gi');
 // Every offer and Shimla & Manali are inclusive of all taxes, so "GST extra", "plus GST", "GST not included" is wrong about them.
-const TAX_EXTRA = /\b(?:GST|tax(?:es)?)\b[^.!?।\n]{0,24}?\b(?:extra|additional(?:ly)?|separate(?:ly)?|on\s+top|excluded|alag(?:thi)?)\b|\b(?:extra|additional|plus|excluding|excl\.?|exclusive\s+of|without)\s+(?:\d+\s*%\s*)?(?:GST|tax(?:es)?)\b|\+\s*(?:\d+\s*%\s*)?(?:GST|tax)|(?:GST|जीएसटी|જીએસટી|टैक्स|ટેક્સ)[^.!?।\n]{0,16}?(?:अलग|अतिरिक्त|અલગ|વધારા)/i;
+const TAX_EXTRA = /\b(?:GST|tax(?:es)?)\b(?:(?!includ|flight|lunch|insurance|invoice)[^.!?।\n]){0,24}?\b(?:extra|additional(?:ly)?|separate(?:ly)?|on\s+top|excluded|alag(?:thi)?)\b|\b(?:extra|additional|plus|excluding|excl\.?|excludes|exclusive\s+of|without|before|pay)\s+(?:(?:\d+\s*%|applicable|the)\s*)*(?:GST|tax(?:es)?)\b|\+\s*(?:\d+\s*%\s*)?(?:GST|tax)|\b(?:GST|tax(?:es)?)\s+(?:(?:is|are)\s+(?:applicable|payable|charged)|will\s+(?:be\s+(?:added|charged)|apply)|applies|lagega|lagse|upar\s+thi)\b|(?:GST|जीएसटी|જીએસટી|टैक्स|ટેક્સ)(?:(?!शामिल|सहित|સામેલ|સહિત|लंच|લંચ)[^.!?।\n]){0,16}?(?:अलग|अतिरिक्त|लगेगा|અલગ|વધારા|લાગશે)/i;
 const TAX_LEFT_OUT = /\b(?:GST|tax(?:es)?)\b[^.!?।\n]{0,16}?(?:\b(?:not|never)|n't|n’t)\s+(?:yet\s+|be\s+)?(?:includ\w*|inclusive|covered)\b|(?:\b(?:not|never)|n't|n’t)\s+(?:includ\w*|cover\w*|inclusive\s+of)\s+(?:the\s+)?(?:\d+\s*%\s*)?(?:GST|tax(?:es)?)\b|(?:GST|जीएसटी|જીએસટી|टैक्स|ટેક્સ)[^.!?।\n]{0,12}?(?:शामिल|सहित|સામેલ|શામેલ|સહિત|included|shamil)\s*(?:नहीं|નથી|nahi|nahin|nathi)/i;
-const TAX_NOT_EXTRA = /\b(?:no|not|never|nothing|zero|whether|if|any|nahi|nahin|nathi)\b|n't|n’t|\bwithout\s+(?:any\s+)?(?:extra|additional)\b|नहीं|નથી|નહીં|क्या|શું/i;
+const TAX_NOT_EXTRA = /\b(?:no|not|never|nothing|zero|whether|if(?!\s+applicable)|any|nahi|nahin|nathi)\b|n't|n’t|\bwithout\s+(?:any\s+)?(?:extra|additional)\b|नहीं|નથી|નહીં|क्या|શું/i;
 const TAX_OPEN = /\b(?:whether|if)\b|क्या|શું/i; // "whether GST is included is confirmed in your quote"
 const NOT_INCLUDED = /\b(?:not|never|extra|separate(?:ly)?|additional|exclud\w*|whether|if|nahi|nahin|nathi|instead\s+of|rather\s+than)\b|n't|n’t|नहीं|अलग|अतिरिक्त|નથી|નહીં|અલગ|વધારાન/i;
 const CLAUSES_2027 = /(?<!\d),|,(?!\d)|[;:()–—]|\bbut\b/;
 const SHIMLA = /\b(?:shimla|manali)\b|शिमला|मनाली|શિમલા|મનાલી/i;
-// Only about the offers: a sentence about another trip (or one that follows it) keeps its words, their taxes are not published.
-function taxCalledExtra(text, live) {
+// A tax "waived" or a price "without GST" is a discount nobody gave. "Included" is wrong about every other trip: their taxes are not published.
+const TAX_WAIVED = /\b(?:remove|waive|drop|deduct|take\s+off|pay\s+without)\w*\s+(?:the\s+)?(?:\d+\s*%\s*)?(?:GST|tax(?:es)?)\b/i;
+const TAX_INCLUDED = /\b(?:no|without)\s+(?:any\s+)?(?:extra|additional)\s+(?:GST|tax(?:es)?)\b|\b(?:includ(?:es|ing|ed)|inclusive\s+of)\s+(?:all\s+)?(?:the\s+)?(?:GST|tax(?:es)?)\b|\b(?:GST|taxes)\s+(?:is\s+|are\s+)?(?:included|inclusive)\b|(?:GST|जीएसटी|જીએસટી|टैक्स|ટેક્સ)\s*(?:सहित|शामिल|સહિત|સામેલ)/i;
+const OTHER_TRIPS = /\bother\s+(?:trips?|packages?|tours?)\b/i;
+const ALL_TRIPS = /\b(?:all|every)\s+(?:of\s+)?(?:our\s+)?(?:packages?|trips?|tours?)\b/i;
+// Goes sentence by sentence and remembers which trip is spoken of: an offer (taxes are in the price) or another one (our team confirms).
+function taxCalledExtra(text, live, offerChat) {
   let other = false;
   return sentences(text).some(({ start, end }) => {
     const s = text.slice(start, end), named = mentionsIn(s, start), last = named[named.length - 1];
-    if (SHIMLA.test(s) || live.some((o) => OFFER_2027_CONTEXT[o.id](s))) other = false;
-    else if (UNLISTED_PLACE.test(s)) other = true;
-    else if (last) other = !last.offer && !live.some((o) => o.places.some((d) => last.owners.includes(d)));
-    if (other || QUESTION_END.test(s)) return false;
-    return s.split(CLAUSES_2027).some((c) => (TAX_LEFT_OUT.test(c) && !TAX_OPEN.test(c)) || (TAX_EXTRA.test(c) && !TAX_NOT_EXTRA.test(c)));
+    if (SHIMLA.test(s) || /\b(?:2027|our)\s+offers?\b/i.test(s) || live.some((o) => OFFER_2027_CONTEXT[o.id](s))) other = false;
+    else if (UNLISTED_PLACE.test(s) || OTHER_TRIPS.test(s)) other = true;
+    else if (last) other = !last.offer && (!!last.pkg || !live.some((o) => o.places.some((d) => last.owners.includes(d))));
+    const clauses = s.split(CLAUSES_2027);
+    if (QUESTION_END.test(s)) clauses.pop();
+    return clauses.some((raw) => {
+      const c = raw.replace(/\b(?:don't|don’t|do\s+not)\s+forget\b/i, '');
+      if (/\bTCS\b|tax\s+collected/i.test(c)) return false;
+      if (other || ALL_TRIPS.test(c)) return TAX_INCLUDED.test(c) && !TAX_NOT_EXTRA.test(c.replace(/\b(?:no|without)\s+(?:any\s+)?(?:extra|additional)\b/i, ''));
+      return offerChat && ((TAX_LEFT_OUT.test(c) && !TAX_OPEN.test(c)) || (TAX_EXTRA.test(c) && !TAX_NOT_EXTRA.test(c))
+        || (TAX_WAIVED.test(c) && !/\b(?:not|never|cannot)\b|n't|n’t/i.test(c)));
+    });
   });
 }
 const WITH_EXTRA = /\b(?:with|include)\s+(?:return\s+|round[-\s]trip\s+)?(?:flights?|air\s*fares?|airfares?|lunch|(?:travel\s+)?insurance)\b/i;
@@ -1288,7 +1300,8 @@ function offers2027Checks(text, figures, now, convo) {
   if (!live.length) return found;
   const asked = askedOffers2027(convo, now), lastAsked = convo.length ? convo[convo.length - 1].content : '';
   // Only where a price is at stake: an offer's or Shimla & Manali's figure in the reply, or a chat about an offer.
-  if ((asked.length || figures.some((f) => f.n === 9990 || live.some((o) => o.trip.figures[0] === f.n))) && taxCalledExtra(text, live)) found.replace = true;
+  const offerChat = asked.length || live.some((o) => OFFER_2027_CONTEXT[o.id](text)) || SHIMLA.test(text) || SHIMLA.test(lastAsked) || figures.some((f) => f.n === 9990 || live.some((o) => o.trip.figures[0] === f.n));
+  if (taxCalledExtra(text, live, offerChat)) found.replace = true;
   for (const o of live) {
     const own = o.trip.figures[0];
     if (own === 12500 || !figures.some((f) => f.n === own)) continue; // ₹12,500 is Braj & Agra Yatra's price too
@@ -1621,6 +1634,8 @@ export default {
       }
       const permit = permitClaimed(written, hint);
       if (replaced) reply = honestPriceReply(convo[convo.length - 1].content, now, about, askedOffers2027(convo, now));
+
+      if (replaced && offers2027(now).length && reply.includes('Shimla & Manali, ')) reply += ' It is inclusive of all taxes.';
 
       if (group2027 && !replaced) reply += JANUARY_NOTE[replyLang(reply)];
 

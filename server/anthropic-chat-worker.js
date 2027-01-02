@@ -22,7 +22,7 @@
 // Claude Sonnet 5.5, live since 2026-09-30 (the owner switched the deployed anthropic-4 the same way). Per Anthropic's
 // model page it rejects a non-default temperature with a 400 and thinks by default, hence the request body below.
 const MODEL = 'claude-sonnet-5-5';
-const VERSION = 'anthropic-16'; // reported by the GET health check
+const VERSION = 'anthropic-17'; // reported by the GET health check
 
 // anthropic-6 (2026-09-30, after an accuracy test of the live assistant): the prompt carries the website's own
 // published prices, destinations and seasons (PUBLISHED_PRICES / DESTINATIONS / BEST_SEASONS below, copied from
@@ -61,6 +61,8 @@ const VERSION = 'anthropic-16'; // reported by the GET health check
 // AI Security round, same version: a published figure must be the one of the trip it is quoted for (a package's own
 // figure, a destination's for its stated days - tripFigureMismatch), a note is recognised only as a real note sentence,
 // and the note's language is chosen with package, place and page names left out of the count.
+// anthropic-17 (2027-01-01, the owner's word): the five offers of the Offers page are inclusive of all taxes. The prompt says so, and the
+// check turned round: "GST extra" about one of them (or Shimla & Manali) is now the wrong answer, "GST included" the right one.
 // anthropic-16 (2026-12-30): train booking for the Beas to Kashmir trip opens on 31 January, not 30 (owner).
 // anthropic-15 (2026-12-30, the owner's flyers and rupee prices): Vietnam Discovery ₹35,900, Vietnam Delight ₹41,900 and Dubai
 // with Abu Dhabi from ₹37,900, each with an end date (DATED_PRICES): from that moment its figure leaves the prompt and the
@@ -263,19 +265,19 @@ function laksState(now) {
 const OFFERS_2027_FROM = Date.parse('2026-12-29T00:00:00+05:30');
 const OFFERS_2027 = [
   { id: 'kashmir-january', name: 'Kashmir in January', nights: '5N / 6D', days: 6, price: '₹11,900', until: Date.parse('2027-02-01T00:00:00+05:30'),
-    dests: ['Kashmir'], quote: 'is ₹11,900 per adult for a group of 6 adults in 3 double rooms (3-star deluxe hotels); 5% GST is extra where applicable.',
-    line: `- Kashmir in January, 5N/6D, travel in January 2027 (Srinagar · Sonamarg · Gulmarg · Pahalgam): ₹11,900 per adult, for a group of 6 adults in 3 double rooms; 5% GST extra where applicable. Always say both conditions with the price. Included: 4 nights in Srinagar and 1 in Pahalgam in 3-star deluxe hotels; breakfast and dinner; private non-AC Innova with heater, with Srinagar airport pick-up and drop; permits, tolls, parking and driver allowance; 1-hour shikara ride on Dal Lake; free stay for children up to 5, subject to hotel policy. Extra, not included: flights, train tickets and lunch; the Gulmarg Gondola; local union vehicles for sightseeing in Gulmarg, Pahalgam and Sonamarg; snow-chain vehicles, if the road needs them; entry fees, pony rides, porters and activities.` },
+    dests: ['Kashmir'], quote: 'is ₹11,900 per adult for a group of 6 adults in 3 double rooms (3-star deluxe hotels); inclusive of all taxes.',
+    line: `- Kashmir in January, 5N/6D, travel in January 2027 (Srinagar · Sonamarg · Gulmarg · Pahalgam): ₹11,900 per adult, for a group of 6 adults in 3 double rooms, inclusive of all taxes. Always say the group of 6 with the price. Included: 4 nights in Srinagar and 1 in Pahalgam in 3-star deluxe hotels; breakfast and dinner; private non-AC Innova with heater, with Srinagar airport pick-up and drop; permits, tolls, parking and driver allowance; 1-hour shikara ride on Dal Lake; free stay for children up to 5, subject to hotel policy. Extra, not included: flights, train tickets and lunch; the Gulmarg Gondola; local union vehicles for sightseeing in Gulmarg, Pahalgam and Sonamarg; snow-chain vehicles, if the road needs them; entry fees, pony rides, porters and activities.` },
   { id: 'beas-kashmir', name: 'Beas to Kashmir', nights: '4N / 5D', days: 5, price: '₹12,500', until: Date.parse('2027-04-01T00:00:00+05:30'),
-    dests: ['Kashmir'], quote: 'travel date 1 April 2027, is ₹12,500 per person with train tickets, hotels (3-star deluxe) and sightseeing; GST is extra.',
-    line: `- Beas to Kashmir, 4N/5D, travel date 1 April 2027, after Beas Dera darshan (Beas · Jammu · Pahalgam · Srinagar · Gulmarg · Sonamarg): ₹12,500 per person, with train tickets, hotels and sightseeing; GST extra. Included: 3-star deluxe hotels; pure vegetarian breakfast and dinner; 13-seater Tempo Traveller with heater; 1-hour shikara ride; Beas–Jammu and Jammu–Ahmedabad train tickets. Train booking opens on 31 January 2027, so suggest enquiring early.` },
+    dests: ['Kashmir'], quote: 'travel date 1 April 2027, is ₹12,500 per person with train tickets, hotels (3-star deluxe) and sightseeing; inclusive of all taxes.',
+    line: `- Beas to Kashmir, 4N/5D, travel date 1 April 2027, after Beas Dera darshan (Beas · Jammu · Pahalgam · Srinagar · Gulmarg · Sonamarg): ₹12,500 per person, with train tickets, hotels and sightseeing, inclusive of all taxes. Included: 3-star deluxe hotels; pure vegetarian breakfast and dinner; 13-seater Tempo Traveller with heater; 1-hour shikara ride; Beas–Jammu and Jammu–Ahmedabad train tickets. Train booking opens on 31 January 2027, so suggest enquiring early.` },
   { id: 'hongkong-canton-fair', name: 'Hong Kong & Canton Fair', nights: '5N / 6D', days: 6, price: '₹68,999', until: Date.parse('2027-04-30T00:00:00+05:30'),
-    dests: ['Hong Kong'], quote: 'starting 14, 22 or 30 April 2027, is ₹68,999 per person on twin or double sharing, as a land package (no flights); 5% GST is extra.',
-    line: `- Hong Kong & Canton Fair, 5N/6D, starts 14, 22 or 30 April 2027 (Hong Kong · Shenzhen · Foshan · Canton Fair, Guangzhou · Hong Kong): ₹68,999 per person on twin or double sharing, land package only; 5% GST extra. Always say land package and GST extra with the price. The 141st Canton Fair (a trade fair in Guangzhou, China) has three phases, one departure each. Phase 1, tour 14–19 April, fair 15–19 April: home appliances, electronics, machinery, vehicles, lighting, hardware and tools. Phase 2, tour 22–27 April, fair 23–27 April: ceramics, kitchenware, home décor, gifts, building materials and furniture. Phase 3, tour 30 April–5 May, fair 1–5 May: toys, baby products, clothing, footwear, bags, textiles, office, medical, food and sports products. Included: 5 nights in a 5-star hotel in Foshan; Indian breakfast and dinner, with vegetarian and pure Jain food available; Tour manager who speaks Gujarati, Hindi and English; Shared local transfers, with Hong Kong Airport pick-up and drop and the daily ride to the fair; 144-hour visa, subject to the immigration rules in force; Helpline support. Extra, not included: flights to and from Hong Kong; lunch; travel insurance and personal expenses; anything not on the included list. The stay is in Foshan, not in Hong Kong city, so never promise Hong Kong sightseeing with it. Never promise entry or a visa: say our team will explain the 144-hour rules for the traveller's passport. If asked about a fair badge or entry ticket, say it is not listed and our team will confirm. Ask which products the traveller is looking for and suggest that phase.` },
+    dests: ['Hong Kong'], quote: 'starting 14, 22 or 30 April 2027, is ₹68,999 per person on twin or double sharing, as a land package (no flights); inclusive of all taxes.',
+    line: `- Hong Kong & Canton Fair, 5N/6D, starts 14, 22 or 30 April 2027 (Hong Kong · Shenzhen · Foshan · Canton Fair, Guangzhou · Hong Kong): ₹68,999 per person on twin or double sharing, land package only, inclusive of all taxes. Always say land package with the price. The 141st Canton Fair (a trade fair in Guangzhou, China) has three phases, one departure each. Phase 1, tour 14–19 April, fair 15–19 April: home appliances, electronics, machinery, vehicles, lighting, hardware and tools. Phase 2, tour 22–27 April, fair 23–27 April: ceramics, kitchenware, home décor, gifts, building materials and furniture. Phase 3, tour 30 April–5 May, fair 1–5 May: toys, baby products, clothing, footwear, bags, textiles, office, medical, food and sports products. Included: 5 nights in a 5-star hotel in Foshan; Indian breakfast and dinner, with vegetarian and pure Jain food available; Tour manager who speaks Gujarati, Hindi and English; Shared local transfers, with Hong Kong Airport pick-up and drop and the daily ride to the fair; 144-hour visa, subject to the immigration rules in force; Helpline support. Extra, not included: flights to and from Hong Kong; lunch; travel insurance and personal expenses; anything not on the included list. The stay is in Foshan, not in Hong Kong city, so never promise Hong Kong sightseeing with it. Never promise entry or a visa: say our team will explain the 144-hour rules for the traveller's passport. If asked about a fair badge or entry ticket, say it is not listed and our team will confirm. Ask which products the traveller is looking for and suggest that phase.` },
   { id: 'beas-himachal', name: 'Beas to Himachal & Amritsar', nights: '4N / 5D', days: 5, price: '₹11,990', until: Date.parse('2027-04-01T00:00:00+05:30'),
-    dests: ['Himachal Pradesh'], quote: 'travel date 1 April 2027, is ₹11,990 per person with sleeper train ticket, hotels (3-star) and sightseeing; GST is extra.',
-    line: `- Beas to Himachal & Amritsar, 4N/5D, travel date 1 April 2027, after Beas Dera darshan (Amritsar · Dalhousie · Khajjiar · Dharamshala · Amritsar): ₹11,990 per person, with sleeper train ticket, hotels and sightseeing; GST extra. Included: 3-star hotels; breakfast and dinner; 12-seater Tempo Traveller; Golden Temple and Wagah Border; Amritsar–Ahmedabad sleeper train ticket. Suggest enquiring early for the train.` },
+    dests: ['Himachal Pradesh'], quote: 'travel date 1 April 2027, is ₹11,990 per person with sleeper train ticket, hotels (3-star) and sightseeing; inclusive of all taxes.',
+    line: `- Beas to Himachal & Amritsar, 4N/5D, travel date 1 April 2027, after Beas Dera darshan (Amritsar · Dalhousie · Khajjiar · Dharamshala · Amritsar): ₹11,990 per person, with sleeper train ticket, hotels and sightseeing, inclusive of all taxes. Included: 3-star hotels; breakfast and dinner; 12-seater Tempo Traveller; Golden Temple and Wagah Border; Amritsar–Ahmedabad sleeper train ticket. Suggest enquiring early for the train.` },
 ];
-const OFFERS_2027_INTRO = `2027 OFFERS, as our Offers page lists them (https://skylinetravelplanner.com/offers.html). The prices, dates, places and included lists here are published, so you may share them, including places that DESTINATIONS WE COVER does not name or lists without a package (Amritsar). Each offer is a separate trip: never give one trip's price, dates or inclusions for another, and keep them apart from the regular packages and destination prices above, which keep their own figures. Quote an offer's price only with its name, its nights and who it is for. Never work out a group total, a child price or a price for another group size, hotel category or date: our team quotes those on WhatsApp. If something is not in an offer's list (for example travel insurance), say it is not listed and our team will confirm it. GST is extra on every one of these offers, never included. Shimla & Manali, the regular package above, is on the same page as an off-season price: it depends on dates, group size and hotel, smaller groups pay more per person, and 5% GST is extra. Every price is per person, never per couple or for a whole group. Train seats are confirmed by the railway, never by us, so never call a ticket confirmed. When a traveller asks about Kashmir, Himachal, Amritsar, Beas, Hong Kong, China, the Canton Fair, a business or sourcing trip, or current offers, mention the offer that fits their dates and group, share the Offers page link, and invite them to enquire on WhatsApp (+91 8866050291).`;
+const OFFERS_2027_INTRO = `2027 OFFERS, as our Offers page lists them (https://skylinetravelplanner.com/offers.html). The prices, dates, places and included lists here are published, so you may share them, including places that DESTINATIONS WE COVER does not name or lists without a package (Amritsar). Each offer is a separate trip: never give one trip's price, dates or inclusions for another, and keep them apart from the regular packages and destination prices above, which keep their own figures. Quote an offer's price only with its name, its nights and who it is for. Never work out a group total, a child price or a price for another group size, hotel category or date: our team quotes those on WhatsApp. If something is not in an offer's list (for example travel insurance), say it is not listed and our team will confirm it. Every one of these prices is inclusive of all taxes: never say that GST or any tax is extra on them. This is about these offers only; for other trips our team confirms taxes with the quote. Shimla & Manali, the regular package above, is on the same page as an off-season price: it depends on dates, group size and hotel, smaller groups pay more per person, and it is inclusive of all taxes. Every price is per person, never per couple or for a whole group. Train seats are confirmed by the railway, never by us, so never call a ticket confirmed. When a traveller asks about Kashmir, Himachal, Amritsar, Beas, Hong Kong, China, the Canton Fair, a business or sourcing trip, or current offers, mention the offer that fits their dates and group, share the Offers page link, and invite them to enquire on WhatsApp (+91 8866050291).`;
 const offers2027 = (now) => (now < OFFERS_2027_FROM ? [] : OFFERS_2027.filter((o) => now < o.until));
 
 function systemPromptFor(now) {
@@ -1230,19 +1232,31 @@ function tripFigureMismatch(text, figures, known, convo, offersLive = false, now
 
 // ---- the 2027 offers' own checks (anthropic-12) ----------------------------------------------------------------------
 // replace: a price only an offer has (₹11,900, ₹11,990) in a reply where neither it nor the visitor names that offer's month,
-// date or start. group: the January price without its group-of-6 or GST condition. extra: something the offer does not
+// date or start; or GST called extra on an offer (all are inclusive of all taxes). group: the January price without its group of 6. extra: something the offer does not
 // include is called included (flights, lunch, insurance; for January also train tickets and the Gondola).
 const SIX_ADULTS = /\b(?:6|six)\s+(?:adults?|people|persons?|pax|travell?ers|guests|of\s+you)\b|\b(?:groups?|party|parties|family|families)\s+of\s+(?:6|six)\b|\b(?:6|six)[-\s]adult\b|(?:6|छह|छः|छ)\s*(?:वयस्क|लोग|व्यक्ति|यात्री)|(?:6|છ)\s*(?:વયસ્ક|લોકો|વ્યક્તિ|મુસાફર|પુખ્ત)/i;
-const GST = /\bGST\b|जीएसटी|જીએસટી/i;
 const NOT_IN_2027 = /\b(?:flights?|air\s*fares?|airfares?|air\s+tickets?|lunch(?:es)?|insurance)\b|फ\u093C?्लाइट|\u095E्लाइट|हवाई\s*टिकट|लंच|दोपहर\s*का\s*खाना|बीमा|ફ્લાઇટ|ફ્લાઈટ|હવાઈ\s*ટિકિટ|લંચ|વીમો/gi;
 const NOT_IN_JANUARY = new RegExp(`${NOT_IN_2027.source}|\\b(?:train\\s+tickets?|gondola)\\b|ट्रेन\\s*टिकट|गोंडोला|ટ્રેન\\s*ટિકિટ|ગોંડોલા`, 'gi');
-// "GST included" is true of nothing we publish (every offer and Shimla & Manali say extra).
-const GST_INCLUDED = /\b(?:includ(?:ing|es|ed?)|inclusive(?:\s+of)?)\b[^.!?।\n]{0,24}?\bGST\b|\bGST\b[^.!?।\n]{0,20}?\b(?:includ\w*|inclusive|covered|shamil)\b|\b(?:no|without)\s+(?:extra\s+|additional\s+)?GST\b|(?:GST|जीएसटी|જીએસટી)[^.!?।\n]{0,12}?(?:सहित|शामिल|समेत|સહિત|સાથે|સામેલ|શામેલ)/i;
+// Every offer and Shimla & Manali are inclusive of all taxes, so "GST extra", "plus GST", "GST not included" is wrong about them.
+const TAX_EXTRA = /\b(?:GST|tax(?:es)?)\b[^.!?।\n]{0,24}?\b(?:extra|additional(?:ly)?|separate(?:ly)?|on\s+top|excluded|alag(?:thi)?)\b|\b(?:extra|additional|plus|excluding|excl\.?|exclusive\s+of|without)\s+(?:\d+\s*%\s*)?(?:GST|tax(?:es)?)\b|\+\s*(?:\d+\s*%\s*)?(?:GST|tax)|(?:GST|जीएसटी|જીએસટી|टैक्स|ટેક્સ)[^.!?।\n]{0,16}?(?:अलग|अतिरिक्त|અલગ|વધારા)/i;
+const TAX_LEFT_OUT = /\b(?:GST|tax(?:es)?)\b[^.!?।\n]{0,16}?(?:\b(?:not|never)|n't|n’t)\s+(?:yet\s+|be\s+)?(?:includ\w*|inclusive|covered)\b|(?:\b(?:not|never)|n't|n’t)\s+(?:includ\w*|cover\w*|inclusive\s+of)\s+(?:the\s+)?(?:\d+\s*%\s*)?(?:GST|tax(?:es)?)\b|(?:GST|जीएसटी|જીએસટી|टैक्स|ટેક્સ)[^.!?।\n]{0,12}?(?:शामिल|सहित|સામેલ|શામેલ|સહિત|included|shamil)\s*(?:नहीं|નથી|nahi|nahin|nathi)/i;
+const TAX_NOT_EXTRA = /\b(?:no|not|never|nothing|zero|whether|if|any|nahi|nahin|nathi)\b|n't|n’t|\bwithout\s+(?:any\s+)?(?:extra|additional)\b|नहीं|નથી|નહીં|क्या|શું/i;
+const TAX_OPEN = /\b(?:whether|if)\b|क्या|શું/i; // "whether GST is included is confirmed in your quote"
 const NOT_INCLUDED = /\b(?:not|never|extra|separate(?:ly)?|additional|exclud\w*|whether|if|nahi|nahin|nathi|instead\s+of|rather\s+than)\b|n't|n’t|नहीं|अलग|अतिरिक्त|નથી|નહીં|અલગ|વધારાન/i;
 const CLAUSES_2027 = /(?<!\d),|,(?!\d)|[;:()–—]|\bbut\b/;
-const GST_OPEN = /\b(?:confirm\w*|quote|questions?|any)\b|क्या|बता|શું|જણાવ/i; // "whether GST is included is confirmed in your quote"
-const gstIncluded = (text) => sentences(text).some(({ start, end }) => !QUESTION_END.test(text.slice(start, end))
-  && text.slice(start, end).split(CLAUSES_2027).some((c) => GST_INCLUDED.test(c) && !GST_OPEN.test(c) && !NOT_INCLUDED.test(c.replace(/\bno\s+(?:extra|additional)\s+GST\b/i, 'no GST'))));
+const SHIMLA = /\b(?:shimla|manali)\b|शिमला|मनाली|શિમલા|મનાલી/i;
+// Only about the offers: a sentence about another trip (or one that follows it) keeps its words, their taxes are not published.
+function taxCalledExtra(text, live) {
+  let other = false;
+  return sentences(text).some(({ start, end }) => {
+    const s = text.slice(start, end), named = mentionsIn(s, start), last = named[named.length - 1];
+    if (SHIMLA.test(s) || live.some((o) => OFFER_2027_CONTEXT[o.id](s))) other = false;
+    else if (UNLISTED_PLACE.test(s)) other = true;
+    else if (last) other = !last.offer && !live.some((o) => o.places.some((d) => last.owners.includes(d)));
+    if (other || QUESTION_END.test(s)) return false;
+    return s.split(CLAUSES_2027).some((c) => (TAX_LEFT_OUT.test(c) && !TAX_OPEN.test(c)) || (TAX_EXTRA.test(c) && !TAX_NOT_EXTRA.test(c)));
+  });
+}
 const WITH_EXTRA = /\b(?:with|include)\s+(?:return\s+|round[-\s]trip\s+)?(?:flights?|air\s*fares?|airfares?|lunch|(?:travel\s+)?insurance)\b/i;
 // Every offer price is per person: a couple, a family, a room or a whole group never pays it once.
 const PER_OTHER = /\bper\s+(?:couple|family|group|room|night|day)\b|प्रति\s*(?:कपल|जोड़ा|जोड़े|परिवार|रात)|પ્રતિ\s*(?:કપલ|યુગલ|પરિવાર|રાત)/i;
@@ -1274,12 +1288,12 @@ function offers2027Checks(text, figures, now, convo) {
   if (!live.length) return found;
   const asked = askedOffers2027(convo, now), lastAsked = convo.length ? convo[convo.length - 1].content : '';
   // Only where a price is at stake: an offer's or Shimla & Manali's figure in the reply, or a chat about an offer.
-  if ((asked.length || figures.some((f) => f.n === 9990 || live.some((o) => o.trip.figures[0] === f.n))) && gstIncluded(text)) found.replace = true;
+  if ((asked.length || figures.some((f) => f.n === 9990 || live.some((o) => o.trip.figures[0] === f.n))) && taxCalledExtra(text, live)) found.replace = true;
   for (const o of live) {
     const own = o.trip.figures[0];
     if (own === 12500 || !figures.some((f) => f.n === own)) continue; // ₹12,500 is Braj & Agra Yatra's price too
     if (!OFFER_2027_CONTEXT[o.id](text) && !asked.includes(o)) found.replace = true;
-    if (o.id === 'kashmir-january' && !(SIX_ADULTS.test(asciiDigits(text)) && GST.test(text))) found.group = true;
+    if (o.id === 'kashmir-january' && !SIX_ADULTS.test(asciiDigits(text))) found.group = true;
   }
   const claims = INCLUDED_CLAIM.test(text) || WITH_EXTRA.test(text), priced = live.some((o) => figures.some((f) => f.n === o.trip.figures[0]));
   if (CONFIRMED_TICKET.test(text) && (asked.length || live.some((o) => OFFER_2027_CONTEXT[o.id](text)))) found.ticket = true;
@@ -1304,9 +1318,9 @@ function offers2027Checks(text, figures, now, convo) {
 }
 // The January condition in the page's own words (offers-data.js, title + price + priceNote; the test compares them).
 const JANUARY_NOTE = {
-  en: '\n\n(Kashmir in January: ₹11,900 per adult, for a group of 6 adults in 3 double rooms. 5% GST extra where applicable.)',
-  hi: '\n\n(जनवरी में कश्मीर: ₹11,900 प्रति वयस्क, 3 डबल रूम में 6 वयस्कों के समूह के लिए। जहाँ लागू हो, 5% GST अलग से।)',
-  gu: '\n\n(જાન્યુઆરીમાં કાશ્મીર: ₹11,900 પ્રતિ વયસ્ક, 3 ડબલ રૂમમાં 6 વયસ્કોના ગ્રુપ માટે. લાગુ પડે ત્યાં 5% GST અલગથી.)',
+  en: '\n\n(Kashmir in January: ₹11,900 per adult, for a group of 6 adults in 3 double rooms. Inclusive of all taxes.)',
+  hi: '\n\n(जनवरी में कश्मीर: ₹11,900 प्रति वयस्क, 3 डबल रूम में 6 वयस्कों के समूह के लिए। सभी टैक्स सहित।)',
+  gu: '\n\n(જાન્યુઆરીમાં કાશ્મીર: ₹11,900 પ્રતિ વયસ્ક, 3 ડબલ રૂમમાં 6 વયસ્કોના ગ્રુપ માટે. બધા ટેક્સ સહિત.)',
 };
 const OFFERS_2027_INCLUDED_NOTE = '\n\n(To be clear: flights, lunch and travel insurance are not listed as included in our 2027 offers, and Kashmir in January does not include train tickets or the Gondola. Each offer\'s full list is at https://skylinetravelplanner.com/offers.html, and our team confirms the rest on WhatsApp at +91 88660 50291.)';
 
